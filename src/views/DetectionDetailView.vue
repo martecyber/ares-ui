@@ -325,6 +325,10 @@ function historyLabel(h: DetectionStatusHistoryItem): string {
       return 'Re-detected by scanner (no status change)';
     case 'status_changed':
       return `Status changed: ${h.fromStatus ? detectionStatusLabel(h.fromStatus) : '—'} → ${h.toStatus ? detectionStatusLabel(h.toStatus) : '—'}`;
+    case 'remote_synced':
+      return 'Status sent to source';
+    case 'remote_sync_failed':
+      return 'Status not sent to source';
     default:
       return h.eventType;
   }
@@ -335,6 +339,8 @@ function historyIcon(eventType: string): string {
     case 'created':        return 'pi pi-plus-circle';
     case 'reseen':          return 'pi pi-refresh';
     case 'status_changed':  return 'pi pi-arrow-right-arrow-left';
+    case 'remote_synced':   return 'pi pi-cloud-upload';
+    case 'remote_sync_failed': return 'pi pi-exclamation-triangle';
     default:                 return 'pi pi-circle';
   }
 }

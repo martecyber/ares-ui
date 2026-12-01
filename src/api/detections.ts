@@ -118,7 +118,7 @@ export interface DetectionAffection {
 
 export interface DetectionStatusHistoryItem {
   id: number;
-  eventType: 'created' | 'reseen' | 'status_changed';
+  eventType: 'created' | 'reseen' | 'status_changed' | 'remote_synced' | 'remote_sync_failed';
   fromStatus: string | null;
   toStatus: string | null;
   changedBy: number | null;
