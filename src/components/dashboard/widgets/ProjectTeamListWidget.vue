@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { projectRef } from '@/api/project-refs';
+import { orgIdFromSlug, orgSlug } from '@/api/org-refs';
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { projectsApi, type Project, type ProjectMember } from '@/api/projects';
@@ -15,7 +17,7 @@ const loading = ref(true);
 const ROLE_LABELS: Record<string, string> = { lead: 'Lead', operator: 'Operator' };
 
 const failedAvatars = ref(new Set<number>());
-function avatarUrl(userId: number) { return `/api/v1/profile/${userId}/avatar`; }
+function avatarUrl(userId: number) { return `/api/v1/users/${userId}/avatar`; }
 function onAvatarError(userId: number) { failedAvatars.value = new Set([...failedAvatars.value, userId]); }
 function initials(displayName: string, email: string): string {
   const n = displayName || email;
@@ -47,8 +49,8 @@ onMounted(async () => {
 });
 
 function goToTeam() {
-  const orgId = props.orgId ?? Number(route.params.orgId);
-  if (orgId && props.scopeId) router.push({ name: 'org-project-settings', params: { orgId, engId: props.scopeId }, query: { tab: 'team' } });
+  const orgId = props.orgId ?? orgIdFromSlug(route.params.orgSlug)!;
+  if (orgId && props.scopeId) router.push({ name: 'organization-project-settings', params: { orgSlug: orgSlug(orgId), projectRef: projectRef(props.scopeId) }, query: { tab: 'team' } });
 }
 </script>
 

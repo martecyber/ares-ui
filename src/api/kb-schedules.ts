@@ -32,7 +32,7 @@ export const kbSchedulesApi = {
     return apiClient.post<KbSyncSchedule>('/kb/schedules', { syncType, cronExpression }).then(r => r.data);
   },
   setEnabled(id: number, enabled: boolean) {
-    return apiClient.patch<KbSyncSchedule>(`/kb/schedules/${id}/enabled`, { enabled }).then(r => r.data);
+    return apiClient.patch<KbSyncSchedule>(`/kb/schedules/${id}`, { enabled }).then(r => r.data);
   },
   delete(id: number) {
     return apiClient.delete(`/kb/schedules/${id}`);

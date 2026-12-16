@@ -6,11 +6,11 @@ import TabList from 'primevue/tablist';
 import Tab from 'primevue/tab';
 import TabPanels from 'primevue/tabpanels';
 import TabPanel from 'primevue/tabpanel';
-import KbFindingTemplatesView from './templates/KbFindingTemplatesView.vue';
-import KbTaskTemplatesView from './templates/KbTaskTemplatesView.vue';
-import KbWorkflowTemplatesView from './templates/KbWorkflowTemplatesView.vue';
-import KbReportTemplatesView from './templates/KbReportTemplatesView.vue';
-import KbDashboardTemplatesView from './templates/KbDashboardTemplatesView.vue';
+import KbFindingTemplatesView from './templates/KbFindingTemplateListView.vue';
+import KbTaskTemplatesView from './templates/KbTaskTemplateListView.vue';
+import KbWorkflowTemplatesView from './templates/KbWorkflowTemplateListView.vue';
+import KbReportTemplatesView from './templates/KbReportTemplateListView.vue';
+import KbDashboardTemplatesView from './templates/KbDashboardTemplateListView.vue';
 
 const route = useRoute();
 const router = useRouter();

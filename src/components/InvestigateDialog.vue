@@ -9,7 +9,7 @@ import Button from 'primevue/button';
 import InputText from 'primevue/inputtext';
 import Select from 'primevue/select';
 import { useToast } from 'primevue/usetoast';
-import { researchBoardsApi, type ResearchBoardSummary } from '@/api/researchBoards';
+import { researchBoardsApi, type ResearchBoardSummary } from '@/api/research-boards';
 
 const props = defineProps<{ visible: boolean; projectId: number; detectionIds: number[] }>();
 const emit = defineEmits<{ 'update:visible': [boolean]; done: [] }>();

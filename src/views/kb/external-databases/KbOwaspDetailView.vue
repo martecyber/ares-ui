@@ -31,7 +31,7 @@ function externalUrl(e: OwaspEntry) {
 }
 
 function navCwe(cwe: string) {
-  router.push({ name: 'kb-cwe-detail', params: { id: String(cwe).replace(/^CWE-/i, '') } });
+  router.push({ name: 'kb-cwe-detail', params: { cweId: String(cwe).replace(/^CWE-/i, '') } });
 }
 function openExternal(url: string) {
   window.open(url, '_blank', 'noopener,noreferrer');

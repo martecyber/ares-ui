@@ -25,7 +25,7 @@ const kev      = ref<CisaKevEntry | null>(null);
 const vcKev    = ref<VulnCheckKevEntry | null>(null);
 const ssvcLabels = ref<CisaSsvcLabels | null>(null);
 
-const id = route.params.id as string;
+const id = route.params.cveId as string;
 
 // ── Helpers ────────────────────────────────────────────────────────
 
@@ -48,7 +48,7 @@ function ssvcOption(dp: keyof CisaSsvcLabels, code: string | null) {
 }
 
 function navCwe(cwe: string) {
-  router.push({ name: 'kb-cwe-detail', params: { id: String(cwe).replace(/^CWE-/i, '') } });
+  router.push({ name: 'kb-cwe-detail', params: { cweId: String(cwe).replace(/^CWE-/i, '') } });
 }
 
 /** CveEntry.cwes is stored lowercase ("cwe-770" — CveEntry#setCwes lowercases at write time,
@@ -137,7 +137,7 @@ onMounted(async () => {
             icon="pi pi-arrow-left"
             severity="secondary"
             text
-            @click="router.push({ name: 'kb-cve' })"
+            @click="router.push({ name: 'kb-cve-list' })"
             style="flex-shrink:0;"
           />
           <div style="min-width:0;">

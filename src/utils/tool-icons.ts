@@ -1,6 +1,6 @@
 import { ref } from 'vue';
 import { useThemeStore } from '@/stores/theme';
-import { apiClient } from '@/api/client';
+import { toolLabelsApi } from '@/api/tool-labels';
 
 const S = '/img/sources';
 
@@ -105,16 +105,16 @@ export async function loadDynamicIcons(): Promise<void> {
   const labels: Record<string, string> = {};
 
   await Promise.allSettled([
-    apiClient.get<{ type: string; label: string; icon: string | null; iconLight: string | null }[]>('/integrations/types')
-      .then(({ data }) => {
+    toolLabelsApi.integrationTypes()
+      .then((data) => {
         for (const t of data) {
           if (t.icon) dark[t.type.toLowerCase()] = t.icon;
           if (t.iconLight) light[t.type.toLowerCase()] = t.iconLight;
           if (t.label) labels[t.type.toLowerCase()] = t.label;
         }
       }),
-    apiClient.get<{ id: string; label: string }[]>('/bug-hunting/platforms')
-      .then(({ data }) => {
+    toolLabelsApi.bugHuntingPlatforms()
+      .then((data) => {
         for (const p of data) {
           if (p.label) labels[p.id.toLowerCase()] = p.label;
         }

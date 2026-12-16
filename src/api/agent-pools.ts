@@ -1,3 +1,5 @@
+import { scopedBody } from './scope-params';
+import { projectPath } from './project-refs';
 import { apiClient } from './client';
 
 export interface AgentPool {
@@ -47,16 +49,16 @@ export const agentPoolsApi = {
   listGrants(id: number) {
     return apiClient.get<AgentPoolGrant[]>(`/agent-pools/${id}/grants`).then((r) => r.data);
   },
-  createGrant(id: number, body: { organizationId: number; projectId?: number | null }) {
-    return apiClient.post<AgentPoolGrant>(`/agent-pools/${id}/grants`, body).then((r) => r.data);
+  async createGrant(id: number, body: { organizationId: number; projectId?: number | null }) {
+    return apiClient.post<AgentPoolGrant>(`/agent-pools/${id}/grants`, await scopedBody(body)).then((r) => r.data);
   },
   revokeGrant(id: number, grantId: number) {
     return apiClient.delete<void>(`/agent-pools/${id}/grants/${grantId}`).then((r) => r.data);
   },
 
   // Project scope
-  listForProject(projectId: number) {
-    return apiClient.get<AgentPool[]>(`/projects/${projectId}/agent-pools`).then((r) => r.data);
+  async listForProject(projectId: number) {
+    return apiClient.get<AgentPool[]>(`${await projectPath(projectId)}/agent-pools`).then((r) => r.data);
   },
 
   /**

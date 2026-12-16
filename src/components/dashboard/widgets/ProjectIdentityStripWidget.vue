@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { orgLogoSrc } from '@/api/org-logos';
 import { onMounted, ref } from 'vue';
 import { projectsApi, type Project } from '@/api/projects';
-import { organizationsApi } from '@/api/organizations';
 import WidgetLoading from './WidgetLoading.vue';
 
 const props = defineProps<{ scopeId: number | null; orgId: number | null }>();
@@ -22,7 +22,7 @@ onMounted(async () => {
   <WidgetLoading v-if="loading" />
   <div v-else class="project-identity-strip">
     <div class="project-identity-strip__logo">
-      <img v-if="orgId && !logoFailed" :src="organizationsApi.logoUrl(orgId)" alt="" @error="logoFailed = true" />
+      <img v-if="orgId && orgLogoSrc(orgId) && !logoFailed" :src="orgLogoSrc(orgId)" alt="" @error="logoFailed = true" />
       <i v-else class="pi pi-building" />
     </div>
     <div class="project-identity-strip__text">

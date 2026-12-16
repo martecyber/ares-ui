@@ -16,7 +16,7 @@ const route  = useRoute();
 const router = useRouter();
 const toast  = useToast();
 
-const id = computed(() => Number(route.params.id));
+const id = computed(() => Number(route.params.agentId));
 
 const agent     = ref<Agent | null>(null);
 const pools     = ref<AgentPool[]>([]);
@@ -86,7 +86,7 @@ async function deleteAgent() {
   try {
     await agentsApi.delete(agent.value.id);
     toast.add({ severity: 'success', summary: 'Agent deleted', life: 3000 });
-    router.push({ name: 'agents' });
+    router.push({ name: 'agent-list' });
   } catch (e: any) {
     toast.add({ severity: 'error', summary: 'Delete failed', detail: e?.response?.data?.message ?? e.message, life: 5000 });
   }
@@ -140,7 +140,7 @@ onMounted(load);
     <div class="ares-page-header" style="margin-bottom:1.5rem;">
       <div>
         <Button icon="pi pi-arrow-left" text size="small"
-          v-tooltip.right="'Agents'" @click="$router.push({ name: 'agents' })" />
+          v-tooltip.right="'Agents'" @click="$router.push({ name: 'agent-list' })" />
         <h2 v-if="agent" class="ares-page-title" style="margin-top:0.4rem;">
           <i class="pi pi-bolt" style="margin-right:0.4rem;" />
           {{ agent.name }}
@@ -237,7 +237,7 @@ onMounted(load);
 
         <div class="card-head" style="margin-top:1.2rem;"><h3>Pool memberships</h3></div>
         <div v-if="pools.length" style="display:flex; flex-direction:column; gap:0.4rem;">
-          <router-link v-for="p in pools" :key="p.id" :to="{ name: 'agent-pools' }" class="pool-row">
+          <router-link v-for="p in pools" :key="p.id" :to="{ name: 'agent-pool-list' }" class="pool-row">
             <div>
               <div style="font-weight:600;">{{ p.name }}</div>
               <div v-if="p.description" style="font-size:0.72rem; color:var(--ares-text-muted);">{{ p.description }}</div>
@@ -246,7 +246,7 @@ onMounted(load);
           </router-link>
         </div>
         <div v-else style="color:var(--ares-text-muted); font-size:0.8rem;">
-          This agent doesn't belong to any pool. Add it from <router-link :to="{ name: 'agent-pools' }">Agent pools</router-link>.
+          This agent doesn't belong to any pool. Add it from <router-link :to="{ name: 'agent-pool-list' }">Agent pools</router-link>.
         </div>
       </section>
 

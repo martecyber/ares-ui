@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import Dialog from 'primevue/dialog';
 import Button from 'primevue/button';
-import { ssvcMethodologiesApi, type SsvcRoleOutcome, type SsvcTreeNode, type SsvcTreeNodeInput, type SsvcTreeNodeOption } from '@/api/ssvcMethodologies';
+import { ssvcMethodologiesApi, type SsvcRoleOutcome, type SsvcTreeNode, type SsvcTreeNodeInput, type SsvcTreeNodeOption } from '@/api/ssvc-methodologies';
 import SsvcTreeDiagramTable from './SsvcTreeDiagramTable.vue';
 import SsvcQuestionEditDialog, { type EditorColumn } from './SsvcQuestionEditDialog.vue';
 import type { KnownOutcome } from './SsvcRoleSettingsDialog.vue';

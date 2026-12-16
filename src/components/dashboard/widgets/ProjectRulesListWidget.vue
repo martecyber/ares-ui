@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { projectRef } from '@/api/project-refs';
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { projectRulesApi, RULE_TYPE_LABELS, type ProjectRule } from '@/api/project-rules';
@@ -38,7 +39,7 @@ onMounted(async () => {
   <div class="ares-card widget-card">
     <div class="ares-card-section-header">
       <span>Rules of Engagement</span>
-      <a v-if="scopeId" class="widget-link" @click="router.push({ name: 'org-project-rules', params: { engId: scopeId } })">Manage</a>
+      <a v-if="scopeId" class="widget-link" @click="router.push({ name: 'organization-project-rule-list', params: { projectRef: projectRef(scopeId) } })">Manage</a>
     </div>
     <div class="widget-body">
       <WidgetLoading v-if="loading" />

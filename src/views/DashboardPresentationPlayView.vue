@@ -3,7 +3,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import Button from 'primevue/button';
 import DashboardHost from '@/components/dashboard/DashboardHost.vue';
-import { presentationsApi, type PresentationDto } from '@/api/dashboardPresentations';
+import { presentationsApi, type PresentationDto } from '@/api/dashboard-presentations';
 
 /**
  * Fullscreen-capable rotating "SOC big screen" player — a standalone route with zero AppShell
@@ -50,7 +50,7 @@ function togglePause() { paused.value = !paused.value; scheduleRotate(); }
 
 function toggleFullscreen() { hostRef.value?.toggleFullscreen(); }
 
-function goBack() { router.push({ name: 'dashboard-presentations' }); }
+function goBack() { router.push({ name: 'dashboard-presentation-list' }); }
 
 // Minimal kiosk-style overlay: visible on load and on mouse movement, auto-fades after a few
 // seconds of no activity so the screen shows only dashboard content most of the time — the same
@@ -74,7 +74,7 @@ function onKeydown(e: KeyboardEvent) {
 }
 
 onMounted(async () => {
-  const id = Number(route.params.id);
+  const id = Number(route.params.presentationId);
   try {
     presentation.value = await presentationsApi.get(id);
     if (!presentation.value.items.length) {

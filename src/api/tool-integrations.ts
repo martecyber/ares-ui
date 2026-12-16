@@ -1,3 +1,4 @@
+import { scopedBody } from './scope-params';
 import { apiClient } from './client';
 import { toolIconSrc, whiteBackingSrc } from '@/utils/tool-icons';
 
@@ -160,7 +161,7 @@ export const toolIntegrationsApi = {
     return apiClient.get<ToolIntegration>(`/integrations/${id}`).then((r) => r.data);
   },
 
-  create(body: {
+  async create(body: {
     name: string;
     type: string;
     scope?: string;
@@ -168,7 +169,7 @@ export const toolIntegrationsApi = {
     credentials?: Record<string, string>;
     settings?: string;
   }) {
-    return apiClient.post<ToolIntegration>('/integrations', body).then((r) => r.data);
+    return apiClient.post<ToolIntegration>('/integrations', await scopedBody(body)).then((r) => r.data);
   },
 
   update(id: number, body: {
@@ -200,12 +201,12 @@ export const toolIntegrationsApi = {
     return apiClient.get<{ id: string; name: string; status: string }[]>(`/integrations/${id}/greenbone-tasks`).then((r) => r.data);
   },
 
-  createGrant(id: number, body: {
+  async createGrant(id: number, body: {
     organizationId: number; projectId?: number; capabilities: string[];
     accountId?: string; accountName?: string;
     taskId?: string; taskName?: string;
   }) {
-    return apiClient.post<IntegrationGrant>(`/integrations/${id}/grants`, body).then((r) => r.data);
+    return apiClient.post<IntegrationGrant>(`/integrations/${id}/grants`, await scopedBody(body)).then((r) => r.data);
   },
 
   revokeGrant(id: number, grantId: number) {

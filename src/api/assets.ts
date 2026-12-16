@@ -1,3 +1,5 @@
+import { scoped, scopedBody } from './scope-params';
+import { entityPath } from './entity-refs';
 import { apiClient } from './client';
 import type { PagedResponse } from './organizations';
 import type { Tag } from './tags';
@@ -248,12 +250,12 @@ export const ASSET_LINK_LABELS: Record<string, string> = {
 };
 
 export const assetsApi = {
-  list(params: { organizationId?: number; projectId?: number; type?: string; q?: string; aql?: string;
+  async list(params: { organizationId?: number; projectId?: number; type?: string; q?: string; aql?: string;
                   scopeStatus?: string[]; protocol?: string;
                   types?: string[]; hostSubtypes?: string[]; visibility?: string[];
                   sortBy?: string; sortDir?: string;
                   page?: number; size?: number } = {}) {
-    return apiClient.get<PagedResponse<Asset>>('/assets', { params }).then((r) => r.data);
+    return apiClient.get<PagedResponse<Asset>>('/assets', { params: await scoped(params) }).then((r) => r.data);
   },
 
   /** Fetches every page and returns all assets — for graph views that need the full dataset.
@@ -267,7 +269,7 @@ export const assetsApi = {
     let page = 0;
     while (true) {
       const res = await apiClient
-        .get<PagedResponse<Asset>>('/assets', { params: { ...params, page, size: PAGE } })
+        .get<PagedResponse<Asset>>('/assets', { params: await scoped({ ...params, page, size: PAGE }) })
         .then((r) => r.data);
       all.push(...res.items);
       onPage?.(res.items, all.length, res.total);
@@ -277,67 +279,67 @@ export const assetsApi = {
     return all;
   },
   /** Asset count per type (types with zero assets are omitted). */
-  typeCounts(params: { organizationId?: number; projectId?: number }) {
-    return apiClient.get<Record<string, number>>('/assets/type-counts', { params }).then((r) => r.data);
+  async typeCounts(params: { organizationId?: number; projectId?: number }) {
+    return apiClient.get<Record<string, number>>('/assets/type-counts', { params: await scoped(params) }).then((r) => r.data);
   },
-  get(id: number) {
-    return apiClient.get<Asset>(`/assets/${id}`).then((r) => r.data);
+  async get(id: number) {
+    return apiClient.get<Asset>(`${await entityPath('assets', id)}`).then((r) => r.data);
   },
-  create(body: { organizationId: number; type: string; identifier: string; metadata?: string; hostSubtype?: string;
+  async create(body: { organizationId: number; type: string; identifier: string; metadata?: string; hostSubtype?: string;
                  hostnames?: string[]; displayName?: string }) {
-    return apiClient.post<Asset>('/assets', body).then((r) => r.data);
+    return apiClient.post<Asset>('/assets', await scopedBody(body)).then((r) => r.data);
   },
-  update(id: number, body: { type?: string; identifier?: string; metadata?: string; hostSubtype?: string;
+  async update(id: number, body: { type?: string; identifier?: string; metadata?: string; hostSubtype?: string;
                               hostnames?: string[]; nameOverride?: boolean; displayName?: string }) {
-    return apiClient.patch<Asset>(`/assets/${id}`, body).then((r) => r.data);
+    return apiClient.patch<Asset>(`${await entityPath('assets', id)}`, body).then((r) => r.data);
   },
-  delete(id: number) {
-    return apiClient.delete<void>(`/assets/${id}`).then((r) => r.data);
+  async delete(id: number) {
+    return apiClient.delete<void>(`${await entityPath('assets', id)}`).then((r) => r.data);
   },
   bulkDelete(ids: number[]) {
-    return apiClient.delete<void>('/assets/bulk', { data: { ids } }).then((r) => r.data);
+    return apiClient.post<void>('/assets/bulk-delete', { ids }).then((r) => r.data);
   },
   previewOrphans(ids: number[]) {
-    return apiClient.post<AssetOrphanInfo[]>('/assets/bulk/orphan-preview', { ids }).then((r) => r.data);
+    return apiClient.post<AssetOrphanInfo[]>('/assets/bulk-orphan-preview', { ids }).then((r) => r.data);
   },
-  merge(sourceId: number, req: {
+  async merge(sourceId: number, req: {
     targetId: number;
     fields: { key: string; mode: 'source' | 'target' | 'merge' | 'custom'; customValue?: string | string[] }[];
   }): Promise<Asset> {
-    return apiClient.post<Asset>(`/assets/${sourceId}/merge`, req).then((r) => r.data);
+    return apiClient.post<Asset>(`${await entityPath('assets', sourceId)}/merge`, req).then((r) => r.data);
   },
-  listOrgRelationships(organizationId: number) {
-    return apiClient.get<AssetRelationship[]>('/assets/relationships', { params: { organizationId } }).then((r) => r.data);
+  async listOrgRelationships(organizationId: number) {
+    return apiClient.get<AssetRelationship[]>('/assets/relationships', { params: await scoped({ organizationId }) }).then((r) => r.data);
   },
-  listProjectRelationships(projectId: number) {
-    return apiClient.get<AssetRelationship[]>('/assets/relationships', { params: { projectId } }).then((r) => r.data);
+  async listProjectRelationships(projectId: number) {
+    return apiClient.get<AssetRelationship[]>('/assets/relationships', { params: await scoped({ projectId }) }).then((r) => r.data);
   },
-  listRelationships(id: number) {
-    return apiClient.get<AssetRelationshipDetail[]>(`/assets/${id}/relationships`).then((r) => r.data);
+  async listRelationships(id: number) {
+    return apiClient.get<AssetRelationshipDetail[]>(`${await entityPath('assets', id)}/relationships`).then((r) => r.data);
   },
   linkTypes() {
     return apiClient.get<AssetLinkTypeDef[]>('/assets/link-types').then((r) => r.data);
   },
-  addRelationship(id: number, body: { toAssetId: number; linkType: string }) {
-    return apiClient.post<AssetRelationship>(`/assets/${id}/relationships`, body).then((r) => r.data);
+  async addRelationship(id: number, body: { toAssetId: number; linkType: string }) {
+    return apiClient.post<AssetRelationship>(`${await entityPath('assets', id)}/relationships`, await scopedBody(body)).then((r) => r.data);
   },
-  removeRelationship(id: number, toAssetId: number, linkType: string) {
-    return apiClient.delete<void>(`/assets/${id}/relationships`, { params: { toAssetId, linkType } }).then((r) => r.data);
+  async removeRelationship(id: number, toAssetId: number, linkType: string) {
+    return apiClient.delete<void>(`${await entityPath('assets', id)}/relationships`, { params: await scoped({ toAssetId, linkType }) }).then((r) => r.data);
   },
-  reachable(orgId: number, fromIds: number[]) {
-    return apiClient.get<Asset[]>('/assets/reachable', { params: { orgId, fromIds } }).then((r) => r.data);
+  async reachable(orgId: number, fromIds: number[]) {
+    return apiClient.get<Asset[]>('/assets/reachable', { params: await scoped({ orgId, fromIds }) }).then((r) => r.data);
   },
 
   /** Assets + relationships within `maxHops` of a focus asset (both in/out edges) — for graph-view pickers. */
-  neighborhood(orgId: number, assetId: number, maxHops: number) {
+  async neighborhood(orgId: number, assetId: number, maxHops: number) {
     return apiClient
-      .get<AssetNeighborhood>('/assets/neighborhood', { params: { orgId, assetId, maxHops } })
+      .get<AssetNeighborhood>('/assets/neighborhood', { params: await scoped({ orgId, assetId, maxHops }) })
       .then((r) => r.data);
   },
 
   // Service visibility (service-type assets only)
-  visibility(id: number) {
-    return apiClient.get<ServiceVisibility[]>(`/assets/${id}/visibility`).then((r) => r.data);
+  async visibility(id: number) {
+    return apiClient.get<ServiceVisibility[]>(`${await entityPath('assets', id)}/visibility`).then((r) => r.data);
   },
 
   /**
@@ -364,38 +366,38 @@ export const assetsApi = {
 
   // Tool sightings (all asset types) — project context only; see AssetToolSighting's own
   // isolation rationale on the backend (AssetToolSighting.java).
-  listToolSightings(assetId: number, projectId: number) {
-    return apiClient.get<AssetToolSighting[]>(`/assets/${assetId}/tool-sightings`, { params: { projectId } }).then((r) => r.data);
+  async listToolSightings(assetId: number, projectId: number) {
+    return apiClient.get<AssetToolSighting[]>(`${await entityPath('assets', assetId)}/tool-sightings`, { params: await scoped({ projectId }) }).then((r) => r.data);
   },
 
-  listExternalIds(assetId: number) {
-    return apiClient.get<AssetExternalId[]>(`/assets/${assetId}/external-ids`).then((r) => r.data);
+  async listExternalIds(assetId: number) {
+    return apiClient.get<AssetExternalId[]>(`${await entityPath('assets', assetId)}/external-ids`).then((r) => r.data);
   },
 
   // Organization context — which projects have discovered this asset, never which tool.
-  listToolSightingProjects(assetId: number, organizationId: number) {
-    return apiClient.get<AssetToolSightingProject[]>(`/assets/${assetId}/tool-sighting-projects`, { params: { organizationId } }).then((r) => r.data);
+  async listToolSightingProjects(assetId: number, organizationId: number) {
+    return apiClient.get<AssetToolSightingProject[]>(`${await entityPath('assets', assetId)}/tool-sighting-projects`, { params: await scoped({ organizationId }) }).then((r) => r.data);
   },
 
   // HTTP Samples (web_endpoint only)
-  listHttpSamples(assetId: number) {
-    return apiClient.get<WebEndpointHttpSample[]>(`/assets/${assetId}/http-samples`).then((r) => r.data);
+  async listHttpSamples(assetId: number) {
+    return apiClient.get<WebEndpointHttpSample[]>(`${await entityPath('assets', assetId)}/http-samples`).then((r) => r.data);
   },
-  createHttpSample(assetId: number, body: { label?: string; requestContent?: string; responseContent?: string; notes?: string }) {
-    return apiClient.post<WebEndpointHttpSample>(`/assets/${assetId}/http-samples`, body).then((r) => r.data);
+  async createHttpSample(assetId: number, body: { label?: string; requestContent?: string; responseContent?: string; notes?: string }) {
+    return apiClient.post<WebEndpointHttpSample>(`${await entityPath('assets', assetId)}/http-samples`, body).then((r) => r.data);
   },
-  updateHttpSample(assetId: number, sampleId: number, body: { label?: string; requestContent?: string; responseContent?: string; notes?: string }) {
-    return apiClient.patch<WebEndpointHttpSample>(`/assets/${assetId}/http-samples/${sampleId}`, body).then((r) => r.data);
+  async updateHttpSample(assetId: number, sampleId: number, body: { label?: string; requestContent?: string; responseContent?: string; notes?: string }) {
+    return apiClient.patch<WebEndpointHttpSample>(`${await entityPath('assets', assetId)}/http-samples/${sampleId}`, body).then((r) => r.data);
   },
-  deleteHttpSample(assetId: number, sampleId: number) {
-    return apiClient.delete<void>(`/assets/${assetId}/http-samples/${sampleId}`).then((r) => r.data);
+  async deleteHttpSample(assetId: number, sampleId: number) {
+    return apiClient.delete<void>(`${await entityPath('assets', assetId)}/http-samples/${sampleId}`).then((r) => r.data);
   },
 
   // Tags
-  assignTag(assetId: number, tagId: number) {
-    return apiClient.post<Asset>(`/assets/${assetId}/tags/${tagId}`).then((r) => r.data);
+  async assignTag(assetId: number, tagId: number) {
+    return apiClient.post<Asset>(`${await entityPath('assets', assetId)}/tags/${tagId}`).then((r) => r.data);
   },
-  unassignTag(assetId: number, tagId: number) {
-    return apiClient.delete<Asset>(`/assets/${assetId}/tags/${tagId}`).then((r) => r.data);
+  async unassignTag(assetId: number, tagId: number) {
+    return apiClient.delete<Asset>(`${await entityPath('assets', assetId)}/tags/${tagId}`).then((r) => r.data);
   },
 };

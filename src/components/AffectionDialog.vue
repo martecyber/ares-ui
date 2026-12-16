@@ -416,7 +416,7 @@ async function save() {
     if (!isEdit.value) {
       // Create the affection with detected_at links only — the new per-detected
       // affects model is applied below via setAffectsForDetected calls.
-      updated = await findingsApi.addAffection(props.findingId, props.projectId, {
+      updated = await findingsApi.addAffection(props.findingId, {
         title: title.value.trim() || undefined,
         description: description.value || undefined,
         detectedAtIds: detectedAtIds.value,

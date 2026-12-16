@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { orgLogoSrc } from '@/api/org-logos';
+import { orgSlug } from '@/api/org-refs';
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { organizationsApi, type Organization } from '@/api/organizations';
@@ -48,9 +50,9 @@ onMounted(async () => {
       <button class="dash-carousel-arrow" :disabled="!filteredOrgs.length" @click="scrollCarousel('prev')" aria-label="Previous"><i class="pi pi-chevron-left" /></button>
       <div ref="carouselRef" class="dash-carousel-track">
         <div v-if="!filteredOrgs.length" style="font-size:0.82rem; color:var(--ares-text-muted); padding:0.5rem 0.25rem;">No organizations match "{{ orgSearch }}"</div>
-        <div v-for="org in filteredOrgs" :key="org.id" class="dash-org-card" @click="router.push({ name: 'organization-detail', params: { id: org.id } })">
+        <div v-for="org in filteredOrgs" :key="org.id" class="dash-org-card" @click="router.push({ name: 'organization-detail', params: { orgSlug: orgSlug(org.id) } })">
           <div class="dash-org-card__logo-area">
-            <img v-if="org.hasLogo" :src="organizationsApi.logoUrl(org.id)" :alt="org.name" class="dash-org-card__logo-img" />
+            <img v-if="org.hasLogo" :src="orgLogoSrc(org.id)" :alt="org.name" class="dash-org-card__logo-img" />
             <i v-else class="pi pi-building dash-org-card__logo-placeholder" />
           </div>
           <div class="dash-org-card__info">

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { orgIdFromSlug, orgSlug } from '@/api/org-refs';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import Button from 'primevue/button';
@@ -12,7 +13,7 @@ import { projectTypesApi } from '@/api/project-types';
 const route = useRoute();
 const router = useRouter();
 
-const orgId = computed(() => Number(route.params.orgId));
+const orgId = computed(() => orgIdFromSlug(route.params.orgSlug)!);
 
 const saving = ref(false);
 const error = ref('');
@@ -54,7 +55,7 @@ async function submit() {
       startDate: form.value.startDate ? toLocalDateStr(form.value.startDate) : undefined,
       endDate: form.value.endDate ? toLocalDateStr(form.value.endDate) : undefined,
     });
-    router.push({ name: 'org-project-detail', params: { orgId: orgId.value, id: created.id } });
+    router.push({ name: 'org-project-detail', params: { orgSlug: orgSlug(orgId.value), id: created.id } });
   } catch (e: any) {
     error.value = e?.response?.data?.detail ?? e?.message ?? 'Failed to create project';
   } finally {

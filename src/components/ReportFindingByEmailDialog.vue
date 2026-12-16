@@ -9,7 +9,7 @@ import { findingsApi, type SuggestedRecipient } from '@/api/findings';
 import { kbEmailTemplatesApi, type EmailTemplate } from '@/api/kb-email-templates';
 import { messagingApi, type MessagingIntegration } from '@/api/messaging';
 import { projectsApi } from '@/api/projects';
-import { organizationContactsApi } from '@/api/organizationContacts';
+import { organizationContactsApi } from '@/api/organization-contacts';
 import RecipientChipInput, { type RecipientChip, type RecipientSuggestion } from '@/components/RecipientChipInput.vue';
 
 const props = defineProps<{ visible: boolean; findingId: number; projectId?: number | null }>();

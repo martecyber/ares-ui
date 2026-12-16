@@ -9,7 +9,7 @@ import { severityToPriorityLabel } from '@/utils/cvss';
 
 const route = useRoute();
 const router = useRouter();
-const templateId = computed(() => Number(route.params.id));
+const templateId = computed(() => Number(route.params.templateId));
 
 const template = ref<EmailTemplate | null>(null);
 const loading  = ref(true);
@@ -95,7 +95,7 @@ onMounted(load);
       <div class="ares-page-header" style="align-items:flex-start; margin-bottom:1.5rem;">
         <div style="display:flex; align-items:center; gap:0.75rem; flex:1; min-width:0;">
           <Button icon="pi pi-arrow-left" severity="secondary" text style="flex-shrink:0;"
-            @click="router.push({ name: 'kb-email-templates' })" />
+            @click="router.push({ name: 'kb-email-template-list' })" />
           <InputText v-model="name" class="ares-page-title" style="font-size:1.25rem; font-weight:600; border:none; background:transparent; padding:0; flex:1;" />
         </div>
         <div style="display:flex; align-items:center; gap:0.5rem; flex-shrink:0;">

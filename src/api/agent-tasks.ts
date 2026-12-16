@@ -1,3 +1,4 @@
+import { projectPath } from './project-refs';
 import { apiClient } from './client';
 import type { PagedResponse } from './organizations';
 
@@ -177,10 +178,10 @@ export interface AgentScheduleRun {
 }
 
 export const agentTaskSchedulesApi = {
-  list(projectId: number) {
-    return apiClient.get<AgentTaskSchedule[]>(`/projects/${projectId}/agent-task-schedules`).then((r) => r.data);
+  async list(projectId: number) {
+    return apiClient.get<AgentTaskSchedule[]>(`${await projectPath(projectId)}/agent-task-schedules`).then((r) => r.data);
   },
-  create(projectId: number, body: {
+  async create(projectId: number, body: {
     name?: string | null;
     poolId: number;
     tool: string;
@@ -198,24 +199,24 @@ export const agentTaskSchedulesApi = {
     /** Minutes after dispatch/start before each fired task is auto-cancelled. Null = no timeout. */
     timeoutMinutes?: number | null;
   }) {
-    return apiClient.post<AgentTaskSchedule>(`/projects/${projectId}/agent-task-schedules`, body).then((r) => r.data);
+    return apiClient.post<AgentTaskSchedule>(`${await projectPath(projectId)}/agent-task-schedules`, body).then((r) => r.data);
   },
-  update(projectId: number, id: number, body: Partial<{
+  async update(projectId: number, id: number, body: Partial<{
     name: string | null; poolId: number; tool: string; format: string; args: Record<string, unknown>;
     nacProfile: string | null; cronExpression: string; enabled: boolean; startAt: string | null;
     batchSize: number | null; maxTargetsPerRun: number | null; timeoutMinutes: number | null;
   }>) {
-    return apiClient.patch<AgentTaskSchedule>(`/projects/${projectId}/agent-task-schedules/${id}`, body).then((r) => r.data);
+    return apiClient.patch<AgentTaskSchedule>(`${await projectPath(projectId)}/agent-task-schedules/${id}`, body).then((r) => r.data);
   },
-  delete(projectId: number, id: number) {
-    return apiClient.delete<void>(`/projects/${projectId}/agent-task-schedules/${id}`).then((r) => r.data);
+  async delete(projectId: number, id: number) {
+    return apiClient.delete<void>(`${await projectPath(projectId)}/agent-task-schedules/${id}`).then((r) => r.data);
   },
-  runNow(projectId: number, id: number) {
-    return apiClient.post<AgentTaskSchedule>(`/projects/${projectId}/agent-task-schedules/${id}/run`).then((r) => r.data);
+  async runNow(projectId: number, id: number) {
+    return apiClient.post<AgentTaskSchedule>(`${await projectPath(projectId)}/agent-task-schedules/${id}/run`).then((r) => r.data);
   },
-  listRuns(projectId: number, scheduleId: number, limit = 20) {
+  async listRuns(projectId: number, scheduleId: number, limit = 20) {
     return apiClient
-      .get<AgentScheduleRun[]>(`/projects/${projectId}/agent-task-schedules/${scheduleId}/runs`,
+      .get<AgentScheduleRun[]>(`${await projectPath(projectId)}/agent-task-schedules/${scheduleId}/runs`,
         { params: { limit } })
       .then((r) => r.data);
   },
@@ -274,14 +275,14 @@ export const CRON_PRESETS = [
 ];
 
 export const agentTasksApi = {
-  list(projectId: number, page = 0, size = 50) {
-    return apiClient.get<PagedResponse<AgentTask>>(`/projects/${projectId}/agent-tasks`,
+  async list(projectId: number, page = 0, size = 50) {
+    return apiClient.get<PagedResponse<AgentTask>>(`${await projectPath(projectId)}/agent-tasks`,
       { params: { page, size } }).then((r) => r.data);
   },
-  tools(projectId: number) {
-    return apiClient.get<AgentToolSpec[]>(`/projects/${projectId}/agent-tasks/tools`).then((r) => r.data);
+  async tools(projectId: number) {
+    return apiClient.get<AgentToolSpec[]>(`${await projectPath(projectId)}/agent-tasks/tools`).then((r) => r.data);
   },
-  create(projectId: number, body: {
+  async create(projectId: number, body: {
     name?: string | null;
     poolId: number;
     tool: string;
@@ -303,14 +304,14 @@ export const agentTasksApi = {
     /** Minutes after dispatch/start before this task is auto-cancelled. Null = no timeout. */
     timeoutMinutes?: number | null;
   }) {
-    return apiClient.post<AgentTask[]>(`/projects/${projectId}/agent-tasks`, body).then((r) => r.data);
+    return apiClient.post<AgentTask[]>(`${await projectPath(projectId)}/agent-tasks`, body).then((r) => r.data);
   },
-  cancel(projectId: number, taskId: number) {
-    return apiClient.post<AgentTask>(`/projects/${projectId}/agent-tasks/${taskId}/cancel`).then((r) => r.data);
+  async cancel(projectId: number, taskId: number) {
+    return apiClient.post<AgentTask>(`${await projectPath(projectId)}/agent-tasks/${taskId}/cancel`).then((r) => r.data);
   },
-  previewTargets(projectId: number, targetsFrom: TargetSelector) {
+  async previewTargets(projectId: number, targetsFrom: TargetSelector) {
     return apiClient
-      .post<PreviewTargetsResponse>(`/projects/${projectId}/agent-tasks/preview-targets`, { targetsFrom })
+      .post<PreviewTargetsResponse>(`${await projectPath(projectId)}/agent-tasks/preview-targets`, { targetsFrom })
       .then((r) => r.data);
   },
 };

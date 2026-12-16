@@ -1,11 +1,13 @@
 <script setup lang="ts">
+import { projectIdFromRef } from '@/api/project-refs';
+import { orgIdFromSlug } from '@/api/org-refs';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import Button from 'primevue/button';
 import ProgressSpinner from 'primevue/progressspinner';
 import { projectsApi, isBugHunting, type Project } from '@/api/projects';
 import { useContextStore } from '@/stores/context';
-import { bugHuntingProgramsApi, type BugHuntingProgram, type BugHuntingPlatform } from '@/api/bugHuntingPrograms';
+import { bugHuntingProgramsApi, type BugHuntingProgram, type BugHuntingPlatform } from '@/api/bug-hunting-programs';
 import DashboardHost from '@/components/dashboard/DashboardHost.vue';
 import DashboardControls from '@/components/dashboard/DashboardControls.vue';
 
@@ -51,18 +53,18 @@ const showProgramButton = computed(() =>
     : !!program.value?.integrationId && program.value?.lastSyncStatus === 'success')
 );
 
-const engId  = computed(() => Number(route.params.engId));
-const orgId  = computed(() => Number(route.params.orgId));
+const projectId  = computed(() => projectIdFromRef(route.params.orgSlug, route.params.projectRef)!);
+const orgId  = computed(() => orgIdFromSlug(route.params.orgSlug)!);
 
 async function load() {
   loading.value = true;
   try {
-    project.value = await projectsApi.get(engId.value);
+    project.value = await projectsApi.get(projectId.value);
     if (project.value) {
       context.setProject({ id: project.value.id, name: project.value.name, code: project.value.code, typeCode: project.value.typeCode ?? null, supertypeCode: project.value.supertypeCode ?? null, clientsCanViewDetections: project.value.clientsCanViewDetections ?? false });
     }
     program.value = isBugHunting(project.value?.typeCode)
-      ? await bugHuntingProgramsApi.get(engId.value).catch(() => null)
+      ? await bugHuntingProgramsApi.get(projectId.value).catch(() => null)
       : null;
   } finally {
     loading.value = false;
@@ -90,7 +92,7 @@ onMounted(load);
         </div>
       </div>
 
-      <DashboardHost ref="dashboardHostRef" level="PROJECT" :scope-id="engId" :org-id="orgId" />
+      <DashboardHost ref="dashboardHostRef" level="PROJECT" :scope-id="projectId" :org-id="orgId" />
     </template>
   </div>
 </template>

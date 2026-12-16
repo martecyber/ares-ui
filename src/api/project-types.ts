@@ -42,6 +42,6 @@ export const projectTypesApi = {
     return apiClient.delete(`/project-types/${id}`);
   },
   setDisabled(id: number, disabled: boolean) {
-    return apiClient.patch<ProjectType>(`/project-types/${id}/disabled`, { disabled }).then((r) => r.data);
+    return apiClient.patch<ProjectType>(`/project-types/${id}`, { disabled }).then((r) => r.data);
   },
 };

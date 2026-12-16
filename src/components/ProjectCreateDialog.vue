@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { projectRef } from '@/api/project-refs';
+import { orgSlug } from '@/api/org-refs';
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import Button from 'primevue/button';
@@ -12,7 +14,7 @@ import { projectsApi, isBugHunting, isMonitoring, isAssessment, isRetest, ITERAT
 import { kbTestingGuidesApi, type TestingGuide } from '@/api/kb-testing-guides';
 import { projectTestingGuidesApi } from '@/api/project-testing-guides';
 import { projectTypesApi, type ProjectType } from '@/api/project-types';
-import { bugHuntingProgramsApi } from '@/api/bugHuntingPrograms';
+import { bugHuntingProgramsApi } from '@/api/bug-hunting-programs';
 import { vdpIntegrationsApi } from '@/api/vdp-integrations';
 import { useAuthStore } from '@/stores/auth';
 import type { ToolIntegration } from '@/api/tool-integrations';
@@ -257,7 +259,7 @@ async function submit() {
     // RETEST projects start with no findings in scope — land the user straight on the
     // findings view, which doubles as the "add findings to retest" screen for this type.
     if (isRetestType.value) {
-      router.push({ name: 'org-project-findings', params: { orgId: props.orgId, engId: created.id } });
+      router.push({ name: 'organization-project-finding-list', params: { orgSlug: orgSlug(props.orgId), projectRef: projectRef(created.id) } });
     }
   } catch (e: any) {
     error.value = e?.response?.data?.detail ?? e?.message ?? 'Failed to create project';

@@ -1,3 +1,4 @@
+import { scoped, scopedBody } from './scope-params';
 import { apiClient } from './client';
 import type { PagedResponse } from './organizations';
 
@@ -226,13 +227,13 @@ export interface ReportPreview {
 // ── Reports ───────────────────────────────────────────────────────────────────
 
 export const reportsApi = {
-  list(params: { organizationId?: number; projectId?: number; status?: string } = {}) {
-    return apiClient.get<PagedResponse<Report>>('/reports', { params }).then((r) => r.data);
+  async list(params: { organizationId?: number; projectId?: number; status?: string } = {}) {
+    return apiClient.get<PagedResponse<Report>>('/reports', { params: await scoped(params) }).then((r) => r.data);
   },
   get(id: number) {
     return apiClient.get<Report>(`/reports/${id}`).then((r) => r.data);
   },
-  create(body: {
+  async create(body: {
     projectId: number;
     organizationId: number;
     title?: string;
@@ -244,9 +245,9 @@ export const reportsApi = {
     iterationTo?: string | null;
     customFields?: Record<string, string>;
   }) {
-    return apiClient.post<Report>('/reports', body).then((r) => r.data);
+    return apiClient.post<Report>('/reports', await scopedBody(body)).then((r) => r.data);
   },
-  generate(body: {
+  async generate(body: {
     projectId: number;
     organizationId: number;
     templateId?: number;
@@ -254,7 +255,7 @@ export const reportsApi = {
     findingIds?: number[];
     customFields?: Record<string, string>;
   }) {
-    return apiClient.post<Report>('/reports/generate', body).then((r) => r.data);
+    return apiClient.post<Report>('/reports/generate', await scopedBody(body)).then((r) => r.data);
   },
   generateDocument(id: number, templateId?: number) {
     return apiClient.post<Report>(`/reports/${id}/generate-document`, templateId ? { templateId } : {}).then((r) => r.data);

@@ -85,7 +85,7 @@ export const kbWordlistsApi = {
   },
 
   bulkDelete(ids: number[]) {
-    return apiClient.delete('/kb/wordlists/bulk', { data: ids });
+    return apiClient.post('/kb/wordlists/bulk-delete', ids);
   },
 
   downloadUrl(id: number) {

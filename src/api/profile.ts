@@ -45,44 +45,44 @@ export interface CreateOooRequest {
 
 export const profileApi = {
   me(): Promise<ProfileDto> {
-    return api.get('/profile/me').then(r => r.data);
+    return api.get('/users/me').then(r => r.data);
   },
   update(req: UpdateProfileRequest): Promise<ProfileDto> {
-    return api.patch('/profile/me', req).then(r => r.data);
+    return api.patch('/users/me', req).then(r => r.data);
   },
   changePassword(req: ChangePasswordRequest): Promise<void> {
-    return api.post('/profile/me/password', req).then(() => {});
+    return api.post('/users/me/password', req).then(() => {});
   },
   uploadAvatar(file: File): Promise<void> {
     const form = new FormData();
     form.append('file', file);
-    return api.post('/profile/me/avatar', form, {
+    return api.post('/users/me/avatar', form, {
       headers: { 'Content-Type': 'multipart/form-data' },
     }).then(() => {});
   },
   deleteAvatar(): Promise<void> {
-    return api.delete('/profile/me/avatar').then(() => {});
+    return api.delete('/users/me/avatar').then(() => {});
   },
   avatarUrl(userId: number): string {
-    return `/api/v1/profile/${userId}/avatar`;
+    return `/api/v1/users/${userId}/avatar`;
   },
 
   listOoo(params?: { start?: string; end?: string }): Promise<OutOfOfficeDto[]> {
-    return api.get('/profile/me/ooo', { params }).then(r => r.data);
+    return api.get('/users/me/ooo', { params }).then(r => r.data);
   },
   createOoo(req: CreateOooRequest): Promise<OutOfOfficeDto> {
-    return api.post('/profile/me/ooo', req).then(r => r.data);
+    return api.post('/users/me/ooo', req).then(r => r.data);
   },
   deleteOoo(id: number): Promise<void> {
-    return api.delete(`/profile/me/ooo/${id}`).then(() => {});
+    return api.delete(`/users/me/ooo/${id}`).then(() => {});
   },
   userOoo(userId: number, params?: { start?: string; end?: string }): Promise<OutOfOfficeDto[]> {
-    return api.get(`/profile/${userId}/ooo`, { params }).then(r => r.data);
+    return api.get(`/users/${userId}/ooo`, { params }).then(r => r.data);
   },
 
   /** Holiday days within [start, end] for the user's currently-assigned calendar
    *  (read-only: assignment happens admin-side via the user-edit dialog). */
   listMyHolidays(params: { start: string; end: string }): Promise<HolidayDayDto[]> {
-    return api.get('/profile/me/holidays', { params }).then(r => r.data);
+    return api.get('/users/me/holidays', { params }).then(r => r.data);
   },
 };

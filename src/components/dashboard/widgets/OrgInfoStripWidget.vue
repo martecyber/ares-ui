@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { orgLogoSrc } from '@/api/org-logos';
 import { onMounted, ref } from 'vue';
 import { organizationsApi, type Organization } from '@/api/organizations';
 import WidgetLoading from './WidgetLoading.vue';
@@ -20,7 +21,7 @@ onMounted(async () => {
   <WidgetLoading v-if="loading" />
   <div v-else class="org-info-strip">
     <div class="org-info-strip__logo">
-      <img v-if="org?.hasLogo" :src="organizationsApi.logoUrl(org.id)" :alt="org.name" />
+      <img v-if="org?.hasLogo" :src="orgLogoSrc(org.id)" :alt="org.name" />
       <i v-else class="pi pi-building" />
     </div>
     <div class="org-info-strip__text">

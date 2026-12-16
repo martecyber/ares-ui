@@ -6,7 +6,7 @@ import { ref, watch } from 'vue';
 import Dialog from 'primevue/dialog';
 import Button from 'primevue/button';
 import InputText from 'primevue/inputtext';
-import { researchBoardsApi } from '@/api/researchBoards';
+import { researchBoardsApi } from '@/api/research-boards';
 
 const props = defineProps<{ visible: boolean; projectId: number }>();
 const emit = defineEmits<{ 'update:visible': [boolean]; created: [boardId: number] }>();

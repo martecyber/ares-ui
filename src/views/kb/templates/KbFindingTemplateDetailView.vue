@@ -29,7 +29,7 @@ const { isMobile } = useBreakpoint();
 const route  = useRoute();
 const router = useRouter();
 const toast  = useToast();
-const id     = Number(route.params.id);
+const id     = Number(route.params.templateId);
 
 const template   = ref<Awaited<ReturnType<typeof findingTemplatesApi.get>> | null>(null);
 const fieldTypes = ref<FindingFieldType[]>([]);
@@ -320,7 +320,7 @@ onMounted(async () => {
       <div class="ares-page-header" style="align-items:flex-start; margin-bottom:1.25rem;">
         <div style="display:flex; align-items:center; gap:0.75rem; flex:1; min-width:0;">
           <Button icon="pi pi-arrow-left" severity="secondary" text
-            @click="router.push({ name: 'kb-finding-templates' })"
+            @click="router.push({ name: 'kb-finding-template-list' })"
             style="flex-shrink:0;" />
           <div style="min-width:0; flex:1;">
             <!-- Title (editable) -->

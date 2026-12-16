@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { projectRef } from '@/api/project-refs';
+import { orgLogoSrc } from '@/api/org-logos';
+import { orgSlug } from '@/api/org-refs';
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { projectsApi, type Project } from '@/api/projects';
-import { organizationsApi } from '@/api/organizations';
 import { useAuthStore } from '@/stores/auth';
 import WidgetLoading from './WidgetLoading.vue';
 
@@ -25,7 +27,7 @@ const continuousProjects = computed(() => {
 });
 
 function goToProject(eng: Project) {
-  router.push({ name: 'org-project-dashboard', params: { orgId: eng.organizationId, engId: eng.id } });
+  router.push({ name: 'organization-project-dashboard-detail', params: { orgSlug: orgSlug(eng.organizationId), projectRef: projectRef(eng.id) } });
 }
 
 function toLocalDateStr(d: Date): string {
@@ -52,8 +54,8 @@ onMounted(async () => {
       <div v-for="eng in continuousProjects" :key="eng.id" class="cp-card" @click="goToProject(eng)">
         <div class="cp-card__logo" :title="eng.organizationName">
           <img
-            v-if="!logoFailedOrgs.has(eng.organizationId)"
-            :src="organizationsApi.logoUrl(eng.organizationId)"
+            v-if="orgLogoSrc(eng.organizationId) && !logoFailedOrgs.has(eng.organizationId)"
+            :src="orgLogoSrc(eng.organizationId)"
             alt=""
             @error="onLogoError(eng.organizationId)"
           />

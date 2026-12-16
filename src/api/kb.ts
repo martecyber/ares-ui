@@ -3,15 +3,6 @@ import { apiClient as api } from './client';
 // ── Shared ────────────────────────────────────────────────────────────────
 
 export interface Page<T> {
-  content: T[];
-  totalElements: number;
-  totalPages: number;
-  number: number;
-  size: number;
-}
-
-// Ares custom PagedResponse (used by finding-templates and other REST endpoints)
-export interface AresPage<T> {
   items: T[];
   total: number;
   totalPages: number;
@@ -19,6 +10,9 @@ export interface AresPage<T> {
   size: number;
   hasMore: boolean;
 }
+
+export type AresPage<T> = Page<T>;
+
 
 export interface SyncStats {
   total: number;

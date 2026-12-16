@@ -1,3 +1,4 @@
+import { scoped } from './scope-params';
 import { apiClient } from './client';
 import type { AqlVariableRef } from '@/utils/aqlAutocomplete';
 
@@ -52,15 +53,15 @@ export const aqlApi = {
    *  backend's problem-detail body on err.response.data.detail) on a syntax error or unknown field.
    *  projectId/organizationId are optional and only needed so a query using {{...}} context
    *  variables (see variables() below) validates correctly against real scope. */
-  validate(entity: string, q: string, projectId?: number | null, organizationId?: number | null): Promise<AqlValidateResult> {
-    return apiClient.get<AqlValidateResult>('/aql/validate', { params: { entity, q, projectId, organizationId } }).then((r) => r.data);
+  async validate(entity: string, q: string, projectId?: number | null, organizationId?: number | null): Promise<AqlValidateResult> {
+    return apiClient.get<AqlValidateResult>('/aql/validate', { params: await scoped({ entity, q, projectId, organizationId }) }).then((r) => r.data);
   },
   /** {{...}} context variables available for autocomplete — `now` always, iteration variables only
    *  for a project with an iteration cadence set, SLA-period variables only when some org scope is
    *  resolvable. Not cached (unlike fields()/entities()): which variables apply depends on scope,
    *  which changes across views/dialogs far more often than the field registry does. */
-  variables(projectId?: number | null, organizationId?: number | null): Promise<AqlVariableRef[]> {
-    return apiClient.get<AqlVariableRef[]>('/aql/variables', { params: { projectId, organizationId } })
+  async variables(projectId?: number | null, organizationId?: number | null): Promise<AqlVariableRef[]> {
+    return apiClient.get<AqlVariableRef[]>('/aql/variables', { params: await scoped({ projectId, organizationId }) })
       .then((r) => r.data)
       .catch(() => []);
   },

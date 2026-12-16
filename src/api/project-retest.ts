@@ -1,3 +1,6 @@
+import { scopedBody } from './scope-params';
+import { entityCode } from './entity-refs';
+import { projectPath } from './project-refs';
 import { apiClient } from './client';
 import type { PagedResponse } from './organizations';
 import type { Finding } from './findings';
@@ -13,24 +16,24 @@ export interface ProjectRetestFinding {
 }
 
 export const projectRetestApi = {
-  list(projectId: number) {
+  async list(projectId: number) {
     return apiClient
-      .get<ProjectRetestFinding[]>(`/projects/${projectId}/retest/findings`)
+      .get<ProjectRetestFinding[]>(`${await projectPath(projectId)}/retest/findings`)
       .then((r) => r.data);
   },
-  searchCandidates(projectId: number, params: { severity?: string; page?: number; size?: number } = {}) {
+  async searchCandidates(projectId: number, params: { severity?: string; page?: number; size?: number } = {}) {
     return apiClient
-      .get<PagedResponse<Finding>>(`/projects/${projectId}/retest/candidates`, { params })
+      .get<PagedResponse<Finding>>(`${await projectPath(projectId)}/retest/candidates`, { params })
       .then((r) => r.data);
   },
-  link(projectId: number, findingIds: number[]) {
+  async link(projectId: number, findingIds: number[]) {
     return apiClient
-      .post<void>(`/projects/${projectId}/retest/findings`, { findingIds })
+      .post<void>(`${await projectPath(projectId)}/retest/findings`, await scopedBody({ findingIds }))
       .then((r) => r.data);
   },
-  unlink(projectId: number, findingId: number) {
+  async unlink(projectId: number, findingId: number) {
     return apiClient
-      .delete<void>(`/projects/${projectId}/retest/findings/${findingId}`)
+      .delete<void>(`${await projectPath(projectId)}/retest/findings/${await entityCode('findings', findingId)}`)
       .then((r) => r.data);
   },
 };

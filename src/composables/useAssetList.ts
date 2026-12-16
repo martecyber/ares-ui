@@ -1,3 +1,4 @@
+import { useAuthStore } from '@/stores/auth';
 import { computed, ref, watch } from 'vue';
 import {
   assetsApi, ASSET_TYPE_LABELS,
@@ -126,6 +127,7 @@ export function useAssetList(config: AssetListConfig) {
   // IPv4/IPv6 split with no backing column, and metadata->>'interfaceType').
   const filterSubtype    = ref<string[]>([]);
   const showThirdParty   = ref(true);
+  const auth = useAuthStore();
 
   const aggregateVisibility = ref<Record<number, ServiceVisibilityState>>({});
   const serviceHosts        = ref<Record<number, ServiceHostInfo>>({});
@@ -162,7 +164,8 @@ export function useAssetList(config: AssetListConfig) {
       totalPages.value = res.totalPages;
 
       const svcIds = res.items.filter((a) => a.type === 'service').map((a) => a.id);
-      if (svcIds.length) {
+      // which tools saw a service, and on which host, is for staff
+      if (svcIds.length && !auth.isClient) {
         try {
           const [agg, hosts] = await Promise.all([
             assetsApi.visibilityAggregates(svcIds),

@@ -17,7 +17,7 @@ import {
   cvss20Metrics, cvss20TemporalMetrics, cvss20EnvironmentalMetrics,
 } from '@/utils/scoreMetrics';
 import CvssMetricGrid from '@/components/CvssMetricGrid.vue';
-import { ssvcMethodologiesApi, type SsvcRoleDetail } from '@/api/ssvcMethodologies';
+import { ssvcMethodologiesApi, type SsvcRoleDetail } from '@/api/ssvc-methodologies';
 import SsvcTreeWizard, { type SsvcResolution } from '@/components/ssvc/SsvcTreeWizard.vue';
 import type { FindingScoreType } from '@/api/findings';
 

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { projectRef } from '@/api/project-refs';
+import { orgSlug } from '@/api/org-refs';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { projectsApi, type Project } from '@/api/projects';
@@ -102,7 +104,7 @@ function holidaysOnDay(day: Date): HolidayDayDto[] {
 }
 
 function goToProject(eng: Project) {
-  router.push({ name: 'org-project-dashboard', params: { orgId: eng.organizationId, engId: eng.id } });
+  router.push({ name: 'organization-project-dashboard-detail', params: { orgSlug: orgSlug(eng.organizationId), projectRef: projectRef(eng.id) } });
 }
 
 /**

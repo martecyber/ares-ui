@@ -11,7 +11,7 @@ import { confirmDialog } from '@/composables/useConfirmDialog';
 
 const route   = useRoute();
 const router  = useRouter();
-const guideId = computed(() => Number(route.params.id));
+const guideId = computed(() => Number(route.params.guideId));
 
 const guide   = ref<TestingGuide | null>(null);
 const points  = ref<TestingGuidePoint[]>([]);
@@ -150,7 +150,7 @@ onMounted(load);
       <div class="ares-page-header" style="align-items:flex-start; margin-bottom:1.5rem;">
         <div style="display:flex; align-items:center; gap:0.75rem;">
           <Button icon="pi pi-arrow-left" severity="secondary" text
-            @click="router.push({ name: 'kb-testing-guides' })" />
+            @click="router.push({ name: 'kb-testing-guide-list' })" />
           <div>
             <h2 class="ares-page-title" style="margin:0 0 0.2rem;">{{ guide.name }}</h2>
             <p class="ares-page-subtitle" style="margin:0; line-height:1.55;">

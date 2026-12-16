@@ -97,7 +97,7 @@ async function selectPlugin(p: BrowsePlugin) {
 }
 
 // ── Install / update (with the same version/dependency conflict dance
-// AdminPluginsView.vue's own upload flow uses) ───────────────────────────
+// AdminPluginListView.vue's own upload flow uses) ───────────────────────────
 const installing = ref<string | null>(null); // pluginId currently installing, for a per-row spinner
 
 const showVersionInfo = ref(false);

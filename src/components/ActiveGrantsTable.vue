@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { orgLogoSrc } from '@/api/org-logos';
 // Shared "Active grants" table for the 4 integration Grants tabs (standard tool
 // integrations, Caido plugin, Caido API, Messaging) — organization icon+name, project
 // ("*" for org-wide), and any type-specific details (capabilities/account/task),
@@ -7,7 +8,6 @@ import { ref, computed, watch } from 'vue';
 import Button from 'primevue/button';
 import AresBadge from '@/components/AresBadge.vue';
 import AppPagination from '@/components/AppPagination.vue';
-import { organizationsApi } from '@/api/organizations';
 
 export interface ActiveGrantRow {
   id: number;
@@ -65,7 +65,7 @@ const pageRows = computed(() => {
           <tr v-for="r in pageRows" :key="r.id">
             <td>
               <div class="org-cell">
-                <img v-if="r.organizationHasLogo" :src="organizationsApi.logoUrl(r.organizationId)" :alt="r.organizationName" class="org-icon" />
+                <img v-if="r.organizationHasLogo" :src="orgLogoSrc(r.organizationId)" :alt="r.organizationName" class="org-icon" />
                 <span v-else class="org-icon org-icon--placeholder"><i class="pi pi-building" /></span>
                 <span>{{ r.organizationName }}</span>
               </div>

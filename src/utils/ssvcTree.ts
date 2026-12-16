@@ -1,4 +1,4 @@
-import { ssvcMethodologiesApi, type SsvcTreeNode } from '@/api/ssvcMethodologies';
+import { ssvcMethodologiesApi, type SsvcTreeNode } from '@/api/ssvc-methodologies';
 import type { KnownOutcome } from '@/components/ssvc/SsvcRoleSettingsDialog.vue';
 
 /** Walks every leaf of a decision tree and collects its distinct outcome codes into the

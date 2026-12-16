@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import { ssvcMethodologiesApi, type SsvcMethodology, type SsvcRoleDetail, type SsvcRoleOutcome } from '@/api/ssvcMethodologies';
+import { ssvcMethodologiesApi, type SsvcMethodology, type SsvcRoleDetail, type SsvcRoleOutcome } from '@/api/ssvc-methodologies';
 import Button from 'primevue/button';
 import Dialog from 'primevue/dialog';
 import InputText from 'primevue/inputtext';
@@ -15,7 +15,7 @@ import { useAuthStore } from '@/stores/auth';
 import { deriveKnownOutcomes } from '@/utils/ssvcTree';
 
 const route = useRoute();
-const id = Number(route.params.id);
+const id = Number(route.params.methodologyId);
 const auth = useAuthStore();
 
 const methodology = ref<SsvcMethodology | null>(null);

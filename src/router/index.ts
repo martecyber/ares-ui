@@ -1,6 +1,9 @@
+import { byId, resolveRouteRef } from '@/api/entity-refs';
+import { loadProjectRefs, projectIdFromRef, projectRef } from '@/api/project-refs';
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { BackendUnreachableError, checkBackendReachable } from '@/api/client';
+import { loadOrganizationRefs, orgIdFromSlug, orgSlug } from '@/api/org-refs';
 import { ADMIN_ROUTES, KB_STAFF_ONLY_ROUTES } from '@/router/nav-groups';
 
 // CLIENT_USER accounts get a reduced UI: no dashboard, no internal KB, no admin, and within
@@ -8,11 +11,11 @@ import { ADMIN_ROUTES, KB_STAFF_ONLY_ROUTES } from '@/router/nav-groups';
 // (across all their projects, always read-only), and (within a project) Findings, Assets,
 // and Reports — plus Detections, but only for projects an MSSP operator has explicitly opted
 // in (Project.clientsCanViewDetections). Everything else org/project-scoped is blocked here.
-const CLIENT_ORG_BLOCKED_ROUTES = new Set(['org-detection-detail', 'org-workflows', 'org-workflow-editor']);
+const CLIENT_ORG_BLOCKED_ROUTES = new Set(['organization-detection-detail', 'organization-workflow-list', 'organization-workflow-detail']);
 // org-project-detections/org-project-detection-detail are allowed here unconditionally —
 // the backend enforces Project.clientsCanViewDetections per-project (403s otherwise), and
 // the nav link itself is only shown when a project has opted in (see AppShell.vue).
-const CLIENT_PROJECT_ALLOWED_ROUTES = new Set(['org-project-findings', 'org-project-finding-detail', 'org-project-assets', 'org-project-asset-detail', 'org-project-reports', 'org-project-detections', 'org-project-detection-detail', 'org-reports', 'org-report-preview']);
+const CLIENT_PROJECT_ALLOWED_ROUTES = new Set(['organization-project-finding-list', 'organization-project-finding-detail', 'organization-project-asset-list', 'organization-project-asset-detail', 'organization-project-report-list', 'organization-project-detection-list', 'organization-project-detection-detail', 'organization-report-list', 'organization-report-detail']);
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -24,6 +27,18 @@ declare module 'vue-router' {
 }
 
 const routes: RouteRecordRaw[] = [
+  // Links saved before organizations were addressed by slug (bookmarks, notifications).
+  {
+    path: '/organization/:legacyOrg/:rest(.*)*',
+    name: 'legacy-organization',
+    component: () => import('@/views/NotFoundView.vue'),
+  },
+  { path: '/admin/organizations', redirect: '/organizations' },
+  // pages that used to live under /admin
+  { path: '/admin/:page(access|agent-pools|agents|agents-overview|configuration|finding-field-types|holiday-calendars|integrations-hub|messaging-integrations|permissions|project-types|report-field-types|roles|third-party|tool-integrations|users|vdp-integrations|workflows)/:rest(.*)*', redirect: (to) => ({
+      path: `/${[to.params.page, ...([] as string[]).concat(to.params.rest ?? [])].filter(Boolean).join('/')}`, query: to.query, hash: to.hash,
+    }) },
+  { path: '/admin/organizations/new', redirect: '/organizations/new' },
   {
     path: '/login',
     name: 'login',
@@ -34,7 +49,7 @@ const routes: RouteRecordRaw[] = [
   // login above), so there's zero nav to hide: only this view's own small overlay controls exist
   // at all. Still requires normal auth (no meta.public), just no sidebar/topbar.
   {
-    path: '/presentations/:id/play',
+    path: '/presentations/:presentationId/play',
     name: 'dashboard-presentation-play',
     component: () => import('@/views/DashboardPresentationPlayView.vue'),
   },
@@ -44,94 +59,95 @@ const routes: RouteRecordRaw[] = [
     children: [
       { path: '', redirect: '/dashboard' },
       { path: 'dashboard', name: 'dashboard', component: () => import('@/views/DashboardView.vue') },
-      { path: 'dashboard/presentations', name: 'dashboard-presentations', component: () => import('@/views/DashboardPresentationsView.vue') },
+      { path: 'dashboard/presentations', name: 'dashboard-presentation-list', component: () => import('@/views/DashboardPresentationListView.vue') },
 
       // Profile settings
-      { path: 'profile', name: 'profile', component: () => import('@/views/ProfileView.vue') },
+      { path: 'profile', name: 'profile-settings', component: () => import('@/views/ProfileSettingsView.vue') },
+      { path: 'openapi', name: 'openapi-detail', component: () => import('@/views/ApiReferenceDetailView.vue') },
 
       // License (linked from the sidebar footer's copyright line)
-      { path: 'license', name: 'license', component: () => import('@/views/LicenseView.vue') },
+      { path: 'license', name: 'license-detail', component: () => import('@/views/LicenseDetailView.vue') },
 
       // CLI browser-login device flow ("ares configure")
       { path: 'cli-authorize', name: 'cli-authorize', component: () => import('@/views/CliAuthorizeView.vue') },
 
       // ── Administration (/admin/...) ──────────────────────────────
-      { path: 'admin/organizations',     name: 'organizations',    component: () => import('@/views/ClientsView.vue') },
-      { path: 'admin/organizations/new', name: 'organization-new', component: () => import('@/views/ClientFormView.vue'), meta: { adminOnly: true } },
-      { path: 'admin/users',               name: 'users',               component: () => import('@/views/UsersView.vue'),               meta: { adminOnly: true } },
-      { path: 'admin/roles',               name: 'roles',               component: () => import('@/views/RolesView.vue'),               meta: { adminOnly: true } },
-      { path: 'admin/permissions',         name: 'permissions',         component: () => import('@/views/PermissionsView.vue'),         meta: { adminOnly: true } },
-      { path: 'admin/project-types',    name: 'project-types',    component: () => import('@/views/ProjectTypesView.vue'),   meta: { adminOnly: true } },
-      { path: 'admin/finding-field-types', name: 'finding-field-types', component: () => import('@/views/FindingFieldTypesAdminView.vue'), meta: { adminOnly: true } },
-      { path: 'admin/report-field-types', name: 'report-field-types', component: () => import('@/views/ReportFieldTypesAdminView.vue'), meta: { adminOnly: true } },
-      { path: 'admin/tool-integrations',  name: 'tool-integrations',  component: () => import('@/views/ToolIntegrationsView.vue'),    meta: { adminOnly: true } },
-      { path: 'admin/vdp-integrations',  name: 'vdp-integrations',   component: () => import('@/views/VdpIntegrationsView.vue'),    meta: { adminOnly: true } },
-      { path: 'admin/agents',             name: 'agents',             component: () => import('@/views/AgentsView.vue'),              meta: { adminOnly: true } },
-      { path: 'admin/agents/installer',   name: 'agent-installer',    component: () => import('@/views/AgentInstallerView.vue'),      meta: { adminOnly: true } },
-      { path: 'admin/agents/:id',         name: 'agent-detail',       component: () => import('@/views/AgentDetailView.vue'),         meta: { adminOnly: true } },
-      { path: 'admin/agent-pools',        name: 'agent-pools',        component: () => import('@/views/AgentPoolsView.vue'),          meta: { adminOnly: true } },
-      { path: 'admin/agent-pools/:id/timeline', name: 'agent-pool-timeline',
+      { path: 'organizations',     name: 'organization-list',    component: () => import('@/views/OrganizationListView.vue') },
+      { path: 'organizations/new', name: 'organization-new', component: () => import('@/views/OrganizationFormView.vue'), meta: { adminOnly: true } },
+      { path: 'users',               name: 'user-list',               component: () => import('@/views/UserListView.vue'),               meta: { adminOnly: true } },
+      { path: 'roles',               name: 'role-list',               component: () => import('@/views/RoleListView.vue'),               meta: { adminOnly: true } },
+      { path: 'permissions',         name: 'permission-list',         component: () => import('@/views/PermissionListView.vue'),         meta: { adminOnly: true } },
+      { path: 'project-types',    name: 'project-type-list',    component: () => import('@/views/ProjectTypeListView.vue'),   meta: { adminOnly: true } },
+      { path: 'finding-field-types', name: 'finding-field-type-list', component: () => import('@/views/FindingFieldTypeListView.vue'), meta: { adminOnly: true } },
+      { path: 'report-field-types', name: 'report-field-type-list', component: () => import('@/views/ReportFieldTypeListView.vue'), meta: { adminOnly: true } },
+      { path: 'tool-integrations',  name: 'tool-integration-list',  component: () => import('@/views/ToolIntegrationListView.vue'),    meta: { adminOnly: true } },
+      { path: 'vdp-integrations',  name: 'vdp-integration-list',   component: () => import('@/views/VdpIntegrationListView.vue'),    meta: { adminOnly: true } },
+      { path: 'agents',             name: 'agent-list',             component: () => import('@/views/AgentListView.vue'),              meta: { adminOnly: true } },
+      { path: 'agents/installer',   name: 'agent-new',    component: () => import('@/views/AgentInstallerFormView.vue'),      meta: { adminOnly: true } },
+      { path: 'agents/:agentId',         name: 'agent-detail',       component: () => import('@/views/AgentDetailView.vue'),         meta: { adminOnly: true } },
+      { path: 'agent-pools',        name: 'agent-pool-list',        component: () => import('@/views/AgentPoolListView.vue'),          meta: { adminOnly: true } },
+      { path: 'agent-pools/:agentPoolId/timeline', name: 'agent-pool-timeline-detail',
         component: () => import('@/views/AgentPoolTimelineView.vue'), meta: { adminOnly: true } },
-      { path: 'admin/holiday-calendars',  name: 'holiday-calendars',  component: () => import('@/views/HolidayCalendarsView.vue'),    meta: { adminOnly: true } },
-      { path: 'admin/messaging-integrations', name: 'messaging-integrations', component: () => import('@/views/MessagingIntegrationsView.vue'), meta: { adminOnly: true } },
-      { path: 'admin/workflows',          name: 'workflows',          component: () => import('@/views/PlatformWorkflowsView.vue'), meta: { adminOnly: true } },
-      { path: 'admin/workflows/:workflowId', name: 'workflow-editor', component: () => import('@/views/WorkflowEditorView.vue'),     meta: { adminOnly: true } },
-      { path: 'admin/configuration',          name: 'admin-config',           component: () => import('@/views/AdminConfigView.vue'),            meta: { adminOnly: true } },
-      { path: 'admin/third-party',            name: 'third-party-entries',    component: () => import('@/views/ThirdPartyEntriesView.vue'),      meta: { adminOnly: true } },
+      { path: 'holiday-calendars',  name: 'holiday-calendar-list',  component: () => import('@/views/HolidayCalendarListView.vue'),    meta: { adminOnly: true } },
+      { path: 'messaging-integrations', name: 'messaging-integration-list', component: () => import('@/views/MessagingIntegrationListView.vue'), meta: { adminOnly: true } },
+      { path: 'workflows',          name: 'workflow-list',          component: () => import('@/views/PlatformWorkflowListView.vue'), meta: { adminOnly: true } },
+      { path: 'workflows/:workflowId', name: 'workflow-detail', component: () => import('@/views/WorkflowEditorView.vue'),     meta: { adminOnly: true } },
+      { path: 'configuration',          name: 'configuration-settings',           component: () => import('@/views/AdminConfigSettingsView.vue'),            meta: { adminOnly: true } },
+      { path: 'third-party',            name: 'third-party-entry-list',    component: () => import('@/views/ThirdPartyEntryListView.vue'),      meta: { adminOnly: true } },
 
       // Admin hub pages — each groups several of the leaf routes above into tabs
       // (the leaf routes above stay as-is so existing router.push({name:...}) calls
       // and RouterLinks elsewhere keep working; the sidebar/dropdown only link to these).
-      { path: 'admin/access',           name: 'admin-access',        component: () => import('@/views/admin/AdminAccessView.vue'),       meta: { adminOnly: true } },
+      { path: 'access',           name: 'admin-access',        component: () => import('@/views/admin/AdminAccessDashboardView.vue'),       meta: { adminOnly: true } },
       { path: 'admin/settings',         name: 'admin-settings',      component: () => import('@/views/admin/AdminSettingsView.vue'),     meta: { adminOnly: true } },
-      { path: 'admin/integrations-hub', name: 'admin-integrations',  component: () => import('@/views/admin/AdminIntegrationsView.vue'), meta: { adminOnly: true } },
-      { path: 'admin/agents-overview',  name: 'admin-agents',        component: () => import('@/views/admin/AdminAgentsView.vue'), meta: { adminOnly: true } },
+      { path: 'integrations-hub', name: 'admin-integrations',  component: () => import('@/views/admin/AdminIntegrationDashboardView.vue'), meta: { adminOnly: true } },
+      { path: 'agents-overview',  name: 'admin-agents',        component: () => import('@/views/admin/AdminAgentDashboardView.vue'), meta: { adminOnly: true } },
 
-      // ── Organization context (/organization/:id) ─────────────────
-      { path: 'organization/:id', name: 'organization-detail', component: () => import('@/views/ClientDetailView.vue') },
+      // ── Organization context (/organizations/:orgSlug) ─────────────────
+      { path: 'organizations/:orgSlug', name: 'organization-detail', component: () => import('@/views/OrganizationDetailView.vue') },
 
       // Org-scoped lists
-      { path: 'organization/:orgId/projects', name: 'org-projects', component: () => import('@/views/ProjectsView.vue') },
-      { path: 'organization/:orgId/findings',    name: 'org-findings',    component: () => import('@/views/FindingsView.vue'), meta: { requiresOrgAccess: true } },
-      { path: 'organization/:orgId/assets',      name: 'org-assets',      component: () => import('@/views/AssetsView.vue'),   meta: { requiresOrgAccess: true } },
-      { path: 'organization/:orgId/reports',     name: 'org-reports',         component: () => import('@/views/OrgReportsView.vue'),   meta: { requiresOrgAccess: true } },
-      { path: 'organization/:orgId/reports/:id', name: 'org-report-preview', component: () => import('@/views/ReportPreviewView.vue'), meta: { requiresOrgAccess: true } },
-      { path: 'organization/:orgId/workflows', name: 'org-workflows', component: () => import('@/views/OrgWorkflowsView.vue'), meta: { requiresOrgAccess: true } },
-      { path: 'organization/:orgId/workflows/:workflowId', name: 'org-workflow-editor', component: () => import('@/views/WorkflowEditorView.vue'), meta: { requiresOrgAccess: true } },
-      { path: 'organization/:orgId/settings', name: 'org-settings', component: () => import('@/views/OrgSettingsView.vue'), meta: { requiresOrgAccess: true } },
+      { path: 'organizations/:orgSlug/projects', name: 'organization-project-list', component: () => import('@/views/ProjectListView.vue') },
+      { path: 'organizations/:orgSlug/findings',    name: 'organization-finding-list',    component: () => import('@/views/FindingListView.vue'), meta: { requiresOrgAccess: true } },
+      { path: 'organizations/:orgSlug/assets',      name: 'organization-asset-list',      component: () => import('@/views/AssetListView.vue'),   meta: { requiresOrgAccess: true } },
+      { path: 'organizations/:orgSlug/reports',     name: 'organization-report-list',         component: () => import('@/views/OrganizationReportListView.vue'),   meta: { requiresOrgAccess: true } },
+      { path: 'organizations/:orgSlug/reports/:reportId', name: 'organization-report-detail', component: () => import('@/views/ReportDetailView.vue'), meta: { requiresOrgAccess: true } },
+      { path: 'organizations/:orgSlug/workflows', name: 'organization-workflow-list', component: () => import('@/views/OrganizationWorkflowListView.vue'), meta: { requiresOrgAccess: true } },
+      { path: 'organizations/:orgSlug/workflows/:workflowId', name: 'organization-workflow-detail', component: () => import('@/views/WorkflowEditorView.vue'), meta: { requiresOrgAccess: true } },
+      { path: 'organizations/:orgSlug/settings', name: 'organization-settings', component: () => import('@/views/OrganizationSettingsView.vue'), meta: { requiresOrgAccess: true } },
 
       // Org-scoped detail pages
-      { path: 'organization/:orgId/findings/:id', name: 'org-finding-detail', component: () => import('@/views/FindingDetailView.vue'), meta: { readonly: true } },
-      { path: 'organization/:orgId/assets/:id',   name: 'org-asset-detail',   component: () => import('@/views/AssetDetailView.vue') },
-      { path: 'organization/:orgId/detections/:id', name: 'org-detection-detail', component: () => import('@/views/DetectionDetailView.vue') },
+      { path: 'organizations/:orgSlug/findings/:findingRef', name: 'organization-finding-detail', component: () => import('@/views/FindingDetailView.vue'), meta: { readonly: true } },
+      { path: 'organizations/:orgSlug/assets/:assetRef',   name: 'organization-asset-detail',   component: () => import('@/views/AssetDetailView.vue') },
+      { path: 'organizations/:orgSlug/detections/:detectionId', name: 'organization-detection-detail', component: () => import('@/views/DetectionDetailView.vue') },
 
-      // Project context — redirect bare :engId to dashboard
+      // Project context — redirect bare :projectRef to dashboard
       {
-        path: 'organization/:orgId/projects/:engId',
-        redirect: (to) => ({ name: 'org-project-dashboard', params: to.params }),
+        path: 'organizations/:orgSlug/projects/:projectRef',
+        redirect: (to) => ({ name: 'organization-project-dashboard-detail', params: to.params }),
       },
 
       // Project sub-pages (each has project sidebar)
-      { path: 'organization/:orgId/projects/:engId/dashboard',   name: 'org-project-dashboard',   component: () => import('@/views/ProjectDashboardView.vue') },
-      { path: 'organization/:orgId/projects/:engId/findings',    name: 'org-project-findings',    component: () => import('@/views/ProjectFindingsView.vue') },
-      { path: 'organization/:orgId/projects/:engId/assets',      name: 'org-project-assets',      component: () => import('@/views/ProjectAssetsView.vue') },
-      { path: 'organization/:orgId/projects/:engId/detections',  name: 'org-project-detections',  component: () => import('@/views/ProjectDetectionsView.vue') },
-      { path: 'organization/:orgId/projects/:engId/research',    name: 'org-project-research',    component: () => import('@/views/ProjectResearchView.vue') },
-      { path: 'organization/:orgId/projects/:engId/research/:boardId', name: 'org-project-research-board', component: () => import('@/views/ProjectResearchBoardView.vue') },
-      { path: 'organization/:orgId/projects/:engId/scope',       name: 'org-project-scope',       component: () => import('@/views/ProjectScopeView.vue') },
+      { path: 'organizations/:orgSlug/projects/:projectRef/dashboard',   name: 'organization-project-dashboard-detail',   component: () => import('@/views/ProjectDashboardView.vue') },
+      { path: 'organizations/:orgSlug/projects/:projectRef/findings',    name: 'organization-project-finding-list',    component: () => import('@/views/ProjectFindingListView.vue') },
+      { path: 'organizations/:orgSlug/projects/:projectRef/assets',      name: 'organization-project-asset-list',      component: () => import('@/views/ProjectAssetListView.vue') },
+      { path: 'organizations/:orgSlug/projects/:projectRef/detections',  name: 'organization-project-detection-list',  component: () => import('@/views/ProjectDetectionListView.vue') },
+      { path: 'organizations/:orgSlug/projects/:projectRef/research',    name: 'organization-project-research-board-list',    component: () => import('@/views/ProjectResearchListView.vue') },
+      { path: 'organizations/:orgSlug/projects/:projectRef/research/:boardId', name: 'organization-project-research-board-detail', component: () => import('@/views/ProjectResearchBoardDetailView.vue') },
+      { path: 'organizations/:orgSlug/projects/:projectRef/scope',       name: 'organization-project-scope-settings',       component: () => import('@/views/ProjectScopeSettingsView.vue') },
       // Team moved into the Settings "Team" tab — kept as a redirect so old links/bookmarks still land somewhere.
-      { path: 'organization/:orgId/projects/:engId/team',        redirect: (to) => ({ name: 'org-project-settings', params: to.params, query: { tab: 'team' } }) },
-      { path: 'organization/:orgId/projects/:engId/imports',     name: 'org-project-imports',     component: () => import('@/views/ProjectImportsView.vue') },
-      { path: 'organization/:orgId/projects/:engId/reports',        name: 'org-project-reports',        component: () => import('@/views/ProjectReportsView.vue') },
-      { path: 'organization/:orgId/projects/:engId/testing-guides', name: 'org-project-testing-guides', component: () => import('@/views/ProjectTestingGuidesView.vue') },
-      { path: 'organization/:orgId/projects/:engId/workflows',         name: 'org-project-workflows',        component: () => import('@/views/ProjectWorkflowsView.vue') },
-      { path: 'organization/:orgId/projects/:engId/workflows/:workflowId', name: 'org-project-workflow-editor', component: () => import('@/views/WorkflowEditorView.vue') },
-      { path: 'organization/:orgId/projects/:engId/program',           name: 'org-project-program',          component: () => import('@/views/ProjectBugHuntingProgramView.vue') },
-      { path: 'organization/:orgId/projects/:engId/rules',             name: 'org-project-rules',            component: () => import('@/views/ProjectRulesView.vue') },
-      { path: 'organization/:orgId/projects/:engId/settings',          name: 'org-project-settings',         component: () => import('@/views/ProjectSettingsView.vue') },
-      { path: 'organization/:orgId/projects/:engId/findings/:id',    name: 'org-project-finding-detail',   component: () => import('@/views/FindingDetailView.vue') },
-      { path: 'organization/:orgId/projects/:engId/assets/:id',      name: 'org-project-asset-detail',     component: () => import('@/views/AssetDetailView.vue') },
-      { path: 'organization/:orgId/projects/:engId/detections/:id',  name: 'org-project-detection-detail', component: () => import('@/views/DetectionDetailView.vue') },
+      { path: 'organizations/:orgSlug/projects/:projectRef/team',        redirect: (to) => ({ name: 'organization-project-settings', params: to.params, query: { tab: 'team' } }) },
+      { path: 'organizations/:orgSlug/projects/:projectRef/imports',     name: 'organization-project-import-list',     component: () => import('@/views/ProjectImportListView.vue') },
+      { path: 'organizations/:orgSlug/projects/:projectRef/reports',        name: 'organization-project-report-list',        component: () => import('@/views/ProjectReportListView.vue') },
+      { path: 'organizations/:orgSlug/projects/:projectRef/testing-guides', name: 'organization-project-testing-guide-list', component: () => import('@/views/ProjectTestingGuideListView.vue') },
+      { path: 'organizations/:orgSlug/projects/:projectRef/workflows',         name: 'organization-project-workflow-list',        component: () => import('@/views/ProjectWorkflowListView.vue') },
+      { path: 'organizations/:orgSlug/projects/:projectRef/workflows/:workflowId', name: 'organization-project-workflow-detail', component: () => import('@/views/WorkflowEditorView.vue') },
+      { path: 'organizations/:orgSlug/projects/:projectRef/program',           name: 'organization-project-program-settings',          component: () => import('@/views/ProjectBugHuntingProgramSettingsView.vue') },
+      { path: 'organizations/:orgSlug/projects/:projectRef/rules',             name: 'organization-project-rule-list',            component: () => import('@/views/ProjectRuleListView.vue') },
+      { path: 'organizations/:orgSlug/projects/:projectRef/settings',          name: 'organization-project-settings',         component: () => import('@/views/ProjectSettingsView.vue') },
+      { path: 'organizations/:orgSlug/projects/:projectRef/findings/:findingRef',    name: 'organization-project-finding-detail',   component: () => import('@/views/FindingDetailView.vue') },
+      { path: 'organizations/:orgSlug/projects/:projectRef/assets/:assetRef',      name: 'organization-project-asset-detail',     component: () => import('@/views/AssetDetailView.vue') },
+      { path: 'organizations/:orgSlug/projects/:projectRef/detections/:detectionId',  name: 'organization-project-detection-detail', component: () => import('@/views/DetectionDetailView.vue') },
 
       // ── Knowledge Base (/kb/...) ─────────────────────────────────
       // Hub pages — each groups the leaf routes below into tabs (same pattern as the
@@ -144,35 +160,35 @@ const routes: RouteRecordRaw[] = [
       { path: 'kb/testing',            name: 'kb-testing',            component: () => import('@/views/kb/KbTestingView.vue') },
       { path: 'kb/other',              name: 'kb-other',              component: () => import('@/views/kb/KbOtherView.vue') },
 
-      { path: 'kb/finding-templates',     name: 'kb-finding-templates',        component: () => import('@/views/kb/templates/KbFindingTemplatesView.vue') },
-      { path: 'kb/finding-templates/:id', name: 'kb-finding-template-detail', component: () => import('@/views/kb/templates/KbFindingTemplateDetailView.vue') },
-      { path: 'kb/email-templates',       name: 'kb-email-templates',          component: () => import('@/views/kb/templates/KbEmailTemplatesView.vue') },
-      { path: 'kb/email-templates/:id',   name: 'kb-email-template-detail',    component: () => import('@/views/kb/templates/KbEmailTemplateDetailView.vue') },
-      { path: 'kb/report-templates',      name: 'report-templates',            component: () => import('@/views/ReportTemplatesView.vue') },
-      { path: 'kb/report-templates/help', name: 'report-templates-help',       component: () => import('@/views/ReportTemplateHelpView.vue') },
-      { path: 'kb/dashboard-templates',      name: 'kb-dashboard-templates',        component: () => import('@/views/kb/templates/KbDashboardTemplatesView.vue') },
-      { path: 'kb/dashboard-templates/:id',  name: 'kb-dashboard-template-detail',  component: () => import('@/views/kb/templates/KbDashboardTemplateDetailView.vue') },
-      { path: 'kb/ssvc-methodologies',        name: 'kb-ssvc-methodologies',        component: () => import('@/views/kb/other/KbSsvcMethodologiesView.vue') },
-      { path: 'kb/ssvc-methodologies/:id',    name: 'kb-ssvc-methodology-detail',   component: () => import('@/views/kb/other/KbSsvcMethodologyDetailView.vue') },
-      { path: 'kb/task-templates',        name: 'kb-task-templates',           component: () => import('@/views/kb/templates/KbTaskTemplatesView.vue') },
-      { path: 'kb/workflow-templates',    name: 'kb-workflow-templates',       component: () => import('@/views/kb/templates/KbWorkflowTemplatesView.vue') },
-      { path: 'kb/workflow-templates/:templateId', name: 'kb-workflow-template-editor', component: () => import('@/views/WorkflowTemplateEditorView.vue') },
-      { path: 'kb/wordlists',             name: 'kb-wordlists',                component: () => import('@/views/kb/resources/KbWordlistsView.vue') },
-      { path: 'kb/testing-guides',        name: 'kb-testing-guides',           component: () => import('@/views/kb/testing/KbTestingGuidesView.vue') },
-      { path: 'kb/testing-guides/:id',    name: 'kb-testing-guide-detail',     component: () => import('@/views/kb/testing/KbTestingGuideDetailView.vue') },
-      { path: 'kb/testing-procedures',    name: 'kb-testing-procedures',       component: () => import('@/views/kb/testing/KbTestingProceduresView.vue') },
-      { path: 'kb/testing-procedures/:id',name: 'kb-testing-procedure-detail', component: () => import('@/views/kb/testing/KbTestingProcedureDetailView.vue') },
-      { path: 'kb/cve',               name: 'kb-cve',               component: () => import('@/views/kb/external-databases/KbCveView.vue') },
-      { path: 'kb/cve/:id',           name: 'kb-cve-detail',        component: () => import('@/views/kb/external-databases/KbCveDetailView.vue') },
-      { path: 'kb/cwe',               name: 'kb-cwe',               component: () => import('@/views/kb/external-databases/KbCweView.vue') },
-      { path: 'kb/capec',             name: 'kb-capec',             component: () => import('@/views/kb/external-databases/KbCapecView.vue') },
-      { path: 'kb/attack',            name: 'kb-attack',            component: () => import('@/views/kb/external-databases/KbAttackView.vue') },
-      { path: 'kb/owasp',             name: 'kb-owasp',             component: () => import('@/views/kb/external-databases/KbOwaspView.vue') },
-      { path: 'kb/exploits',          name: 'kb-exploits',          component: () => import('@/views/kb/resources/KbExploitsView.vue') },
-      { path: 'kb/exploits/:id',      name: 'kb-exploit-detail',    component: () => import('@/views/kb/resources/KbExploitDetailView.vue') },
-      { path: 'kb/cwe/:id',               name: 'kb-cwe-detail',              component: () => import('@/views/kb/external-databases/KbCweDetailView.vue') },
-      { path: 'kb/capec/:id',             name: 'kb-capec-detail',            component: () => import('@/views/kb/external-databases/KbCapecDetailView.vue') },
-      { path: 'kb/attack/techniques/:id', name: 'kb-attack-technique-detail', component: () => import('@/views/kb/external-databases/KbAttackTechniqueDetailView.vue') },
+      { path: 'kb/finding-templates',     name: 'kb-finding-template-list',        component: () => import('@/views/kb/templates/KbFindingTemplateListView.vue') },
+      { path: 'kb/finding-templates/:templateId', name: 'kb-finding-template-detail', component: () => import('@/views/kb/templates/KbFindingTemplateDetailView.vue') },
+      { path: 'kb/email-templates',       name: 'kb-email-template-list',          component: () => import('@/views/kb/templates/KbEmailTemplateListView.vue') },
+      { path: 'kb/email-templates/:templateId',   name: 'kb-email-template-detail',    component: () => import('@/views/kb/templates/KbEmailTemplateDetailView.vue') },
+      { path: 'kb/report-templates',      name: 'kb-report-template-list',            component: () => import('@/views/ReportTemplateListView.vue') },
+      { path: 'kb/report-templates/help', name: 'kb-report-template-help-detail',       component: () => import('@/views/ReportTemplateHelpDetailView.vue') },
+      { path: 'kb/dashboard-templates',      name: 'kb-dashboard-template-list',        component: () => import('@/views/kb/templates/KbDashboardTemplateListView.vue') },
+      { path: 'kb/dashboard-templates/:templateId',  name: 'kb-dashboard-template-detail',  component: () => import('@/views/kb/templates/KbDashboardTemplateDetailView.vue') },
+      { path: 'kb/ssvc-methodologies',        name: 'kb-ssvc-methodology-list',        component: () => import('@/views/kb/other/KbSsvcMethodologyListView.vue') },
+      { path: 'kb/ssvc-methodologies/:methodologyId',    name: 'kb-ssvc-methodology-detail',   component: () => import('@/views/kb/other/KbSsvcMethodologyDetailView.vue') },
+      { path: 'kb/task-templates',        name: 'kb-task-template-list',           component: () => import('@/views/kb/templates/KbTaskTemplateListView.vue') },
+      { path: 'kb/workflow-templates',    name: 'kb-workflow-template-list',       component: () => import('@/views/kb/templates/KbWorkflowTemplateListView.vue') },
+      { path: 'kb/workflow-templates/:templateId', name: 'kb-workflow-template-detail', component: () => import('@/views/WorkflowTemplateEditorView.vue') },
+      { path: 'kb/wordlists',             name: 'kb-wordlist-list',                component: () => import('@/views/kb/resources/KbWordlistListView.vue') },
+      { path: 'kb/testing-guides',        name: 'kb-testing-guide-list',           component: () => import('@/views/kb/testing/KbTestingGuideListView.vue') },
+      { path: 'kb/testing-guides/:guideId',    name: 'kb-testing-guide-detail',     component: () => import('@/views/kb/testing/KbTestingGuideDetailView.vue') },
+      { path: 'kb/testing-procedures',    name: 'kb-testing-procedure-list',       component: () => import('@/views/kb/testing/KbTestingProcedureListView.vue') },
+      { path: 'kb/testing-procedures/:procedureId',name: 'kb-testing-procedure-detail', component: () => import('@/views/kb/testing/KbTestingProcedureDetailView.vue') },
+      { path: 'kb/cve',               name: 'kb-cve-list',               component: () => import('@/views/kb/external-databases/KbCveListView.vue') },
+      { path: 'kb/cve/:cveId',           name: 'kb-cve-detail',        component: () => import('@/views/kb/external-databases/KbCveDetailView.vue') },
+      { path: 'kb/cwe',               name: 'kb-cwe-list',               component: () => import('@/views/kb/external-databases/KbCweListView.vue') },
+      { path: 'kb/capec',             name: 'kb-capec-list',             component: () => import('@/views/kb/external-databases/KbCapecListView.vue') },
+      { path: 'kb/attack',            name: 'kb-attack-technique-list',            component: () => import('@/views/kb/external-databases/KbAttackListView.vue') },
+      { path: 'kb/owasp',             name: 'kb-owasp-list',             component: () => import('@/views/kb/external-databases/KbOwaspListView.vue') },
+      { path: 'kb/exploits',          name: 'kb-exploit-list',          component: () => import('@/views/kb/resources/KbExploitListView.vue') },
+      { path: 'kb/exploits/:exploitId',      name: 'kb-exploit-detail',    component: () => import('@/views/kb/resources/KbExploitDetailView.vue') },
+      { path: 'kb/cwe/:cweId',               name: 'kb-cwe-detail',              component: () => import('@/views/kb/external-databases/KbCweDetailView.vue') },
+      { path: 'kb/capec/:capecId',             name: 'kb-capec-detail',            component: () => import('@/views/kb/external-databases/KbCapecDetailView.vue') },
+      { path: 'kb/attack/techniques/:techniqueId', name: 'kb-attack-technique-detail', component: () => import('@/views/kb/external-databases/KbAttackTechniqueDetailView.vue') },
       { path: 'kb/owasp/:year/:owaspId',  name: 'kb-owasp-detail',            component: () => import('@/views/kb/external-databases/KbOwaspDetailView.vue') },
     ],
   },
@@ -221,6 +237,59 @@ router.beforeEach(async (to) => {
       backendConfirmedReachable = true;
     }
   }
+  if (auth.isAuthenticated && !to.meta.public) {
+    try {
+      await loadOrganizationRefs();
+    } catch {
+      return { name: 'login', query: { next: to.fullPath, reason: 'network' } };
+    }
+    if (to.name === 'legacy-organization') {
+      const legacy = String(to.params.legacyOrg);
+      const rest = ([] as string[]).concat(to.params.rest ?? []).join('/');
+      const slug = /^\d+$/.test(legacy) ? orgSlug(Number(legacy)) : legacy;
+      return { path: `/organizations/${slug}${rest ? `/${rest}` : ''}`, query: to.query, hash: to.hash };
+    }
+    // Unknown here means it does not exist or is not ours. Ask again in case it was just created.
+    if (to.params.orgSlug && orgIdFromSlug(to.params.orgSlug) === undefined && !auth.isClient) {
+      await loadOrganizationRefs(true);
+      if (orgIdFromSlug(to.params.orgSlug) === undefined) {
+        return { name: 'not-found', params: { pathMatch: to.path.slice(1).split('/') } };
+      }
+    }
+  }
+  if (auth.isAuthenticated && to.params.projectRef) {
+    try {
+      await loadProjectRefs();
+      const { orgSlug: slug, projectRef: ref } = to.params;
+      if (projectIdFromRef(slug, ref) === undefined) await loadProjectRefs(true);
+      if (projectIdFromRef(slug, ref) === undefined) {
+        // a link with the numeric id, saved before projects were addressed by code
+        const current = /^\d+$/.test(String(ref)) ? projectRef(String(ref)) : String(ref);
+        if (current !== ref) return { name: to.name!, params: { ...to.params, projectRef: current }, query: to.query };
+        return { name: 'not-found', params: { pathMatch: to.path.slice(1).split('/') } };
+      }
+    } catch {
+      return { name: 'login', query: { next: to.fullPath, reason: 'network' } };
+    }
+  }
+  const entityParam = to.params.findingRef ? 'findingRef' : to.params.assetRef ? 'assetRef' : null;
+  if (auth.isAuthenticated && entityParam) {
+    const kind = entityParam === 'findingRef' ? 'findings' : 'assets';
+    let ref = String(to.params[entityParam]);
+    // links saved before pages were addressed by code carry the numeric id
+    // Only the segment as it was written in the old link: after the redirect to the code, a number is a code.
+    const from = to.redirectedFrom?.path;
+    if (/^\d+$/.test(ref) && from?.startsWith('/organization/') && from.split('/').pop() === ref) ref = byId(ref);
+    try {
+      const project = to.params.projectRef ? String(to.params.projectRef) : undefined;
+      const canonical = await resolveRouteRef(kind, String(to.params.orgSlug), project, ref);
+      if (canonical !== to.params[entityParam]) {
+        return { name: to.name!, params: { ...to.params, [entityParam]: canonical }, query: to.query, hash: to.hash };
+      }
+    } catch {
+      return { name: 'not-found', params: { pathMatch: to.path.slice(1).split('/') } };
+    }
+  }
   if (auth.isAuthenticated && auth.isClient) {
     await auth.loadClientOrgId();
     const clientOrgId = auth.clientOrgId;
@@ -231,18 +300,18 @@ router.beforeEach(async (to) => {
       await auth.logout();
       return { name: 'login', query: { reason: 'no-org' } };
     }
-    const clientHome = { name: 'organization-detail', params: { id: clientOrgId } };
+    const clientHome = { name: 'organization-detail', params: { orgSlug: orgSlug(clientOrgId) } };
     const name = String(to.name);
 
-    if (to.meta.adminOnly || ADMIN_ROUTES.has(name) || name === 'dashboard' || name === 'dashboard-presentations' || name === 'dashboard-presentation-play' || KB_STAFF_ONLY_ROUTES.has(name) || CLIENT_ORG_BLOCKED_ROUTES.has(name)) {
+    if (to.meta.adminOnly || ADMIN_ROUTES.has(name) || name === 'dashboard' || name === 'dashboard-presentation-list' || name === 'dashboard-presentation-play' || KB_STAFF_ONLY_ROUTES.has(name) || CLIENT_ORG_BLOCKED_ROUTES.has(name)) {
       return clientHome;
     }
-    const routeOrgId = Number(to.params.orgId ?? to.params.id);
-    if (routeOrgId && clientOrgId && routeOrgId !== clientOrgId) {
+    // A client only has their own organization loaded, so any other slug resolves to nothing.
+    if (to.params.orgSlug && orgIdFromSlug(to.params.orgSlug) !== clientOrgId) {
       return clientHome;
     }
-    if (name.startsWith('org-project-') && !CLIENT_PROJECT_ALLOWED_ROUTES.has(name)) {
-      return { name: 'org-project-findings', params: to.params };
+    if (name.startsWith('organization-project-') && !CLIENT_PROJECT_ALLOWED_ROUTES.has(name)) {
+      return { name: 'organization-project-finding-list', params: to.params };
     }
     return;
   }
@@ -251,12 +320,12 @@ router.beforeEach(async (to) => {
   }
   // Org-level Findings/Assets require org-scoped role for operators
   if (to.meta.requiresOrgAccess && auth.isAuthenticated && !auth.isAdmin) {
-    const orgId = Number(to.params.orgId);
+    const orgId = orgIdFromSlug(to.params.orgSlug);
     if (orgId) {
       try {
         const { organizationsApi } = await import('@/api/organizations');
         const res = await organizationsApi.myRole(orgId);
-        if (!res.role) return { name: 'organization-detail', params: { id: orgId } };
+        if (!res.role) return { name: 'organization-detail', params: { orgSlug: to.params.orgSlug } };
       } catch {
         return { name: 'dashboard' };
       }

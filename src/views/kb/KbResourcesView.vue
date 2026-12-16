@@ -6,8 +6,8 @@ import TabList from 'primevue/tablist';
 import Tab from 'primevue/tab';
 import TabPanels from 'primevue/tabpanels';
 import TabPanel from 'primevue/tabpanel';
-import KbWordlistsView from './resources/KbWordlistsView.vue';
-import KbExploitsView from './resources/KbExploitsView.vue';
+import KbWordlistsView from './resources/KbWordlistListView.vue';
+import KbExploitsView from './resources/KbExploitListView.vue';
 
 const route = useRoute();
 const router = useRouter();

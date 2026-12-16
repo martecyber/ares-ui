@@ -19,7 +19,7 @@ import DashboardHost from '@/components/dashboard/DashboardHost.vue';
 
 const route = useRoute();
 const router = useRouter();
-const id = computed(() => Number(route.params.id));
+const id = computed(() => Number(route.params.templateId));
 
 const template = ref<DashboardDto | null>(null);
 const loading = ref(true);
@@ -82,7 +82,7 @@ async function onSaved() {
     <template v-else-if="template">
       <div class="ares-page-header" style="margin-bottom:0.75rem;">
         <div style="display:flex; align-items:center; gap:0.6rem; min-width:0;">
-          <Button icon="pi pi-arrow-left" text size="small" @click="router.push({ name: 'kb-dashboard-templates' })" />
+          <Button icon="pi pi-arrow-left" text size="small" @click="router.push({ name: 'kb-dashboard-template-list' })" />
           <InputText v-if="host?.editMode" v-model="host.editingName" style="min-width:180px; max-width:320px;" placeholder="Template name" />
           <h2 v-else class="ares-page-title" style="margin:0;">{{ template.name }}</h2>
           <AresBadge :value="template.level" severity="secondary" />

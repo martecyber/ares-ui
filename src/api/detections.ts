@@ -1,3 +1,4 @@
+import { scoped, scopedBody } from './scope-params';
 import { apiClient as api } from './client';
 import type { Tag } from './tags';
 import type { PagedResponse } from './organizations';
@@ -176,8 +177,8 @@ export function detectionStatusSeverity(status: string): DetectionStatusSeverity
 }
 
 export const detectionsApi = {
-  list(params: ListParams = {}): Promise<{ items: Detection[]; total: number; totalPages: number; page: number; size: number }> {
-    return api.get('/detections', { params }).then((r) => r.data);
+  async list(params: ListParams = {}): Promise<{ items: Detection[]; total: number; totalPages: number; page: number; size: number }> {
+    return api.get('/detections', { params: await scoped(params) }).then((r) => r.data);
   },
 
   get(id: number): Promise<Detection> {
@@ -194,29 +195,29 @@ export const detectionsApi = {
     return api.get(`/detections/${id}/history`, { params: { page, size } }).then((r) => r.data);
   },
 
-  escalate(id: number, req: EscalateRequest): Promise<Detection> {
-    return api.post(`/detections/${id}/escalate`, req).then((r) => r.data);
+  async escalate(id: number, req: EscalateRequest): Promise<Detection> {
+    return api.post(`/detections/${id}/escalate`, await scopedBody(req)).then((r) => r.data);
   },
 
-  escalateBatch(req: EscalateBatchRequest): Promise<EscalationResult> {
-    return api.post('/detections/escalate-batch', req).then((r) => r.data);
+  async escalateBatch(req: EscalateBatchRequest): Promise<EscalationResult> {
+    return api.post('/detections/escalate-batch', await scopedBody(req)).then((r) => r.data);
   },
 
   getAffections(id: number): Promise<DetectionAffection[]> {
     return api.get(`/detections/${id}/affections`).then((r) => r.data);
   },
 
-  sources(projectId: number): Promise<string[]> {
-    return api.get('/detections/sources', { params: { projectId } }).then((r) => r.data);
+  async sources(projectId: number): Promise<string[]> {
+    return api.get('/detections/sources', { params: await scoped({ projectId }) }).then((r) => r.data);
   },
 
-  detectionAssets(projectId: number): Promise<{ id: number; code: string | null; identifier: string | null }[]> {
-    return api.get('/detections/assets', { params: { projectId } }).then((r) => r.data);
+  async detectionAssets(projectId: number): Promise<{ id: number; code: string | null; identifier: string | null }[]> {
+    return api.get('/detections/assets', { params: await scoped({ projectId }) }).then((r) => r.data);
   },
 
   /** Replaces the full list of affected assets. Pass an empty array to clear. */
-  setAffectedAssets(id: number, assetIds: number[]): Promise<Detection> {
-    return api.put(`/detections/${id}/affected-assets`, { assetIds }).then((r) => r.data);
+  async setAffectedAssets(id: number, assetIds: number[]): Promise<Detection> {
+    return api.put(`/detections/${id}/affected-assets`, await scopedBody({ assetIds })).then((r) => r.data);
   },
 
   // ── HTTP request/response samples ──────────────────────────────────────────

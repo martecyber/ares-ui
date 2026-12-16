@@ -1,3 +1,4 @@
+import { resolveOrgSlug } from '@/api/org-refs';
 import { apiClient } from './client';
 
 export interface Tag {
@@ -9,11 +10,11 @@ export interface Tag {
 
 export const tagsApi = {
   /** An organization's own tags plus every platform tag (visible/assignable everywhere). */
-  list(orgId: number) {
-    return apiClient.get<Tag[]>(`/organizations/${orgId}/tags`).then((r) => r.data);
+  async list(orgId: number) {
+    return apiClient.get<Tag[]>(`/organizations/${await resolveOrgSlug(orgId)}/tags`).then((r) => r.data);
   },
-  create(orgId: number, name: string, color: string) {
-    return apiClient.post<Tag>(`/organizations/${orgId}/tags`, { name, color }).then((r) => r.data);
+  async create(orgId: number, name: string, color: string) {
+    return apiClient.post<Tag>(`/organizations/${await resolveOrgSlug(orgId)}/tags`, { name, color }).then((r) => r.data);
   },
   /** Platform tags only — no organization of their own; the only tier Exploit/FindingTemplate
    *  (platform-wide catalog entities) can ever receive. Readable by any operator. */

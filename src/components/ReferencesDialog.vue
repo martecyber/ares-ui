@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue';
+import { ref, computed, watch } from 'vue';
 import Dialog from 'primevue/dialog';
 import Button from 'primevue/button';
 import InputText from 'primevue/inputtext';
@@ -35,17 +35,16 @@ const catalogByCode = computed(() => {
   return m;
 });
 
-onMounted(async () => {
-  const res = await referencesApi.listCatalogs();
-  catalogs.value = res.items;
-});
-
 // ── Local selected refs ───────────────────────────────────────────────────────
 const selected = ref<ReferenceEntry[]>([]);
 
-watch(() => props.visible, (open) => {
-  if (open) selected.value = props.modelValue.map((r) => ({ ...r }));
-});
+// loaded on first opening: the dialog is mounted with its page, which clients can read, and the
+// catalogs are for staff only
+watch(() => props.visible, async (open) => {
+  if (!open) return;
+  selected.value = props.modelValue.map((r) => ({ ...r }));
+  if (!catalogs.value.length) catalogs.value = (await referencesApi.listCatalogs()).items;
+}, { immediate: true });
 
 function isSelected(title: string, catalogCode: string): boolean {
   const cat = catalogByCode.value[catalogCode.toUpperCase()];
@@ -119,7 +118,7 @@ async function searchCwe() {
   cweLoading.value = true;
   try {
     const res = await cweApi.list({ q: cweSearch.value || undefined, size: 40 });
-    cweResults.value = res.content;
+    cweResults.value = res.items;
   } finally {
     cweLoading.value = false;
   }
@@ -141,7 +140,7 @@ async function searchCapec() {
   capecLoading.value = true;
   try {
     const res = await capecApi.list({ q: capecSearch.value || undefined, size: 40 });
-    capecResults.value = res.content;
+    capecResults.value = res.items;
   } finally {
     capecLoading.value = false;
   }
@@ -163,7 +162,7 @@ async function searchAttack() {
   attackLoading.value = true;
   try {
     const res = await attackApi.techniques({ q: attackSearch.value || undefined, size: 40 });
-    attackResults.value = res.content;
+    attackResults.value = res.items;
   } finally {
     attackLoading.value = false;
   }

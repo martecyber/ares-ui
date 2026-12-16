@@ -105,14 +105,14 @@ function refCode(ref: RefItem): string {
 
 function refRoute(ref: RefItem) {
   switch (ref.catalogCode) {
-    case 'CWE':    return { name: 'kb-cwe-detail',              params: { id: ref.title.replace(/^CWE-/i, '') } };
-    case 'CAPEC':  return { name: 'kb-capec-detail',            params: { id: ref.title.replace(/^CAPEC-/i, '') } };
-    case 'ATT&CK': return { name: 'kb-attack-technique-detail', params: { id: ref.title } };
-    case 'CVE':    return { name: 'kb-cve-detail',              params: { id: ref.title } };
+    case 'CWE':    return { name: 'kb-cwe-detail',              params: { cweId: ref.title.replace(/^CWE-/i, '') } };
+    case 'CAPEC':  return { name: 'kb-capec-detail',            params: { capecId: ref.title.replace(/^CAPEC-/i, '') } };
+    case 'ATT&CK': return { name: 'kb-attack-technique-detail', params: { techniqueId: ref.title } };
+    case 'CVE':    return { name: 'kb-cve-detail',              params: { cveId: ref.title } };
     case 'OWASP': {
       const [owaspId, year] = ref.title.split(':');
       if (owaspId && year) return { name: 'kb-owasp-detail', params: { owaspId, year } };
-      return { name: 'kb-owasp' };
+      return { name: 'kb-owasp-list' };
     }
     default: return null;
   }

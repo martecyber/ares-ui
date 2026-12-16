@@ -33,13 +33,13 @@ export const kbThirdPartyApi = {
   update(id: number, body: KbThirdPartyEntryForm) {
     return apiClient.put<KbThirdPartyEntry>(`/kb/third-party-entries/${id}`, body).then(r => r.data);
   },
-  toggle(id: number) {
-    return apiClient.patch<void>(`/kb/third-party-entries/${id}/toggle`).then(r => r.data);
+  toggle(id: number, enabled: boolean) {
+    return apiClient.patch<void>(`/kb/third-party-entries/${id}`, { enabled }).then(r => r.data);
   },
   delete(id: number) {
     return apiClient.delete<void>(`/kb/third-party-entries/${id}`).then(r => r.data);
   },
   reclassify() {
-    return apiClient.post<number>('/kb/third-party-entries/reclassify').then(r => r.data);
+    return apiClient.post<{ jobId: number }>('/kb/third-party-entries/reclassify').then(r => r.data.jobId);
   },
 };

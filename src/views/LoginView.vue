@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { orgSlug } from '@/api/org-refs';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
@@ -101,7 +102,7 @@ async function redirect() {
       router.replace({ name: 'login', query: { reason: 'no-org' } });
       return;
     }
-    router.replace({ name: 'organization-detail', params: { id: orgId } });
+    router.replace({ name: 'organization-detail', params: { orgSlug: orgSlug(orgId) } });
     return;
   }
   router.replace(next ?? '/dashboard');

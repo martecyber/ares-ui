@@ -21,7 +21,7 @@ import { markdown, markdownLanguage, markdownKeymap } from '@codemirror/lang-mar
 import { languages } from '@codemirror/language-data';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { tags } from '@lezer/highlight';
-import { editorImagesApi } from '@/api/editorImages';
+import { editorImagesApi } from '@/api/editor-images';
 
 const props = defineProps<{
   modelValue: string | null;

@@ -16,7 +16,7 @@ import AgentTaskPreviewDialog from '@/components/AgentTaskPreviewDialog.vue';
 const route = useRoute();
 const router = useRouter();
 const toast = useToast();
-const poolId = computed(() => Number(route.params.id));
+const poolId = computed(() => Number(route.params.agentPoolId));
 
 const data = ref<PoolTimeline | null>(null);
 const loading = ref(true);
@@ -300,7 +300,7 @@ onUnmounted(() => { if (pollTimer) clearTimeout(pollTimer); });
     <div class="ares-page-header" style="margin-bottom:1rem;">
       <div style="display:flex; align-items:center; gap:0.6rem;">
         <Button icon="pi pi-arrow-left" severity="secondary" text
-          @click="router.push({ name: 'agent-pools' })" v-tooltip.right="'Back to pools'" />
+          @click="router.push({ name: 'agent-pool-list' })" v-tooltip.right="'Back to pools'" />
         <div>
           <h2 class="ares-page-title" style="margin:0;">
             <i class="pi pi-chart-bar" style="margin-right:0.4rem;" />{{ data?.poolName ?? '…' }}

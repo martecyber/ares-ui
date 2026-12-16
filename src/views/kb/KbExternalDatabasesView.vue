@@ -6,11 +6,11 @@ import TabList from 'primevue/tablist';
 import Tab from 'primevue/tab';
 import TabPanels from 'primevue/tabpanels';
 import TabPanel from 'primevue/tabpanel';
-import KbCveView from './external-databases/KbCveView.vue';
-import KbCweView from './external-databases/KbCweView.vue';
-import KbCapecView from './external-databases/KbCapecView.vue';
-import KbAttackView from './external-databases/KbAttackView.vue';
-import KbOwaspView from './external-databases/KbOwaspView.vue';
+import KbCveView from './external-databases/KbCveListView.vue';
+import KbCweView from './external-databases/KbCweListView.vue';
+import KbCapecView from './external-databases/KbCapecListView.vue';
+import KbAttackView from './external-databases/KbAttackListView.vue';
+import KbOwaspView from './external-databases/KbOwaspListView.vue';
 
 const route = useRoute();
 const router = useRouter();

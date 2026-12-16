@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { byId } from '@/api/entity-refs';
+import { projectRef, projectIdFromRef } from '@/api/project-refs';
+import { orgIdFromSlug, orgSlug } from '@/api/org-refs';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import {
@@ -61,8 +64,8 @@ const showEscalate = ref(false);
 // Investigate dialog (assign to a Research Board)
 const showInvestigate = ref(false);
 
-const orgId = computed(() => route.params.orgId ? Number(route.params.orgId) : null);
-const engId = computed(() => route.params.engId ? Number(route.params.engId) : null);
+const orgId = computed(() => orgIdFromSlug(route.params.orgSlug) ?? null);
+const projectId = computed(() => projectIdFromRef(route.params.orgSlug, route.params.projectRef) ?? null);
 
 const allowedNextStatuses = computed(() => {
   if (!detection.value) return [];
@@ -154,7 +157,7 @@ const allAssetsForPicker = ref<Asset[]>([]);
 const affectedDraftIds = ref<number[]>([]);
 const savingAffected = ref(false);
 
-const canEditAffected = computed(() => engId.value !== null && !auth.isClient);
+const canEditAffected = computed(() => projectId.value !== null && !auth.isClient);
 
 // ── Affected assets pagination (client-side; list is already loaded whole) ──
 const AFFECTED_PAGE_SIZE = 10;
@@ -221,10 +224,10 @@ function removeAffected(id: number) {
 
 function goToAffectedAsset(id: number) {
   if (!orgId.value) return;
-  if (engId.value) {
-    router.push({ name: 'org-project-asset-detail', params: { orgId: orgId.value, engId: engId.value, id } });
+  if (projectId.value) {
+    router.push({ name: 'organization-project-asset-detail', params: { orgSlug: orgSlug(orgId.value), projectRef: projectRef(projectId.value), assetRef: byId(id) } });
   } else {
-    router.push({ name: 'org-asset-detail', params: { orgId: orgId.value, id } });
+    router.push({ name: 'organization-asset-detail', params: { orgSlug: orgSlug(orgId.value), assetRef: byId(id) } });
   }
 }
 
@@ -253,7 +256,7 @@ async function loadHistory(id: number, page = 0) {
 async function load() {
   loading.value = true;
   try {
-    detection.value = await detectionsApi.get(Number(route.params.id));
+    detection.value = await detectionsApi.get(Number(route.params.detectionId));
   } finally {
     loading.value = false;
   }
@@ -350,16 +353,16 @@ function openEscalateModal() {
 }
 
 function goToFinding(findingId: number | null) {
-  if (!findingId || !orgId.value || !engId.value) return;
-  router.push({ name: 'org-project-finding-detail', params: { orgId: orgId.value, engId: engId.value, id: findingId } });
+  if (!findingId || !orgId.value || !projectId.value) return;
+  router.push({ name: 'organization-project-finding-detail', params: { orgSlug: orgSlug(orgId.value), projectRef: projectRef(projectId.value), findingRef: byId(findingId) } });
 }
 
 function goToAsset() {
   if (!asset.value || !orgId.value) return;
-  if (engId.value) {
-    router.push({ name: 'org-project-asset-detail', params: { orgId: orgId.value, engId: engId.value, id: asset.value.id } });
+  if (projectId.value) {
+    router.push({ name: 'organization-project-asset-detail', params: { orgSlug: orgSlug(orgId.value), projectRef: projectRef(projectId.value), assetRef: byId(asset.value.id) } });
   } else {
-    router.push({ name: 'org-asset-detail', params: { orgId: orgId.value, id: asset.value.id } });
+    router.push({ name: 'organization-asset-detail', params: { orgSlug: orgSlug(orgId.value), assetRef: byId(asset.value.id) } });
   }
 }
 
@@ -705,7 +708,7 @@ onMounted(load);
 
     <!-- Escalate dialog -->
     <EscalationWizard
-      v-if="detection && orgId"
+      v-if="detection && orgId && !auth.isClient"
       v-model:visible="showEscalate"
       :project-id="detection.projectId!"
       :org-id="orgId"

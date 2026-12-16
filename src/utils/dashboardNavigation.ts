@@ -1,3 +1,6 @@
+import { byId } from '@/api/entity-refs';
+import { projectRef } from '@/api/project-refs';
+import { orgSlug } from '@/api/org-refs';
 import type { DashboardLevel } from '@/api/dashboards';
 import type { RouteLocationRaw } from 'vue-router';
 
@@ -18,14 +21,14 @@ export function dashboardEntityListRoute(
 ): RouteLocationRaw | null {
   const query = { aql };
   if (level === 'ORGANIZATION' && scopeId != null) {
-    if (entity === 'finding') return { name: 'org-findings', params: { orgId: scopeId }, query };
-    if (entity === 'asset') return { name: 'org-assets', params: { orgId: scopeId }, query };
+    if (entity === 'finding') return { name: 'organization-finding-list', params: { orgSlug: orgSlug(scopeId) }, query };
+    if (entity === 'asset') return { name: 'organization-asset-list', params: { orgSlug: orgSlug(scopeId) }, query };
     return null;
   }
   if (level === 'PROJECT' && scopeId != null && orgId != null) {
-    if (entity === 'finding') return { name: 'org-project-findings', params: { orgId, engId: scopeId }, query };
-    if (entity === 'asset') return { name: 'org-project-assets', params: { orgId, engId: scopeId }, query };
-    if (entity === 'detection') return { name: 'org-project-detections', params: { orgId, engId: scopeId }, query };
+    if (entity === 'finding') return { name: 'organization-project-finding-list', params: { orgSlug: orgSlug(orgId), projectRef: projectRef(scopeId) }, query };
+    if (entity === 'asset') return { name: 'organization-project-asset-list', params: { orgSlug: orgSlug(orgId), projectRef: projectRef(scopeId) }, query };
+    if (entity === 'detection') return { name: 'organization-project-detection-list', params: { orgSlug: orgSlug(orgId), projectRef: projectRef(scopeId) }, query };
     return null;
   }
   return null;
@@ -44,19 +47,19 @@ export function dashboardEntityDetailRoute(
   recordId: number | string,
 ): RouteLocationRaw | null {
   if (level === 'ORGANIZATION' && scopeId != null) {
-    if (entity === 'finding') return { name: 'org-finding-detail', params: { orgId: scopeId, id: recordId } };
-    if (entity === 'asset') return { name: 'org-asset-detail', params: { orgId: scopeId, id: recordId } };
+    if (entity === 'finding') return { name: 'organization-finding-detail', params: { orgSlug: orgSlug(scopeId), findingRef: byId(recordId) } };
+    if (entity === 'asset') return { name: 'organization-asset-detail', params: { orgSlug: orgSlug(scopeId), assetRef: byId(recordId) } };
     return null;
   }
   if (level === 'PROJECT' && scopeId != null && orgId != null) {
     if (entity === 'finding') {
-      return { name: 'org-project-finding-detail', params: { orgId, engId: scopeId, id: recordId } };
+      return { name: 'organization-project-finding-detail', params: { orgSlug: orgSlug(orgId), projectRef: projectRef(scopeId), findingRef: byId(recordId) } };
     }
     if (entity === 'asset') {
-      return { name: 'org-project-asset-detail', params: { orgId, engId: scopeId, id: recordId } };
+      return { name: 'organization-project-asset-detail', params: { orgSlug: orgSlug(orgId), projectRef: projectRef(scopeId), assetRef: byId(recordId) } };
     }
     if (entity === 'detection') {
-      return { name: 'org-project-detection-detail', params: { orgId, engId: scopeId, id: recordId } };
+      return { name: 'organization-project-detection-detail', params: { orgSlug: orgSlug(orgId), projectRef: projectRef(scopeId), detectionId: recordId } };
     }
     return null;
   }

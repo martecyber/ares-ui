@@ -1,6 +1,11 @@
+import { authApi } from '@/api/auth';
+import { forgetEntityRefs } from '@/api/entity-refs';
+import { forgetProjects } from '@/api/project-refs';
+import { forgetOrganizations } from '@/api/org-refs';
+import { forgetOrgLogos } from '@/api/org-logos';
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
-import { apiClient, BackendUnreachableError, isTokenExpired, performRefresh, scheduleProactiveRefresh, setOnSessionRefreshed } from '@/api/client';
+import { BackendUnreachableError, isTokenExpired, performRefresh, scheduleProactiveRefresh, setOnSessionRefreshed } from '@/api/client';
 
 export interface AuthUser {
   id: number;
@@ -112,7 +117,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function login(email: string, password: string, totp?: string) {
-    const { data } = await apiClient.post('/auth/login', { email, password, totp });
+    const data = await authApi.login(email, password, totp);
     accessToken.value = data.accessToken;
     refreshToken.value = data.refreshToken;
     user.value = data.user;
@@ -128,7 +133,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   const avatarUrl = computed(() =>
-    user.value?.hasAvatar ? `/api/v1/profile/${user.value.id}/avatar` : null
+    user.value?.hasAvatar ? `/api/v1/users/${user.value.id}/avatar` : null
   );
 
   /**
@@ -164,9 +169,13 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function logout() {
+    forgetOrganizations();
+    forgetOrgLogos();
+    forgetProjects();
+    forgetEntityRefs();
     try {
       if (refreshToken.value) {
-        await apiClient.post('/auth/logout', { refreshToken: refreshToken.value });
+        await authApi.logout(refreshToken.value);
       }
     } finally {
       accessToken.value = null;

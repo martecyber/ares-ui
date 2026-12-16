@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { projectRef } from '@/api/project-refs';
+import { orgSlug } from '@/api/org-refs';
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { projectsApi, SCOPE_KIND_META, type Project } from '@/api/projects';
@@ -31,7 +33,7 @@ onMounted(async () => {
   <div class="ares-card widget-card">
     <div class="ares-card-section-header">
       <span>Scope</span>
-      <a v-if="scopeId && orgId" class="widget-link" @click="router.push({ name: 'org-project-scope', params: { orgId, engId: scopeId } })">Manage</a>
+      <a v-if="scopeId && orgId" class="widget-link" @click="router.push({ name: 'organization-project-scope-settings', params: { orgSlug: orgSlug(orgId), projectRef: projectRef(scopeId) } })">Manage</a>
     </div>
     <div class="widget-body">
       <WidgetLoading v-if="loading" />

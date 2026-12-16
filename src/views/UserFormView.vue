@@ -30,7 +30,7 @@ async function submit() {
       displayName: displayName.value.trim(),
       password: password.value,
     });
-    router.replace({ name: 'users' });
+    router.replace({ name: 'user-list' });
   } catch (e: unknown) {
     const ax = e as { response?: { status?: number; data?: { detail?: string } } };
     if (ax.response?.status === 409) err.value = 'A user with that email already exists.';
@@ -64,7 +64,7 @@ async function submit() {
       <Message v-if="err" severity="error" :closable="false">{{ err }}</Message>
 
       <div class="flex gap-2 justify-end pt-2">
-        <Button type="button" label="Cancel" severity="secondary" @click="router.push({ name: 'users' })" />
+        <Button type="button" label="Cancel" severity="secondary" @click="router.push({ name: 'user-list' })" />
         <Button type="submit" label="Create" :disabled="!canSave" :loading="saving" />
       </div>
     </form>

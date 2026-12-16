@@ -22,7 +22,7 @@ export const pluginRepositoriesApi = {
 
   setEnabled(id: number, enabled: boolean) {
     return apiClient
-      .patch<PluginRepositorySourceRow>(`/plugins/repositories/${id}/enabled`, { enabled })
+      .patch<PluginRepositorySourceRow>(`/plugins/repositories/${id}`, { enabled })
       .then((r) => r.data);
   },
 

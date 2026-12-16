@@ -140,7 +140,7 @@ function close() {
           <Button icon="pi pi-copy" text size="small" @click="copy(enrollCommand)" />
         </div>
         <p style="font-size:0.72rem; color:var(--ares-text-muted); margin:0.4rem 0 0;">
-          Need an installer? Visit the <router-link :to="{ name: 'agent-installer' }">Agent installer</router-link> page.
+          Need an installer? Visit the <router-link :to="{ name: 'agent-new' }">Agent installer</router-link> page.
         </p>
       </div>
 

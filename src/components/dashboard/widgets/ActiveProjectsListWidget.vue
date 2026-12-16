@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { projectRef } from '@/api/project-refs';
+import { orgSlug } from '@/api/org-refs';
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { organizationsApi, type OrgDashboard } from '@/api/organizations';
@@ -21,8 +23,8 @@ onMounted(async () => {
   }
 });
 
-function goToProject(engId: number) {
-  if (props.scopeId) router.push({ name: 'org-project-dashboard', params: { orgId: props.scopeId, engId } });
+function goToProject(projectId: number) {
+  if (props.scopeId) router.push({ name: 'organization-project-dashboard-detail', params: { orgSlug: orgSlug(props.scopeId), projectRef: projectRef(projectId) } });
 }
 </script>
 
@@ -30,7 +32,7 @@ function goToProject(engId: number) {
   <div class="ares-card widget-card">
     <div class="ares-card-section-header">
       <span>Active projects</span>
-      <a v-if="scopeId" class="widget-link" @click="router.push({ name: 'org-projects', params: { orgId: scopeId } })">All</a>
+      <a v-if="scopeId" class="widget-link" @click="router.push({ name: 'organization-project-list', params: { orgSlug: orgSlug(scopeId) } })">All</a>
     </div>
     <div class="widget-body">
       <WidgetLoading v-if="loading" />

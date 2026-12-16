@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { priorityLevelScore, scoreToSeverity } from '@/utils/cvss';
-import type { SsvcTreeNode } from '@/api/ssvcMethodologies';
+import type { SsvcTreeNode } from '@/api/ssvc-methodologies';
 
 export interface SsvcResolution {
   leafNodeId: number;

@@ -20,13 +20,13 @@ const cweNames    = ref<Map<string, string>>(new Map());
 const attackNames = ref<Map<string, string>>(new Map());
 const capecNames  = ref<Map<string, string>>(new Map());
 
-const id = route.params.id as string;
+const id = route.params.capecId as string;
 
 function externalUrl(capecId: string) {
   return `https://capec.mitre.org/data/definitions/${capecId}.html`;
 }
 function navCapec(cid: string) {
-  router.push({ name: 'kb-capec-detail', params: { id: String(cid) } });
+  router.push({ name: 'kb-capec-detail', params: { capecId: String(cid) } });
 }
 function openExternal(url: string) {
   window.open(url, '_blank', 'noopener,noreferrer');

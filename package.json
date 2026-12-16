@@ -45,6 +45,7 @@
     "pinia": "^2.2.4",
     "primeicons": "^7.0.0",
     "primevue": "^4.2.1",
+    "swagger-ui-dist": "^5.36.0",
     "vee-validate": "^4.14.0",
     "vue": "^3.5.12",
     "vue-i18n": "^10.0.4",

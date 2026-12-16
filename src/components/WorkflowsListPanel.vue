@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { projectRef } from '@/api/project-refs';
+import { orgSlug } from '@/api/org-refs';
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useToast } from 'primevue/usetoast';
@@ -21,7 +23,7 @@ const props = defineProps<{
   subtitle: string;
   /** Needed to build the editor route for org/project scope — unused for platform. */
   orgId?: number;
-  engId?: number;
+  projectId?: number;
 }>();
 
 const router = useRouter();
@@ -44,9 +46,9 @@ async function load() {
 }
 
 function editorRoute(workflowId: number) {
-  if (props.scopeKind === 'platform') return { name: 'workflow-editor', params: { workflowId } };
-  if (props.scopeKind === 'organization') return { name: 'org-workflow-editor', params: { orgId: props.orgId, workflowId } };
-  return { name: 'org-project-workflow-editor', params: { orgId: props.orgId, engId: props.engId, workflowId } };
+  if (props.scopeKind === 'platform') return { name: 'workflow-detail', params: { workflowId } };
+  if (props.scopeKind === 'organization') return { name: 'organization-workflow-detail', params: { orgSlug: orgSlug(props.orgId), workflowId } };
+  return { name: 'organization-project-workflow-detail', params: { orgSlug: orgSlug(props.orgId), projectRef: projectRef(props.projectId), workflowId } };
 }
 
 // ── Create dialog ────────────────────────────────────────────────
@@ -179,7 +181,7 @@ const statusOptions = [
   { label: 'Disabled', value: 'disabled' },
 ];
 
-// ── Sort / filter — mirrors ProjectReportsView.vue's convention ────
+// ── Sort / filter — mirrors ProjectReportListView.vue's convention ────
 const sortCol = ref<string | null>(null);
 const sortDir = ref<'asc' | 'desc' | null>(null);
 const filterStatus = ref<string[]>([]);

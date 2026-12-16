@@ -64,15 +64,15 @@ export async function searchExternalRefs(type: ExternalRefType, q: string): Prom
     }
     case 'cwe': {
       const p = await cweApi.list({ q: query, size: 20 });
-      return p.content.map(e => ({ refKey: e.id, refLabel: `${e.code || 'CWE-' + e.cweId}: ${e.name}` }));
+      return p.items.map(e => ({ refKey: e.id, refLabel: `${e.code || 'CWE-' + e.cweId}: ${e.name}` }));
     }
     case 'capec': {
       const p = await capecApi.list({ q: query, size: 20 });
-      return p.content.map(e => ({ refKey: e.id, refLabel: `CAPEC-${e.capecId}: ${e.name}` }));
+      return p.items.map(e => ({ refKey: e.id, refLabel: `CAPEC-${e.capecId}: ${e.name}` }));
     }
     case 'attack': {
       const p = await attackApi.techniques({ q: query, size: 20 });
-      return p.content.map(e => ({ refKey: e.id, refLabel: `${e.attackId}: ${e.name}` }));
+      return p.items.map(e => ({ refKey: e.id, refLabel: `${e.attackId}: ${e.name}` }));
     }
     case 'owasp': {
       const items = await owaspApi.list({ q: query });
@@ -86,10 +86,10 @@ export async function searchExternalRefs(type: ExternalRefType, q: string): Prom
 /** Builds a router location that opens the external DB entry a ref points at. */
 export function externalRefRoute(ref: { refType: string; refKey: string }): RouteLocationRaw | null {
   switch (ref.refType) {
-    case 'cve':    return { name: 'kb-cve-detail',    params: { id: ref.refKey } };
-    case 'cwe':    return { name: 'kb-cwe-detail',    params: { id: ref.refKey } };
-    case 'capec':  return { name: 'kb-capec-detail',  params: { id: ref.refKey } };
-    case 'attack': return { name: 'kb-attack-technique-detail', params: { id: ref.refKey } };
+    case 'cve':    return { name: 'kb-cve-detail',    params: { cveId: ref.refKey } };
+    case 'cwe':    return { name: 'kb-cwe-detail',    params: { cweId: ref.refKey } };
+    case 'capec':  return { name: 'kb-capec-detail',  params: { capecId: ref.refKey } };
+    case 'attack': return { name: 'kb-attack-technique-detail', params: { techniqueId: ref.refKey } };
     case 'owasp': {
       const [year, owaspId] = ref.refKey.split('/');
       return { name: 'kb-owasp-detail', params: { year, owaspId } };
@@ -119,7 +119,7 @@ export const kbTestingProceduresApi = {
     return apiClient.delete<void>(`/kb/testing-procedures/${id}`).then(r => r.data);
   },
   deleteBatch(ids: number[]) {
-    return apiClient.delete<void>('/kb/testing-procedures', { data: ids }).then(r => r.data);
+    return apiClient.post<void>('/kb/testing-procedures/bulk-delete', ids).then(r => r.data);
   },
   exportOne(id: number): Promise<Blob> {
     return apiClient.get(`/kb/testing-procedures/${id}/export`, { responseType: 'blob' }).then((r) => r.data);

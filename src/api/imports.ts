@@ -1,3 +1,4 @@
+import { projectPath } from './project-refs';
 import { apiClient as api } from './client';
 import type { PagedResponse } from './organizations';
 
@@ -47,25 +48,25 @@ export interface ImportTool {
 export const importsApi = {
   /** Newest first, paginated (default 20/page) — a long-lived MONITOR project's rescans can
    *  otherwise accumulate an unbounded number of rows. */
-  list(projectId: number, page = 0, size = 20): Promise<PagedResponse<ScanImport>> {
-    return api.get(`/projects/${projectId}/imports`, { params: { page, size } }).then((r) => r.data);
+  async list(projectId: number, page = 0, size = 20): Promise<PagedResponse<ScanImport>> {
+    return api.get(`${await projectPath(projectId)}/imports`, { params: { page, size } }).then((r) => r.data);
   },
 
   /** Single-row poll, e.g. right after {@link run} — status starts "running" and flips to
    *  "completed"/"failed" once the background processing (see ImportService#startImport on the
    *  server) finishes. */
-  get(projectId: number, importId: number): Promise<ScanImport> {
-    return api.get(`/projects/${projectId}/imports/${importId}`).then((r) => r.data);
+  async get(projectId: number, importId: number): Promise<ScanImport> {
+    return api.get(`${await projectPath(projectId)}/imports/${importId}`).then((r) => r.data);
   },
 
-  tools(projectId: number): Promise<ImportTool[]> {
-    return api.get(`/projects/${projectId}/imports/tools`).then((r) => r.data);
+  async tools(projectId: number): Promise<ImportTool[]> {
+    return api.get(`${await projectPath(projectId)}/imports/tools`).then((r) => r.data);
   },
 
   /** Returns as soon as the import is queued (status "running") — processing happens in the
    *  background server-side, so this no longer carries the final assetsCreated/detectionsCreated
    *  counts. Poll {@link get} (or just re-{@link list}) for the outcome. */
-  run(projectId: number, tool: string, format: string, file: File,
+  async run(projectId: number, tool: string, format: string, file: File,
       sourceIp?: string | null, nacProfile?: string | null): Promise<ScanImport> {
     const form = new FormData();
     form.append('tool', tool);
@@ -73,16 +74,16 @@ export const importsApi = {
     form.append('file', file);
     if (sourceIp && sourceIp.trim())   form.append('sourceIp',   sourceIp.trim());
     if (nacProfile && nacProfile.trim()) form.append('nacProfile', nacProfile.trim());
-    return api.post(`/projects/${projectId}/imports`, form, {
+    return api.post(`${await projectPath(projectId)}/imports`, form, {
       headers: { 'Content-Type': 'multipart/form-data' },
     }).then((r) => r.data);
   },
 
-  rollbackPreview(projectId: number, importId: number): Promise<ScanImportRollbackResult> {
-    return api.get(`/projects/${projectId}/imports/${importId}/rollback-preview`).then((r) => r.data);
+  async rollbackPreview(projectId: number, importId: number): Promise<ScanImportRollbackResult> {
+    return api.get(`${await projectPath(projectId)}/imports/${importId}/rollback-preview`).then((r) => r.data);
   },
 
-  rollback(projectId: number, importId: number): Promise<ScanImportRollbackResult> {
-    return api.post(`/projects/${projectId}/imports/${importId}/rollback`).then((r) => r.data);
+  async rollback(projectId: number, importId: number): Promise<ScanImportRollbackResult> {
+    return api.post(`${await projectPath(projectId)}/imports/${importId}/rollback`).then((r) => r.data);
   },
 };

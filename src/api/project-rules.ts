@@ -1,3 +1,4 @@
+import { projectPath } from './project-refs';
 import { apiClient } from './client';
 
 export type ProjectRuleType =
@@ -46,16 +47,16 @@ export const RULE_TYPE_LABELS: Record<ProjectRuleType, string> = {
 };
 
 export const projectRulesApi = {
-  list(projectId: number) {
-    return apiClient.get<ProjectRule[]>(`/projects/${projectId}/rules`).then((r) => r.data);
+  async list(projectId: number) {
+    return apiClient.get<ProjectRule[]>(`${await projectPath(projectId)}/rules`).then((r) => r.data);
   },
-  create(projectId: number, body: CreateProjectRuleBody) {
-    return apiClient.post<ProjectRule>(`/projects/${projectId}/rules`, body).then((r) => r.data);
+  async create(projectId: number, body: CreateProjectRuleBody) {
+    return apiClient.post<ProjectRule>(`${await projectPath(projectId)}/rules`, body).then((r) => r.data);
   },
-  update(projectId: number, id: number, body: UpdateProjectRuleBody) {
-    return apiClient.patch<ProjectRule>(`/projects/${projectId}/rules/${id}`, body).then((r) => r.data);
+  async update(projectId: number, id: number, body: UpdateProjectRuleBody) {
+    return apiClient.patch<ProjectRule>(`${await projectPath(projectId)}/rules/${id}`, body).then((r) => r.data);
   },
-  delete(projectId: number, id: number) {
-    return apiClient.delete<void>(`/projects/${projectId}/rules/${id}`).then((r) => r.data);
+  async delete(projectId: number, id: number) {
+    return apiClient.delete<void>(`${await projectPath(projectId)}/rules/${id}`).then((r) => r.data);
   },
 };

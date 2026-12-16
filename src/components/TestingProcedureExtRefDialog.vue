@@ -68,7 +68,7 @@ let cweTimer: ReturnType<typeof setTimeout> | null = null;
 watch(cweSearch, () => { if (cweTimer) clearTimeout(cweTimer); cweTimer = setTimeout(searchCwe, 350); });
 async function searchCwe() {
   cweLoading.value = true;
-  try { const r = await cweApi.list({ q: cweSearch.value || undefined, size: 40 }); cweResults.value = r.content; }
+  try { const r = await cweApi.list({ q: cweSearch.value || undefined, size: 40 }); cweResults.value = r.items; }
   finally { cweLoading.value = false; }
 }
 
@@ -81,7 +81,7 @@ let capecTimer: ReturnType<typeof setTimeout> | null = null;
 watch(capecSearch, () => { if (capecTimer) clearTimeout(capecTimer); capecTimer = setTimeout(searchCapec, 350); });
 async function searchCapec() {
   capecLoading.value = true;
-  try { const r = await capecApi.list({ q: capecSearch.value || undefined, size: 40 }); capecResults.value = r.content; }
+  try { const r = await capecApi.list({ q: capecSearch.value || undefined, size: 40 }); capecResults.value = r.items; }
   finally { capecLoading.value = false; }
 }
 
@@ -94,7 +94,7 @@ let attackTimer: ReturnType<typeof setTimeout> | null = null;
 watch(attackSearch, () => { if (attackTimer) clearTimeout(attackTimer); attackTimer = setTimeout(searchAttack, 350); });
 async function searchAttack() {
   attackLoading.value = true;
-  try { const r = await attackApi.techniques({ q: attackSearch.value || undefined, size: 40 }); attackResults.value = r.content; }
+  try { const r = await attackApi.techniques({ q: attackSearch.value || undefined, size: 40 }); attackResults.value = r.items; }
   finally { attackLoading.value = false; }
 }
 

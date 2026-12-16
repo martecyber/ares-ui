@@ -1,3 +1,5 @@
+import { projectPath } from './project-refs';
+import { resolveOrgSlug } from '@/api/org-refs';
 import { apiClient as api } from './client';
 import type { PagedResponse } from './organizations';
 
@@ -152,17 +154,17 @@ export const workflowsApi = {
   createPlatform(req: CreateWorkflowRequest): Promise<Workflow> {
     return api.post('/admin/workflows', req).then((r) => r.data);
   },
-  listForOrg(orgId: number): Promise<Workflow[]> {
-    return api.get(`/organizations/${orgId}/workflows`).then((r) => r.data);
+  async listForOrg(orgId: number): Promise<Workflow[]> {
+    return api.get(`/organizations/${await resolveOrgSlug(orgId)}/workflows`).then((r) => r.data);
   },
-  createForOrg(orgId: number, req: CreateWorkflowRequest): Promise<Workflow> {
-    return api.post(`/organizations/${orgId}/workflows`, req).then((r) => r.data);
+  async createForOrg(orgId: number, req: CreateWorkflowRequest): Promise<Workflow> {
+    return api.post(`/organizations/${await resolveOrgSlug(orgId)}/workflows`, req).then((r) => r.data);
   },
-  listForProject(projectId: number): Promise<Workflow[]> {
-    return api.get(`/projects/${projectId}/workflows`).then((r) => r.data);
+  async listForProject(projectId: number): Promise<Workflow[]> {
+    return api.get(`${await projectPath(projectId)}/workflows`).then((r) => r.data);
   },
-  createForProject(projectId: number, req: CreateWorkflowRequest): Promise<Workflow> {
-    return api.post(`/projects/${projectId}/workflows`, req).then((r) => r.data);
+  async createForProject(projectId: number, req: CreateWorkflowRequest): Promise<Workflow> {
+    return api.post(`${await projectPath(projectId)}/workflows`, req).then((r) => r.data);
   },
 
   // ── Shared (id alone is unambiguous once access is checked) ──────

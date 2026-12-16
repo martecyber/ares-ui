@@ -15,7 +15,7 @@ import {
 
 const route = useRoute();
 const router = useRouter();
-const procedureId = computed(() => Number(route.params.id));
+const procedureId = computed(() => Number(route.params.procedureId));
 
 const procedure = ref<TestingProcedure | null>(null);
 const loading   = ref(true);
@@ -128,7 +128,7 @@ onMounted(load);
       <div class="ares-page-header" style="align-items:flex-start; margin-bottom:1.5rem;">
         <div style="display:flex; align-items:center; gap:0.75rem; flex:1; min-width:0;">
           <Button icon="pi pi-arrow-left" severity="secondary" text style="flex-shrink:0;"
-            @click="router.push({ name: 'kb-testing-procedures' })" />
+            @click="router.push({ name: 'kb-testing-procedure-list' })" />
           <!-- Title display / edit -->
           <div style="flex:1; min-width:0;">
             <div v-if="!editingTitle" class="title-row">

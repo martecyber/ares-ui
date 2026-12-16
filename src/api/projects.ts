@@ -1,3 +1,6 @@
+import { scoped, scopedBody } from './scope-params';
+import { entityRef } from './entity-refs';
+import { projectPath, rememberProject } from './project-refs';
 import { apiClient } from './client';
 import type { PagedResponse } from './organizations';
 
@@ -251,98 +254,104 @@ export const projectsApi = {
   schedule(start: string, end: string) {
     return apiClient.get<Project[]>('/projects/schedule', { params: { start, end } }).then((r) => r.data);
   },
-  previewCode(organizationId: number, typeId?: number) {
-    return apiClient.get<{ code: string }>('/projects/preview-code', { params: { organizationId, typeId } })
+  async previewCode(organizationId: number, typeId?: number) {
+    return apiClient.get<{ code: string }>('/projects/preview-code', { params: await scoped({ organizationId, typeId }) })
       .then((r) => r.data.code);
   },
-  list(params: { organizationId?: number; status?: ProjectStatus | string; page?: number; size?: number } = {}) {
-    return apiClient.get<PagedResponse<Project>>('/projects', { params }).then((r) => r.data);
+  async list(params: { organizationId?: number; status?: ProjectStatus | string; page?: number; size?: number } = {}) {
+    return apiClient.get<PagedResponse<Project>>('/projects', { params: await scoped(params) }).then((r) => {
+      r.data.items.forEach(rememberProject);
+      return r.data;
+    });
   },
-  get(id: number) {
-    return apiClient.get<Project>(`/projects/${id}`).then((r) => r.data);
+  async get(id: number) {
+    return apiClient.get<Project>(`${await projectPath(id)}`).then((r) => r.data);
   },
-  create(body: CreateProjectRequest) {
-    return apiClient.post<Project>('/projects', body).then((r) => r.data);
+  async create(body: CreateProjectRequest) {
+    return apiClient.post<Project>('/projects', await scopedBody(body)).then((r) => {
+      rememberProject(r.data);
+      return r.data;
+    });
   },
-  update(id: number, body: UpdateProjectRequest) {
-    return apiClient.patch<Project>(`/projects/${id}`, body).then((r) => r.data);
+  async update(id: number, body: UpdateProjectRequest) {
+    return apiClient.patch<Project>(`${await projectPath(id)}`, body).then((r) => r.data);
   },
-  complete(id: number) {
-    return apiClient.post<Project>(`/projects/${id}/complete`).then((r) => r.data);
+  async complete(id: number) {
+    return apiClient.post<Project>(`${await projectPath(id)}/complete`).then((r) => r.data);
   },
-  reopen(id: number) {
-    return apiClient.post<Project>(`/projects/${id}/reopen`).then((r) => r.data);
+  async reopen(id: number) {
+    return apiClient.post<Project>(`${await projectPath(id)}/reopen`).then((r) => r.data);
   },
-  delete(id: number) {
-    return apiClient.delete<void>(`/projects/${id}`).then((r) => r.data);
+  async delete(id: number) {
+    return apiClient.delete<void>(`${await projectPath(id)}`).then((r) => r.data);
   },
-  addScope(id: number, body: { kind: string; value: string; notes?: string; metadata?: string; inScope?: boolean }) {
-    return apiClient.post<ScopeEntry[]>(`/projects/${id}/scope`, body).then((r) => r.data);
+  async addScope(id: number, body: { kind: string; value: string; notes?: string; metadata?: string; inScope?: boolean }) {
+    return apiClient.post<ScopeEntry[]>(`${await projectPath(id)}/scope`, body).then((r) => r.data);
   },
-  removeScope(id: number, entryId: number) {
-    return apiClient.delete<void>(`/projects/${id}/scope/${entryId}`).then((r) => r.data);
+  async removeScope(id: number, entryId: number) {
+    return apiClient.delete<void>(`${await projectPath(id)}/scope/${entryId}`).then((r) => r.data);
   },
-  deriveAssets(id: number) {
-    return apiClient.post<{ derived: number; skipped: number }>(`/projects/${id}/scope/derive`).then((r) => r.data);
+  async deriveAssets(id: number) {
+    return apiClient.post<{ derived: number; skipped: number }>(`${await projectPath(id)}/scope/derive`).then((r) => r.data);
   },
-  classifyScope(id: number) {
-    return apiClient.post<{ scheduled: boolean }>(`/projects/${id}/classify-scope`).then((r) => r.data);
+  async classifyScope(id: number) {
+    return apiClient.post<{ scheduled: boolean }>(`${await projectPath(id)}/classify-scope`).then((r) => r.data);
   },
-  classifyScopeStatus(id: number) {
-    return apiClient.get<{ running: boolean }>(`/projects/${id}/classify-scope/status`).then((r) => r.data);
+  async classifyScopeStatus(id: number) {
+    return apiClient.get<{ running: boolean }>(`${await projectPath(id)}/classify-scope/status`).then((r) => r.data);
   },
-  getScopeStatuses(id: number) {
-    return apiClient.get<Record<string, { status: string; override: boolean }>>(`/projects/${id}/scope-status`).then((r) => r.data);
+  async getScopeStatuses(id: number) {
+    return apiClient.get<Record<string, { status: string; override: boolean }>>(`${await projectPath(id)}/scope-status`).then((r) => r.data);
   },
-  setScopeOverride(id: number, assetId: number, status: string) {
-    return apiClient.patch<{ status: string; override: boolean }>(`/projects/${id}/scope-status/${assetId}`, { status }).then((r) => r.data);
+  async setScopeOverride(id: number, assetId: number, status: string) {
+    return apiClient.patch<{ status: string; override: boolean }>(`${await projectPath(id)}/scope-status/${await entityRef('assets', assetId)}`, { status }).then((r) => r.data);
   },
-  clearScopeOverride(id: number, assetId: number) {
-    return apiClient.delete<void>(`/projects/${id}/scope-status/${assetId}/override`).then((r) => r.data);
+  async clearScopeOverride(id: number, assetId: number) {
+    return apiClient.delete<void>(`${await projectPath(id)}/scope-status/${await entityRef('assets', assetId)}/override`).then((r) => r.data);
   },
-  explainScope(id: number, assetId: number) {
-    return apiClient.get<ScopeExplain>(`/projects/${id}/assets/${assetId}/scope-explain`).then((r) => r.data);
+  async explainScope(id: number, assetId: number) {
+    return apiClient.get<ScopeExplain>(`${await projectPath(id)}/assets/${await entityRef('assets', assetId)}/scope-explain`).then((r) => r.data);
   },
-  myRole(id: number): Promise<'admin' | 'lead' | 'operator' | null> {
-    return apiClient.get<{ role: string }>(`/projects/${id}/my-role`)
+  async myRole(id: number): Promise<'admin' | 'lead' | 'operator' | null> {
+    return apiClient.get<{ role: string }>(`${await projectPath(id)}/my-role`)
       .then((r) => (r.data.role || null) as 'admin' | 'lead' | 'operator' | null);
   },
-  addMember(id: number, body: { userId: number; role?: string }) {
-    return apiClient.post<ProjectMember>(`/projects/${id}/members`, body).then((r) => r.data);
+  async addMember(id: number, body: { userId: number; role?: string }) {
+    return apiClient.post<ProjectMember>(`${await projectPath(id)}/members`, body).then((r) => r.data);
   },
-  removeMember(id: number, userId: number, role: string) {
-    return apiClient.delete<void>(`/projects/${id}/members/${userId}`, { params: { role } }).then((r) => r.data);
+  async removeMember(id: number, userId: number, role: string) {
+    return apiClient.delete<void>(`${await projectPath(id)}/members/${userId}`, { params: { role } }).then((r) => r.data);
   },
-  listAssets(id: number) {
-    return apiClient.get<number[]>(`/projects/${id}/assets`).then((r) => r.data);
+  async listAssets(id: number) {
+    return apiClient.get<number[]>(`${await projectPath(id)}/assets`).then((r) => r.data);
   },
-  addAsset(id: number, assetId: number) {
-    return apiClient.post<void>(`/projects/${id}/assets/${assetId}`).then((r) => r.data);
+  async addAsset(id: number, assetId: number) {
+    return apiClient.post<void>(`${await projectPath(id)}/assets/${await entityRef('assets', assetId)}`).then((r) => r.data);
   },
-  removeAsset(id: number, assetId: number) {
-    return apiClient.delete<void>(`/projects/${id}/assets/${assetId}`).then((r) => r.data);
+  async removeAsset(id: number, assetId: number) {
+    return apiClient.delete<void>(`${await projectPath(id)}/assets/${await entityRef('assets', assetId)}`).then((r) => r.data);
   },
   /** Hides a relationship from this project's graph — the relationship itself (org-wide)
    *  is untouched; use assetsApi.removeRelationship for a permanent org-level delete. */
-  hideRelationship(id: number, fromAssetId: number, toAssetId: number, linkType: string) {
+  async hideRelationship(id: number, fromAssetId: number, toAssetId: number, linkType: string) {
     return apiClient
-      .delete<void>(`/projects/${id}/relationships`, { params: { fromAssetId, toAssetId, linkType } })
+      .delete<void>(`${await projectPath(id)}/relationships`, { params: await scoped({ fromAssetId, toAssetId, linkType }) })
       .then((r) => r.data);
   },
-  addAssetManually(id: number, type: string, identifier: string, metadata?: Record<string, unknown>, hostSubtype?: string,
+  async addAssetManually(id: number, type: string, identifier: string, metadata?: Record<string, unknown>, hostSubtype?: string,
                    hostnames?: string[], displayName?: string): Promise<{ id: number; code: string; type: string; identifier: string; created: boolean }> {
-    return apiClient.post(`/projects/${id}/assets/manual`, { type, identifier, metadata, hostSubtype, hostnames, displayName }).then((r) => r.data);
+    return apiClient.post(`${await projectPath(id)}/assets/manual`, { type, identifier, metadata, hostSubtype, hostnames, displayName }).then((r) => r.data);
   },
-  monitorStats(id: number) {
-    return apiClient.get<MonitorStats>(`/projects/${id}/monitor-stats`).then((r) => r.data);
+  async monitorStats(id: number) {
+    return apiClient.get<MonitorStats>(`${await projectPath(id)}/monitor-stats`).then((r) => r.data);
   },
-  approveIteration(id: number) {
-    return apiClient.post<Project>(`/projects/${id}/approve-iteration`).then(() => projectsApi.monitorStats(id));
+  async approveIteration(id: number) {
+    return apiClient.post<Project>(`${await projectPath(id)}/approve-iteration`).then(() => projectsApi.monitorStats(id));
   },
-  listIterations(id: number) {
-    return apiClient.get<ProjectIterationDto[]>(`/projects/${id}/iterations`).then((r) => r.data);
+  async listIterations(id: number) {
+    return apiClient.get<ProjectIterationDto[]>(`${await projectPath(id)}/iterations`).then((r) => r.data);
   },
-  updateIteration(id: number, label: string, body: { actualStart?: string; actualEnd?: string }) {
-    return apiClient.patch<ProjectIterationDto>(`/projects/${id}/iterations/${encodeURIComponent(label)}`, body).then((r) => r.data);
+  async updateIteration(id: number, label: string, body: { actualStart?: string; actualEnd?: string }) {
+    return apiClient.patch<ProjectIterationDto>(`${await projectPath(id)}/iterations/${encodeURIComponent(label)}`, body).then((r) => r.data);
   },
 };

@@ -1,3 +1,4 @@
+import { projectPath } from './project-refs';
 import { apiClient } from './client';
 
 export type ProjectTestingGuideItemStatus = 'pending' | 'done' | 'not_applicable';
@@ -35,19 +36,19 @@ export function itemStatusMeta(status: string) {
 }
 
 export const projectTestingGuidesApi = {
-  list(projectId: number) {
-    return apiClient.get<ProjectTestingGuide[]>(`/projects/${projectId}/testing-guides`).then(r => r.data);
+  async list(projectId: number) {
+    return apiClient.get<ProjectTestingGuide[]>(`${await projectPath(projectId)}/testing-guides`).then(r => r.data);
   },
-  assign(projectId: number, guideId: number) {
-    return apiClient.post<ProjectTestingGuide>(`/projects/${projectId}/testing-guides`, { guideId }).then(r => r.data);
+  async assign(projectId: number, guideId: number) {
+    return apiClient.post<ProjectTestingGuide>(`${await projectPath(projectId)}/testing-guides`, { guideId }).then(r => r.data);
   },
-  resync(projectId: number, ptgId: number) {
-    return apiClient.post<ProjectTestingGuide>(`/projects/${projectId}/testing-guides/${ptgId}/resync`).then(r => r.data);
+  async resync(projectId: number, ptgId: number) {
+    return apiClient.post<ProjectTestingGuide>(`${await projectPath(projectId)}/testing-guides/${ptgId}/resync`).then(r => r.data);
   },
-  remove(projectId: number, ptgId: number) {
-    return apiClient.delete<void>(`/projects/${projectId}/testing-guides/${ptgId}`).then(r => r.data);
+  async remove(projectId: number, ptgId: number) {
+    return apiClient.delete<void>(`${await projectPath(projectId)}/testing-guides/${ptgId}`).then(r => r.data);
   },
-  updateItem(projectId: number, ptgId: number, itemId: number, body: { status?: string; notes?: string }) {
-    return apiClient.patch<ProjectTestingGuideItem>(`/projects/${projectId}/testing-guides/${ptgId}/items/${itemId}`, body).then(r => r.data);
+  async updateItem(projectId: number, ptgId: number, itemId: number, body: { status?: string; notes?: string }) {
+    return apiClient.patch<ProjectTestingGuideItem>(`${await projectPath(projectId)}/testing-guides/${ptgId}/items/${itemId}`, body).then(r => r.data);
   },
 };

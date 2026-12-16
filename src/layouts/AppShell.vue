@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { projectRef, projectIdFromRef } from '@/api/project-refs';
+import { orgLogoSrc } from '@/api/org-logos';
+import { orgIdFromSlug, orgSlug } from '@/api/org-refs';
 import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink, RouterView, useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
@@ -60,7 +63,11 @@ const userMenuItems = computed(() => [
     items: [
       {
         label: 'Profile Settings',
-        command: () => router.push({ name: 'profile' }),
+        command: () => router.push({ name: 'profile-settings' }),
+      },
+      {
+        label: 'API Reference',
+        command: () => router.push({ name: 'openapi-detail' }),
       },
       // CLI install is an MSSP operator/admin concern — client accounts have no use for it.
       ...(!auth.isClient ? [{
@@ -85,7 +92,7 @@ const userMenuItems = computed(() => [
 // staff-only SOC-screen rotation feature.
 const dashboardMenuItems = computed(() => [
   { label: 'My Dashboard', command: () => router.push({ name: 'dashboard' }) },
-  { label: 'Presentations', command: () => router.push({ name: 'dashboard-presentations' }) },
+  { label: 'Presentations', command: () => router.push({ name: 'dashboard-presentation-list' }) },
 ]);
 
 // Each entry is a hub page with its own internal tabs (see views/kb/*), same pattern as
@@ -112,7 +119,7 @@ const adminMenuItems = computed(() => {
     isAdmin && { label: 'Configuration', command: () => router.push({ name: 'admin-settings' }) },
     isAdmin && { label: 'Integrations',  command: () => router.push({ name: 'admin-integrations' }) },
     { label: 'Agents', command: () => router.push({ name: 'admin-agents' }) },
-    isAdmin && { label: 'Workflows', command: () => router.push({ name: 'workflows' }) },
+    isAdmin && { label: 'Workflows', command: () => router.push({ name: 'workflow-list' }) },
   ];
   return items.filter(Boolean) as { label: string; command: () => void }[];
 });
@@ -132,7 +139,7 @@ function openOrgPanel(e: Event) {
   // picker — and it must work from anywhere (e.g. browsing the External Databases,
   // where there's otherwise no easy way back to the organization's views).
   if (auth.isClient) {
-    if (auth.clientOrgId) router.push({ name: 'organization-detail', params: { id: auth.clientOrgId } });
+    if (auth.clientOrgId) router.push({ name: 'organization-detail', params: { orgSlug: orgSlug(auth.clientOrgId) } });
     return;
   }
   orgSearch.value = '';
@@ -146,17 +153,17 @@ function selectOrg(org: Organization) {
   // Smart redirect: stay in the same "section" but for the new org
   const current = String(route.name);
   if (PROJECT_ROUTES.has(current)) {
-    router.push({ name: 'org-projects', params: { orgId: org.id } });
-  } else if (['org-findings', 'org-finding-detail'].includes(current)) {
-    router.push({ name: 'org-findings', params: { orgId: org.id } });
-  } else if (['org-assets', 'org-asset-detail'].includes(current)) {
-    router.push({ name: 'org-assets', params: { orgId: org.id } });
-  } else if (['org-reports', 'org-report-preview'].includes(current)) {
-    router.push({ name: 'org-reports', params: { orgId: org.id } });
-  } else if (current === 'org-projects') {
-    router.push({ name: 'org-projects', params: { orgId: org.id } });
+    router.push({ name: 'organization-project-list', params: { orgSlug: orgSlug(org.id) } });
+  } else if (['organization-finding-list', 'organization-finding-detail'].includes(current)) {
+    router.push({ name: 'organization-finding-list', params: { orgSlug: orgSlug(org.id) } });
+  } else if (['organization-asset-list', 'organization-asset-detail'].includes(current)) {
+    router.push({ name: 'organization-asset-list', params: { orgSlug: orgSlug(org.id) } });
+  } else if (['organization-report-list', 'organization-report-detail'].includes(current)) {
+    router.push({ name: 'organization-report-list', params: { orgSlug: orgSlug(org.id) } });
+  } else if (current === 'organization-project-list') {
+    router.push({ name: 'organization-project-list', params: { orgSlug: orgSlug(org.id) } });
   } else {
-    router.push({ name: 'organization-detail', params: { id: org.id } });
+    router.push({ name: 'organization-detail', params: { orgSlug: orgSlug(org.id) } });
   }
 }
 
@@ -172,11 +179,11 @@ const filteredProjects = computed(() => {
 });
 
 const PROJECT_ROUTES = new Set([
-  'org-project-dashboard','org-project-scope','org-project-rules',
-  'org-project-assets','org-project-detections','org-project-research','org-project-research-board','org-project-findings',
-  'org-project-imports','org-project-reports','org-project-testing-guides',
-  'org-project-finding-detail','org-project-asset-detail','org-project-detection-detail',
-  'org-project-workflows','org-project-workflow-editor','org-project-settings',
+  'organization-project-dashboard-detail','organization-project-scope-settings','organization-project-rule-list',
+  'organization-project-asset-list','organization-project-detection-list','organization-project-research-board-list','organization-project-research-board-detail','organization-project-finding-list',
+  'organization-project-import-list','organization-project-report-list','organization-project-testing-guide-list',
+  'organization-project-finding-detail','organization-project-asset-detail','organization-project-detection-detail',
+  'organization-project-workflow-list','organization-project-workflow-detail','organization-project-settings',
 ]);
 
 // Project switcher is stable (always shown) but locked until there's an org to pick from —
@@ -196,17 +203,17 @@ function selectProject(eng: Project) {
   const current = String(route.name);
   const oId = orgId.value;
   const eId = eng.id;
-  const p = { orgId: oId, engId: eId };
+  const p = { orgSlug: orgSlug(oId), projectRef: projectRef(eId) };
 
   // Detail pages go to their parent list; other project pages stay in same section
   const detailToList: Record<string, string> = {
-    'org-project-finding-detail':    'org-project-findings',
-    'org-project-asset-detail':      'org-project-assets',
-    'org-project-detection-detail':  'org-project-detections',
-    'org-project-research-board':    'org-project-research',
+    'organization-project-finding-detail':    'organization-project-finding-list',
+    'organization-project-asset-detail':      'organization-project-asset-list',
+    'organization-project-detection-detail':  'organization-project-detection-list',
+    'organization-project-research-board-detail':    'organization-project-research-board-list',
   };
   const target = detailToList[current]
-    ?? (PROJECT_ROUTES.has(current) ? current : 'org-project-dashboard');
+    ?? (PROJECT_ROUTES.has(current) ? current : 'organization-project-dashboard-detail');
   router.push({ name: target, params: p });
 }
 
@@ -231,14 +238,16 @@ onMounted(async () => {
 
   try { versions.value = await versionsApi.get(); } catch { /* silent */ }
 
-  loadDynamicIcons(); // fire-and-forget — plugin-provided source icons for SourceBadge etc.
+  // plugin-provided source icons for SourceBadge etc.; fire-and-forget, and staff-only like the
+  // integrations they describe
+  if (!auth.isClient) loadDynamicIcons();
 });
 
 // ── Layout context ─────────────────────────────────────────────────
 type SidebarMode = 'none' | 'org' | 'project' | 'admin' | 'kb' | 'dashboard';
 
-const ORG_ROUTES    = new Set(['organization-detail','org-projects','org-findings','org-finding-detail','org-assets','org-asset-detail','org-detection-detail','org-workflows','org-workflow-editor','org-settings','org-reports','org-report-preview']);
-const DASHBOARD_ROUTES = new Set(['dashboard', 'dashboard-presentations']);
+const ORG_ROUTES    = new Set(['organization-detail','organization-project-list','organization-finding-list','organization-finding-detail','organization-asset-list','organization-asset-detail','organization-detection-detail','organization-workflow-list','organization-workflow-detail','organization-settings','organization-report-list','organization-report-detail']);
+const DASHBOARD_ROUTES = new Set(['dashboard', 'dashboard-presentation-list']);
 
 const sidebarMode = computed((): SidebarMode => {
   const name = String(route.name ?? '');
@@ -250,52 +259,52 @@ const sidebarMode = computed((): SidebarMode => {
   return 'none';
 });
 
-const dashboardActive = computed(() => route.name === 'dashboard' || route.name === 'dashboard-presentations');
+const dashboardActive = computed(() => route.name === 'dashboard' || route.name === 'dashboard-presentation-list');
 const kbActive     = computed(() => KB_ROUTES.has(String(route.name)));
 const adminActive  = computed(() => ADMIN_ROUTES.has(String(route.name)));
 
-// org-detail uses :id, sub-routes use :orgId, fallback to context store, then (for clients, who
+// From the route's :orgSlug, fallback to context store, then (for clients, who
 // only ever have the one) their fixed org — so orgId reliably resolves even on non-org-scoped
 // pages like Knowledge Base, letting the now-always-visible project switcher load their projects.
-const orgId = computed(() => Number(route.params.orgId) || Number(route.params.id) || context.org?.id || (auth.isClient ? auth.clientOrgId ?? undefined : undefined));
+const orgId = computed(() => orgIdFromSlug(route.params.orgSlug) || context.org?.id || (auth.isClient ? auth.clientOrgId ?? undefined : undefined));
 
-// engId from route params for project sub-routes
-const engId = computed(() => Number(route.params.engId) || context.project?.id);
+// projectId from route params for project sub-routes
+const projectId = computed(() => projectIdFromRef(route.params.orgSlug, route.params.projectRef) || context.project?.id);
 
 const engNavItems = computed(() => {
   const oId = orgId.value;
-  const eId = engId.value;
+  const eId = projectId.value;
   if (!oId || !eId) return [];
-  const p = { orgId: oId, engId: eId };
+  const p = { orgSlug: orgSlug(oId), projectRef: projectRef(eId) };
   const isAssess = isAssessment(context.project?.typeCode, context.project?.supertypeCode);
   if (auth.isClient) {
     return [
-      { name: 'org-project-findings', params: p, label: 'Findings' },
-      { name: 'org-project-assets',   params: p, label: 'Assets'   },
+      { name: 'organization-project-finding-list', params: p, label: 'Findings' },
+      { name: 'organization-project-asset-list',   params: p, label: 'Assets'   },
       // Detections stay hidden unless the project's MSSP team explicitly opted the
       // project in (Project.clientsCanViewDetections, set from ProjectSettingsView).
       ...(context.project?.clientsCanViewDetections
-        ? [{ name: 'org-project-detections', params: p, label: 'Detections' }] : []),
-      { name: 'org-project-reports',  params: p, label: 'Reports'  },
+        ? [{ name: 'organization-project-detection-list', params: p, label: 'Detections' }] : []),
+      { name: 'organization-project-report-list',  params: p, label: 'Reports'  },
     ];
   }
   const items = [
-    { name: 'org-project-dashboard',  params: p, label: 'Dashboard'  },
-    { name: 'org-project-scope',      params: p, label: 'Scope'      },
-    { name: 'org-project-rules',      params: p, label: 'Rules'      },
-    { name: 'org-project-assets',     params: p, label: 'Assets'     },
-    { name: 'org-project-detections', params: p, label: 'Detections' },
-    { name: 'org-project-research',   params: p, label: 'Research'   },
-    { name: 'org-project-findings',   params: p, label: 'Findings'   },
-    ...(isAssess ? [{ name: 'org-project-testing-guides', params: p, label: 'Testing Guides' }] : []),
-    { name: 'org-project-imports',    params: p, label: 'Imports'    },
-    { name: 'org-project-reports',    params: p, label: 'Reports'    },
-    { name: 'org-project-workflows',  params: p, label: 'Workflows'  },
+    { name: 'organization-project-dashboard-detail',  params: p, label: 'Dashboard'  },
+    { name: 'organization-project-scope-settings',      params: p, label: 'Scope'      },
+    { name: 'organization-project-rule-list',      params: p, label: 'Rules'      },
+    { name: 'organization-project-asset-list',     params: p, label: 'Assets'     },
+    { name: 'organization-project-detection-list', params: p, label: 'Detections' },
+    { name: 'organization-project-research-board-list',   params: p, label: 'Research'   },
+    { name: 'organization-project-finding-list',   params: p, label: 'Findings'   },
+    ...(isAssess ? [{ name: 'organization-project-testing-guide-list', params: p, label: 'Testing Guides' }] : []),
+    { name: 'organization-project-import-list',    params: p, label: 'Imports'    },
+    { name: 'organization-project-report-list',    params: p, label: 'Reports'    },
+    { name: 'organization-project-workflow-list',  params: p, label: 'Workflows'  },
     // Settings is visible to every project member, mirroring Organization Settings — its
     // General tab (project update/delete, MSSP_ADMIN-only server-side) and Team tab (viewable
     // by anyone, assign/change/add admin-gated) are shown/hidden internally by
     // ProjectSettingsView based on auth.isAdmin, same pattern as OrgSettingsView's own tabs.
-    { name: 'org-project-settings',   params: p, label: 'Settings'   },
+    { name: 'organization-project-settings',   params: p, label: 'Settings'   },
   ];
   return items;
 });
@@ -330,7 +339,7 @@ watch([orgId, allOrgs], ([id, orgs]) => {
 }, { immediate: true });
 
 // Restore project context from route params after page refresh or direct URL navigation
-watch([engId, allProjects], ([id, projects]) => {
+watch([projectId, allProjects], ([id, projects]) => {
   if (!id || !projects.length) return;
   if (context.project?.id === id) return;
   const found = (projects as Project[]).find(p => p.id === id);
@@ -340,8 +349,8 @@ watch([engId, allProjects], ([id, projects]) => {
 // Clear stale org/project context when leaving scoped routes (e.g. navigating
 // back to the platform dashboard). Client users always keep their single org.
 watch(() => route.name, () => {
-  const hasOrg = !!Number(route.params.orgId) || !!Number(route.params.id);
-  const hasProject = !!Number(route.params.engId);
+  const hasOrg = !!route.params.orgSlug;
+  const hasProject = !!route.params.projectRef;
 
   if (!hasOrg && !auth.isClient) {
     context.clear();
@@ -355,23 +364,23 @@ const orgNavItems = computed(() => {
   const id = orgId.value;
   if (!id) return [];
   const items = [
-    { name: 'organization-detail', params: { id },        label: 'Dashboard' },
-    { name: 'org-projects',        params: { orgId: id }, label: 'Projects'  },
+    { name: 'organization-detail', params: { orgSlug: orgSlug(id) },        label: 'Dashboard' },
+    { name: 'organization-project-list',        params: { orgSlug: orgSlug(id) }, label: 'Projects'  },
   ];
   // Findings/Assets at org level require admin or org-level role. CLIENT_USER accounts get
   // the org-wide Findings and Assets overviews (read-only, across all their projects).
   if (hasOrgAccess.value) {
-    items.push({ name: 'org-findings', params: { orgId: id }, label: 'Findings' });
-    items.push({ name: 'org-assets',   params: { orgId: id }, label: 'Assets'   });
-    items.push({ name: 'org-reports',  params: { orgId: id }, label: 'Reports'  });
+    items.push({ name: 'organization-finding-list', params: { orgSlug: orgSlug(id) }, label: 'Findings' });
+    items.push({ name: 'organization-asset-list',   params: { orgSlug: orgSlug(id) }, label: 'Assets'   });
+    items.push({ name: 'organization-report-list',  params: { orgSlug: orgSlug(id) }, label: 'Reports'  });
     if (!auth.isClient) {
-      items.push({ name: 'org-workflows', params: { orgId: id }, label: 'Workflows' });
+      items.push({ name: 'organization-workflow-list', params: { orgSlug: orgSlug(id) }, label: 'Workflows' });
     }
   }
   // Org update (OrgSettingsView) is MSSP_ADMIN/CLIENT_ADMIN server-side — not
   // MSSP_OPERATOR and not plain CLIENT_USER, same access the old EditOrgModal's save had.
   if (auth.isAdmin || auth.isClientAdmin) {
-    items.push({ name: 'org-settings', params: { orgId: id }, label: 'Settings' });
+    items.push({ name: 'organization-settings', params: { orgSlug: orgSlug(id) }, label: 'Settings' });
   }
   return items;
 });
@@ -386,7 +395,7 @@ const adminNavItems = computed(() => {
     isAdmin && { to: { name: 'admin-settings' },     label: 'Configuration' },
     isAdmin && { to: { name: 'admin-integrations' }, label: 'Integrations' },
     { to: { name: 'admin-agents' }, label: 'Agents' },
-    isAdmin && { to: { name: 'workflows' }, label: 'Workflows' },
+    isAdmin && { to: { name: 'workflow-list' }, label: 'Workflows' },
   ];
   return items.filter(Boolean) as { to: object; label: string }[];
 });
@@ -395,7 +404,7 @@ const adminNavItems = computed(() => {
 // /dashboard/presentations (see sidebarMode === 'dashboard' below), same pattern as KB/Admin.
 const dashboardNavItems = computed(() => [
   { to: { name: 'dashboard' }, label: 'My Dashboard' },
-  { to: { name: 'dashboard-presentations' }, label: 'Presentations' },
+  { to: { name: 'dashboard-presentation-list' }, label: 'Presentations' },
 ]);
 
 // Flat list of KB hub pages for the sidebar — mirrors kbMenuItems above (each hub has its
@@ -543,7 +552,7 @@ watch(mobileNavOpen, (open) => {
         <button class="ares-org-switcher-btn" @click="openOrgPanel($event)">
           <img
             v-if="auth.isClient ? auth.clientOrgHasLogo : context.org?.hasLogo"
-            :src="organizationsApi.logoUrl((auth.isClient ? auth.clientOrgId : context.org?.id)!)"
+            :src="orgLogoSrc((auth.isClient ? auth.clientOrgId : context.org?.id)!)"
             :alt="auth.isClient ? (auth.clientOrgName ?? '') : context.org!.name"
             style="width:18px; height:18px; border-radius: var(--ares-radius); object-fit:contain; flex-shrink:0;"
           />
@@ -575,7 +584,7 @@ watch(mobileNavOpen, (open) => {
                 <span style="display:flex; align-items:center; gap:0.5rem; width:100%;">
                   <img
                     v-if="org.hasLogo"
-                    :src="organizationsApi.logoUrl(org.id)"
+                    :src="orgLogoSrc(org.id)"
                     :alt="org.name"
                     style="width:22px; height:22px; border-radius: var(--ares-radius); object-fit:contain; flex-shrink:0; background:var(--p-surface-700);"
                   />
@@ -698,7 +707,7 @@ watch(mobileNavOpen, (open) => {
             <template v-if="activeMobileSection?.key === 'project' && context.project">
               <div class="ares-mobile-panel-header" style="display:flex; align-items:center; gap:0.5rem; padding-right:0.85rem;">
                 <RouterLink
-                  :to="{ name: 'org-projects', params: { orgId } }"
+                  :to="{ name: 'organization-project-list', params: { orgSlug: orgSlug(orgId) } }"
                   class="ares-mobile-panel-back"
                   title="Back to projects"
                 >
@@ -739,7 +748,7 @@ watch(mobileNavOpen, (open) => {
         <template v-else-if="sidebarMode === 'project'">
           <div class="ares-sidebar-section-label" style="display:flex; align-items:center; gap:0.5rem; padding-right:0.5rem;">
             <RouterLink
-              :to="{ name: 'org-projects', params: { orgId: orgId } }"
+              :to="{ name: 'organization-project-list', params: { orgSlug: orgSlug(orgId) } }"
               style="display:flex; align-items:center; color:var(--ares-text-muted); flex-shrink:0;"
               title="Back to projects"
             >
@@ -792,7 +801,7 @@ watch(mobileNavOpen, (open) => {
         </template>
 
         <div style="margin-top:auto; padding:0.75rem; border-top:1px solid var(--ares-border); font-size:0.68rem; color:var(--ares-text-muted); line-height:1.5;">
-          <div>Ares ASM · <RouterLink :to="{ name: 'license' }" style="color:inherit;">© {{ new Date().getFullYear() }} Martín Romera</RouterLink></div>
+          <div>Ares ASM · <RouterLink :to="{ name: 'license-detail' }" style="color:inherit;">© {{ new Date().getFullYear() }} Martín Romera</RouterLink></div>
           <div v-if="versions">api {{ versions.api }}</div>
           <div>ui {{ uiVersion }}</div>
         </div>

@@ -6,8 +6,8 @@ import TabList from 'primevue/tablist';
 import Tab from 'primevue/tab';
 import TabPanels from 'primevue/tabpanels';
 import TabPanel from 'primevue/tabpanel';
-import KbTestingGuidesView from './testing/KbTestingGuidesView.vue';
-import KbTestingProceduresView from './testing/KbTestingProceduresView.vue';
+import KbTestingGuidesView from './testing/KbTestingGuideListView.vue';
+import KbTestingProceduresView from './testing/KbTestingProcedureListView.vue';
 
 const route = useRoute();
 const router = useRouter();

@@ -1,3 +1,5 @@
+import { scoped, scopedBody } from './scope-params';
+import { entityPath, forgetEntityPaths } from './entity-refs';
 import { apiClient } from './client';
 import type { PagedResponse } from './organizations';
 import type { Tag } from './tags';
@@ -191,16 +193,16 @@ export function severitySeverity(s: string | null): string {
 }
 
 export const findingsApi = {
-  list(params: { projectId?: number; projectIds?: number[]; organizationId?: number; includeDrafts?: boolean; severity?: string | string[]; statusId?: number | number[]; iterationLabel?: string; q?: string; aql?: string; sortBy?: string; sortDir?: string; page?: number; size?: number } = {}) {
-    return apiClient.get<PagedResponse<Finding>>('/findings', { params }).then((r) => r.data);
+  async list(params: { projectId?: number; projectIds?: number[]; organizationId?: number; includeDrafts?: boolean; severity?: string | string[]; statusId?: number | number[]; iterationLabel?: string; q?: string; aql?: string; sortBy?: string; sortDir?: string; page?: number; size?: number } = {}) {
+    return apiClient.get<PagedResponse<Finding>>('/findings', { params: await scoped(params) }).then((r) => r.data);
   },
-  listByAsset(assetId: number, opts: { projectId?: number; organizationId?: number } = {}) {
-    return apiClient.get<Finding[]>('/findings/by-asset', { params: { assetId, ...opts } }).then((r) => r.data);
+  async listByAsset(assetId: number, opts: { projectId?: number; organizationId?: number } = {}) {
+    return apiClient.get<Finding[]>('/findings/by-asset', { params: await scoped({ assetId, ...opts }) }).then((r) => r.data);
   },
-  get(id: number) {
-    return apiClient.get<Finding>(`/findings/${id}`).then((r) => r.data);
+  async get(id: number) {
+    return apiClient.get<Finding>(`${await entityPath('findings', id)}`).then((r) => r.data);
   },
-  create(body: {
+  async create(body: {
     projectId: number;
     title: string;
     severity?: string;
@@ -214,72 +216,75 @@ export const findingsApi = {
     // separately via addAffection() once its own target/edit steps resolve it.
     affection?: { title?: string; description?: string; affectsIds?: number[]; detectedAtIds?: number[] };
   }) {
-    return apiClient.post<Finding>('/findings', body).then((r) => r.data);
+    return apiClient.post<Finding>('/findings', await scopedBody(body)).then((r) => r.data);
   },
   // projectId must be the finding's own project — the backend rejects edits attempted
   // from any other project context (e.g. a RETEST project that only has this finding
   // in scope for read-only verification).
-  update(id: number, projectId: number, body: { title?: string; severity?: string; statusId?: number; dueDate?: string | null; clearDueDate?: boolean }) {
-    return apiClient.patch<Finding>(`/findings/${id}`, body, { params: { projectId } }).then((r) => r.data);
+  async update(id: number, body: { title?: string; severity?: string; statusId?: number; dueDate?: string | null; clearDueDate?: boolean }) {
+    return apiClient.patch<Finding>(`${await entityPath('findings', id)}`, body).then((r) => r.data);
   },
-  updateField(findingId: number, projectId: number, fieldId: number, fieldText: string) {
-    return apiClient.patch<Finding>(`/findings/${findingId}/fields/${fieldId}`, { fieldText }, { params: { projectId } }).then((r) => r.data);
+  async updateField(findingId: number, fieldId: number, fieldText: string) {
+    return apiClient.patch<Finding>(`${await entityPath('findings', findingId)}/fields/${fieldId}`, { fieldText }).then((r) => r.data);
   },
-  addField(findingId: number, projectId: number, typeId: number, fieldText?: string) {
-    return apiClient.post<Finding>(`/findings/${findingId}/fields`, { typeId, fieldText }, { params: { projectId } }).then((r) => r.data);
+  async addField(findingId: number, typeId: number, fieldText?: string) {
+    return apiClient.post<Finding>(`${await entityPath('findings', findingId)}/fields`, { typeId, fieldText }).then((r) => r.data);
   },
-  removeField(findingId: number, projectId: number, fieldId: number) {
-    return apiClient.delete<Finding>(`/findings/${findingId}/fields/${fieldId}`, { params: { projectId } }).then((r) => r.data);
+  async removeField(findingId: number, fieldId: number) {
+    return apiClient.delete<Finding>(`${await entityPath('findings', findingId)}/fields/${fieldId}`).then((r) => r.data);
   },
-  addScore(id: number, projectId: number, body: { typeId: number; score: number; vector?: string; isDefault?: boolean; comment?: string; ssvcLeafNodeId?: number }) {
-    return apiClient.post<Finding>(`/findings/${id}/scores`, body, { params: { projectId } }).then((r) => r.data);
+  async addScore(id: number, body: { typeId: number; score: number; vector?: string; isDefault?: boolean; comment?: string; ssvcLeafNodeId?: number }) {
+    return apiClient.post<Finding>(`${await entityPath('findings', id)}/scores`, body).then((r) => r.data);
   },
-  updateScore(findingId: number, projectId: number, scoreId: number, score: number, vector?: string, isDefault?: boolean, comment?: string, ssvcLeafNodeId?: number | null) {
-    return apiClient.patch<Finding>(`/findings/${findingId}/scores/${scoreId}`, { score, vector, isDefault, comment, ssvcLeafNodeId }, { params: { projectId } }).then((r) => r.data);
+  async updateScore(findingId: number, scoreId: number, score: number, vector?: string, isDefault?: boolean, comment?: string, ssvcLeafNodeId?: number | null) {
+    return apiClient.patch<Finding>(`${await entityPath('findings', findingId)}/scores/${scoreId}`, { score, vector, isDefault, comment, ssvcLeafNodeId }).then((r) => r.data);
   },
-  removeScore(id: number, projectId: number, scoreId: number) {
-    return apiClient.delete<Finding>(`/findings/${id}/scores/${scoreId}`, { params: { projectId } }).then((r) => r.data);
+  async removeScore(id: number, scoreId: number) {
+    return apiClient.delete<Finding>(`${await entityPath('findings', id)}/scores/${scoreId}`).then((r) => r.data);
   },
-  addReference(id: number, projectId: number, referenceId: number) {
-    return apiClient.post<Finding>(`/findings/${id}/references/${referenceId}`, null, { params: { projectId } }).then((r) => r.data);
+  async addReference(id: number, referenceId: number) {
+    return apiClient.post<Finding>(`${await entityPath('findings', id)}/references/${referenceId}`).then((r) => r.data);
   },
-  removeReference(id: number, projectId: number, referenceId: number) {
-    return apiClient.delete<Finding>(`/findings/${id}/references/${referenceId}`, { params: { projectId } }).then((r) => r.data);
+  async removeReference(id: number, referenceId: number) {
+    return apiClient.delete<Finding>(`${await entityPath('findings', id)}/references/${referenceId}`).then((r) => r.data);
   },
-  assignTag(id: number, projectId: number, tagId: number) {
-    return apiClient.post<Finding>(`/findings/${id}/tags/${tagId}`, null, { params: { projectId } }).then((r) => r.data);
+  async assignTag(id: number, tagId: number) {
+    return apiClient.post<Finding>(`${await entityPath('findings', id)}/tags/${tagId}`).then((r) => r.data);
   },
-  unassignTag(id: number, projectId: number, tagId: number) {
-    return apiClient.delete<Finding>(`/findings/${id}/tags/${tagId}`, { params: { projectId } }).then((r) => r.data);
+  async unassignTag(id: number, tagId: number) {
+    return apiClient.delete<Finding>(`${await entityPath('findings', id)}/tags/${tagId}`).then((r) => r.data);
   },
-  delete(id: number, projectId: number) {
-    return apiClient.delete<void>(`/findings/${id}`, { params: { projectId } }).then((r) => r.data);
+  async delete(id: number) {
+    return apiClient.delete<void>(`${await entityPath('findings', id)}`).then((r) => r.data);
   },
-  addAffection(id: number, projectId: number, body: { title?: string; description?: string; affectsIds?: number[]; detectedAtIds?: number[] }) {
-    return apiClient.post<Finding>(`/findings/${id}/affections`, body, { params: { projectId } }).then((r) => r.data);
+  async addAffection(id: number, body: { title?: string; description?: string; affectsIds?: number[]; detectedAtIds?: number[] }) {
+    return apiClient.post<Finding>(`${await entityPath('findings', id)}/affections`, await scopedBody(body)).then((r) => r.data);
   },
-  publish(id: number, projectId: number) {
-    return apiClient.post<Finding>(`/findings/${id}/publish`, null, { params: { projectId } }).then((r) => r.data);
+  async publish(id: number) {
+    return apiClient.post<Finding>(`${await entityPath('findings', id)}/publish`).then((r) => r.data);
   },
-  publishBatch(projectId: number, ids: number[]) {
-    return apiClient.post<Finding[]>('/findings/publish-batch', { ids }, { params: { projectId } }).then((r) => r.data);
+  async publishBatch(projectId: number, ids: number[]) {
+    return apiClient.post<Finding[]>('/findings/publish-batch', { ids }, { params: await scoped({ projectId }) }).then((r) => r.data);
   },
-  publishAllReady(projectId: number) {
-    return apiClient.post<Finding[]>('/findings/publish-all-ready', null, { params: { projectId } }).then((r) => r.data);
+  async publishAllReady(projectId: number) {
+    return apiClient.post<Finding[]>('/findings/publish-all-ready', null, { params: await scoped({ projectId }) }).then((r) => r.data);
   },
   /** MONITOR-project findings only — moves an already-published finding to a different
    *  iteration, re-deriving its code (and its affections' codes) under the new one. */
-  moveIteration(id: number, projectId: number, iterationLabel: string) {
-    return apiClient.post<Finding>(`/findings/${id}/move-iteration`, { iterationLabel }, { params: { projectId } }).then((r) => r.data);
+  async moveIteration(id: number, iterationLabel: string) {
+    return apiClient.post<Finding>(`${await entityPath('findings', id)}/move-iteration`, { iterationLabel }).then((r) => {
+      forgetEntityPaths(); // the finding and its affections have new codes
+      return r.data;
+    });
   },
-  saveAsTemplate(id: number, projectId: number) {
-    return apiClient.post(`/findings/${id}/save-as-template`, null, { params: { projectId } }).then((r) => r.data);
+  async saveAsTemplate(id: number) {
+    return apiClient.post(`${await entityPath('findings', id)}/save-as-template`).then((r) => r.data);
   },
-  markReadyToReport(id: number, projectId: number) {
-    return apiClient.post<Finding>(`/findings/${id}/ready-to-report`, null, { params: { projectId } }).then((r) => r.data);
+  async markReadyToReport(id: number) {
+    return apiClient.post<Finding>(`${await entityPath('findings', id)}/ready-to-report`).then((r) => r.data);
   },
-  unmarkReadyToReport(id: number, projectId: number) {
-    return apiClient.delete<Finding>(`/findings/${id}/ready-to-report`, { params: { projectId } }).then((r) => r.data);
+  async unmarkReadyToReport(id: number) {
+    return apiClient.delete<Finding>(`${await entityPath('findings', id)}/ready-to-report`).then((r) => r.data);
   },
   listScoreTypes() {
     return apiClient.get<FindingScoreType[]>('/findings/score-types').then((r) => r.data);
@@ -289,18 +294,18 @@ export const findingsApi = {
   },
   /** Manual "Report" button — email this finding directly, no workflow or Report entity
    *  involved. Only a published (non-draft) finding can be reported; the backend enforces it. */
-  sendEmail(id: number, body: { emailTemplateId: number; integrationId: number; to: string[]; cc?: string[]; bcc?: string[] }) {
-    return apiClient.post<void>(`/findings/${id}/send-email`, body).then(() => {});
+  async sendEmail(id: number, body: { emailTemplateId: number; integrationId: number; to: string[]; cc?: string[]; bcc?: string[] }) {
+    return apiClient.post<void>(`${await entityPath('findings', id)}/send-email`, body).then(() => {});
   },
   /** "Preview" button in the "Report" dialog — the subject/HTML an actual send would produce,
    *  without sending or requiring an integration/recipients to be chosen yet. */
-  previewEmail(id: number, emailTemplateId: number) {
-    return apiClient.get<{ subject: string; html: string }>(`/findings/${id}/email-preview`, { params: { emailTemplateId } }).then((r) => r.data);
+  async previewEmail(id: number, emailTemplateId: number) {
+    return apiClient.get<{ subject: string; html: string }>(`${await entityPath('findings', id)}/email-preview`, { params: { emailTemplateId } }).then((r) => r.data);
   },
   /** Recipients to pre-fill the "Report" dialog's To/CC/BCC with, resolved from this finding's
    *  project's "email_recipients" Rules of Engagement — purely a suggestion. */
-  suggestedRecipients(id: number) {
-    return apiClient.get<SuggestedRecipients>(`/findings/${id}/suggested-recipients`).then((r) => r.data);
+  async suggestedRecipients(id: number) {
+    return apiClient.get<SuggestedRecipients>(`${await entityPath('findings', id)}/suggested-recipients`).then((r) => r.data);
   },
 };
 

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { projectIdFromRef } from '@/api/project-refs';
+import { orgIdFromSlug, orgSlug } from '@/api/org-refs';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import Button from 'primevue/button';
@@ -29,8 +31,8 @@ const router = useRouter();
 const context = useContextStore();
 const auth = useAuthStore();
 
-const engId = computed(() => Number(route.params.engId));
-const orgId = computed(() => Number(route.params.orgId));
+const projectId = computed(() => projectIdFromRef(route.params.orgSlug, route.params.projectRef)!);
+const orgId = computed(() => orgIdFromSlug(route.params.orgSlug)!);
 
 const activeTab = computed({
   get: () => (typeof route.query.tab === 'string' ? route.query.tab : (auth.isAdmin ? 'general' : 'team')),
@@ -57,7 +59,7 @@ async function approveIteration() {
   approving.value = true;
   approveError.value = '';
   try {
-    iterationInfo.value = await projectsApi.approveIteration(engId.value);
+    iterationInfo.value = await projectsApi.approveIteration(projectId.value);
     await loadIterations();
   } catch (e: any) {
     approveError.value = e?.response?.data?.detail ?? e?.message ?? 'Failed to approve iteration';
@@ -69,7 +71,7 @@ async function approveIteration() {
 async function loadIterations() {
   iterationsLoading.value = true;
   try {
-    iterations.value = await projectsApi.listIterations(engId.value);
+    iterations.value = await projectsApi.listIterations(projectId.value);
   } finally {
     iterationsLoading.value = false;
   }
@@ -81,7 +83,7 @@ async function saveIterationDate(label: string, field: 'actualStart' | 'actualEn
   iterationSaveError.value = '';
   try {
     const dateStr = toLocalDateStr(dateObj);
-    const updated = await projectsApi.updateIteration(engId.value, label, { [field]: dateStr });
+    const updated = await projectsApi.updateIteration(projectId.value, label, { [field]: dateStr });
     const idx = iterations.value.findIndex((i) => i.label === label);
     if (idx >= 0) iterations.value[idx] = updated;
     await loadIterations();
@@ -158,7 +160,7 @@ function toLocalDateStr(d: Date): string {
 async function load() {
   loading.value = true;
   try {
-    project.value = await projectsApi.get(engId.value);
+    project.value = await projectsApi.get(projectId.value);
     context.setProject({ id: project.value.id, name: project.value.name, code: project.value.code, typeCode: project.value.typeCode ?? null, supertypeCode: project.value.supertypeCode ?? null, clientsCanViewDetections: project.value.clientsCanViewDetections ?? false });
     form.value = {
       name: project.value.name,
@@ -169,7 +171,7 @@ async function load() {
       clientsCanViewDetections: project.value.clientsCanViewDetections ?? false,
     };
     if (isMonitor.value) {
-      iterationInfo.value = await projectsApi.monitorStats(engId.value);
+      iterationInfo.value = await projectsApi.monitorStats(projectId.value);
       await loadIterations();
     }
   } finally {
@@ -210,7 +212,7 @@ async function deleteProject() {
   deleteError.value = '';
   try {
     await projectsApi.delete(project.value.id);
-    router.push({ name: 'org-projects', params: { orgId: orgId.value } });
+    router.push({ name: 'organization-project-list', params: { orgSlug: orgSlug(orgId.value) } });
   } catch (e: any) {
     deleteError.value = e?.response?.data?.message ?? e?.message ?? 'Failed to delete project';
   } finally {
@@ -220,7 +222,7 @@ async function deleteProject() {
 
 // ── Team ─────────────────────────────────────────────────────────────────
 const failedAvatars = ref(new Set<number>());
-function avatarUrl(userId: number) { return `/api/v1/profile/${userId}/avatar`; }
+function avatarUrl(userId: number) { return `/api/v1/users/${userId}/avatar`; }
 function onAvatarError(userId: number) {
   failedAvatars.value = new Set([...failedAvatars.value, userId]);
 }

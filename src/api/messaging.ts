@@ -1,3 +1,4 @@
+import { scopedBody } from './scope-params';
 import { apiClient as api } from './client';
 import discordIcon  from '@/assets/icons/discord.svg';
 import slackIcon    from '@/assets/icons/slack.svg';
@@ -94,7 +95,7 @@ export const messagingApi = {
     return api.delete(`/messaging-integrations/${id}`).then(() => {});
   },
   /** Sends a sample message through the integration so operators can verify config. */
-  /** `to`/`cc`/`bcc` matter only for email-kind integrations — see MessagingIntegrationsView.vue's
+  /** `to`/`cc`/`bcc` matter only for email-kind integrations — see MessagingIntegrationListView.vue's
    *  "Send test" flow, which prompts for a destination address before calling this for those
    *  (every other transport already knows its destination from its own config). */
   test(id: number, body?: { title?: string; body?: string; severity?: string; to?: string[]; cc?: string[]; bcc?: string[] }): Promise<void> {
@@ -105,8 +106,8 @@ export const messagingApi = {
   listGrants(integrationId: number): Promise<MessagingGrant[]> {
     return api.get(`/messaging-integrations/${integrationId}/grants`).then((r) => r.data);
   },
-  createGrant(integrationId: number, req: CreateGrantRequest): Promise<MessagingGrant> {
-    return api.post(`/messaging-integrations/${integrationId}/grants`, req).then((r) => r.data);
+  async createGrant(integrationId: number, req: CreateGrantRequest): Promise<MessagingGrant> {
+    return api.post(`/messaging-integrations/${integrationId}/grants`, await scopedBody(req)).then((r) => r.data);
   },
   revokeGrant(integrationId: number, grantId: number): Promise<void> {
     return api.delete(`/messaging-integrations/${integrationId}/grants/${grantId}`).then(() => {});

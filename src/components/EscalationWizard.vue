@@ -13,7 +13,7 @@ import AffectionTargetStepDialog from '@/components/AffectionTargetStepDialog.vu
 import AffectionDialog from '@/components/AffectionDialog.vue';
 import { detectionsApi, type Detection } from '@/api/detections';
 import type { Finding, FindingAffection } from '@/api/findings';
-import { researchBoardsApi } from '@/api/researchBoards';
+import { researchBoardsApi } from '@/api/research-boards';
 
 const props = defineProps<{
   visible: boolean;

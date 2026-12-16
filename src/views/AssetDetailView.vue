@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { entityIdFromRoute } from '@/api/entity-refs';
+import { byId } from '@/api/entity-refs';
+import { projectRef, projectIdFromRef } from '@/api/project-refs';
+import { orgIdFromSlug, orgSlug } from '@/api/org-refs';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useBreakpoint } from '@/composables/useBreakpoint';
@@ -60,8 +64,8 @@ const externalIds = ref<AssetExternalId[]>([]);
 const sightingProjects = ref<AssetToolSightingProject[]>([]);
 const loading = ref(true);
 
-const orgId = computed(() => route.params.orgId ? Number(route.params.orgId) : null);
-const engId = computed(() => route.params.engId ? Number(route.params.engId) : null);
+const orgId = computed(() => orgIdFromSlug(route.params.orgSlug) ?? null);
+const projectId = computed(() => projectIdFromRef(route.params.orgSlug, route.params.projectRef) ?? null);
 
 // Parsed metadata object
 const meta = computed<Record<string, unknown>>(() => {
@@ -97,19 +101,19 @@ function openOverrideDialog() {
 }
 
 async function loadScopeStatus() {
-  if (!engId.value || !asset.value) return;
+  if (!projectId.value || !asset.value || auth.isClient) return;
   try {
-    const map = await projectsApi.getScopeStatuses(engId.value);
+    const map = await projectsApi.getScopeStatuses(projectId.value);
     scopeStatusMap.value = map;
     scopeEntry.value = (map[String(asset.value.id)] ?? null) as ScopeEntry | null;
   } catch { /* silent */ }
 }
 
 async function saveOverride() {
-  if (!engId.value || !asset.value) return;
+  if (!projectId.value || !asset.value) return;
   overrideSaving.value = true;
   try {
-    const result = await projectsApi.setScopeOverride(engId.value, asset.value.id, overrideStatus.value);
+    const result = await projectsApi.setScopeOverride(projectId.value, asset.value.id, overrideStatus.value);
     scopeEntry.value = result as ScopeEntry;
     overrideDialog.value = false;
   } finally {
@@ -118,8 +122,8 @@ async function saveOverride() {
 }
 
 async function clearOverride() {
-  if (!engId.value || !asset.value) return;
-  await projectsApi.clearScopeOverride(engId.value, asset.value.id);
+  if (!projectId.value || !asset.value) return;
+  await projectsApi.clearScopeOverride(projectId.value, asset.value.id);
   await loadScopeStatus();
   await loadScopeExplain();
 }
@@ -133,9 +137,9 @@ async function saveOverrideAndReload() {
 const scopeExplain = ref<ScopeExplain | null>(null);
 
 async function loadScopeExplain() {
-  if (!engId.value || !asset.value) return;
+  if (!projectId.value || !asset.value || auth.isClient) return;
   try {
-    scopeExplain.value = await projectsApi.explainScope(engId.value, asset.value.id);
+    scopeExplain.value = await projectsApi.explainScope(projectId.value, asset.value.id);
   } catch { scopeExplain.value = null; }
 }
 
@@ -377,24 +381,24 @@ const endpointParams = computed(() => {
 async function load() {
   loading.value = true;
   try {
-    const assetId = Number(route.params.id);
-    const isProjectCtx = !!engId.value;
+    const assetId = entityIdFromRoute('assets', route.params);
+    const isProjectCtx = !!projectId.value;
 
     const [a, rel, det, fnd, sightings, sightingProjs] = await Promise.all([
       assetsApi.get(assetId),
       assetsApi.listRelationships(assetId).catch(() => [] as AssetRelationshipDetail[]),
       // Detections only in project context
-      isProjectCtx
+      isProjectCtx && !auth.isClient
         ? detectionsApi.list({ assetId: [assetId], size: 100 }).then((r) => r.items).catch(() => [] as Detection[])
         : Promise.resolve([] as Detection[]),
       // Findings: project scope or org scope
       isProjectCtx
-        ? findingsApi.listByAsset(assetId, { projectId: engId.value! }).catch(() => [] as Finding[])
+        ? findingsApi.listByAsset(assetId, { projectId: projectId.value! }).catch(() => [] as Finding[])
         : findingsApi.listByAsset(assetId, { organizationId: orgId.value ?? undefined }).catch(() => [] as Finding[]),
       // Discovered by — project context shows which tools; organization context shows which
       // projects instead, never the tool (see backend AssetToolSighting's own isolation rationale).
-      isProjectCtx
-        ? assetsApi.listToolSightings(assetId, engId.value!).catch(() => [] as AssetToolSighting[])
+      isProjectCtx && !auth.isClient
+        ? assetsApi.listToolSightings(assetId, projectId.value!).catch(() => [] as AssetToolSighting[])
         : Promise.resolve([] as AssetToolSighting[]),
       isProjectCtx
         ? Promise.resolve([] as AssetToolSightingProject[])
@@ -437,18 +441,18 @@ async function unassignTag(tagId: number) {
 }
 
 function goToFinding(findingId: number) {
-  if (orgId.value && engId.value) {
-    router.push({ name: 'org-project-finding-detail', params: { orgId: orgId.value, engId: engId.value, id: findingId } });
+  if (orgId.value && projectId.value) {
+    router.push({ name: 'organization-project-finding-detail', params: { orgSlug: orgSlug(orgId.value), projectRef: projectRef(projectId.value), findingRef: byId(findingId) } });
   } else if (orgId.value) {
-    router.push({ name: 'org-finding-detail', params: { orgId: orgId.value, id: findingId } });
+    router.push({ name: 'organization-finding-detail', params: { orgSlug: orgSlug(orgId.value), findingRef: byId(findingId) } });
   }
 }
 
 function goToDetection(id: number) {
-  if (engId.value && orgId.value) {
-    router.push({ name: 'org-project-detection-detail', params: { orgId: orgId.value, engId: engId.value, id } });
+  if (projectId.value && orgId.value) {
+    router.push({ name: 'organization-project-detection-detail', params: { orgSlug: orgSlug(orgId.value), projectRef: projectRef(projectId.value), detectionId: id } });
   } else {
-    router.push({ name: 'org-detection-detail', params: { orgId: orgId.value, id } });
+    router.push({ name: 'organization-detection-detail', params: { orgSlug: orgSlug(orgId.value), detectionId: id } });
   }
 }
 
@@ -466,10 +470,10 @@ function formatVisibilityTs(ts: string) {
 }
 
 function goToRelatedAsset(relatedAssetId: number) {
-  if (orgId.value && engId.value) {
-    router.push({ name: 'org-project-asset-detail', params: { orgId: orgId.value, engId: engId.value, id: relatedAssetId } });
+  if (orgId.value && projectId.value) {
+    router.push({ name: 'organization-project-asset-detail', params: { orgSlug: orgSlug(orgId.value), projectRef: projectRef(projectId.value), assetRef: byId(relatedAssetId) } });
   } else if (orgId.value) {
-    router.push({ name: 'org-asset-detail', params: { orgId: orgId.value, id: relatedAssetId } });
+    router.push({ name: 'organization-asset-detail', params: { orgSlug: orgSlug(orgId.value), assetRef: byId(relatedAssetId) } });
   }
 }
 
@@ -484,7 +488,7 @@ async function removeOrHideRelationship(r: AssetRelationshipDetail, event: Event
   if (!asset.value) return;
   const fromAssetId = r.direction === 'outgoing' ? asset.value.id : r.relatedAssetId;
   const toAssetId   = r.direction === 'outgoing' ? r.relatedAssetId : asset.value.id;
-  if (engId.value) {
+  if (projectId.value) {
     const ok = await confirmDialog({
       header: 'Hide relationship',
       message: 'Hide this relationship from the project graph? It remains visible in other projects.',
@@ -493,7 +497,7 @@ async function removeOrHideRelationship(r: AssetRelationshipDetail, event: Event
       acceptIcon: 'pi pi-eye-slash',
     });
     if (!ok) return;
-    await projectsApi.hideRelationship(engId.value, fromAssetId, toAssetId, r.linkType);
+    await projectsApi.hideRelationship(projectId.value, fromAssetId, toAssetId, r.linkType);
   } else {
     const ok = await confirmDialog({
       header: 'Remove relationship',
@@ -530,10 +534,10 @@ const hideDialog  = ref(false);
 const hideLoading = ref(false);
 
 async function doHide() {
-  if (!asset.value || !engId.value) return;
+  if (!asset.value || !projectId.value) return;
   hideLoading.value = true;
   try {
-    await projectsApi.removeAsset(engId.value, asset.value.id);
+    await projectsApi.removeAsset(projectId.value, asset.value.id);
     router.back();
   } finally {
     hideLoading.value = false;
@@ -541,7 +545,7 @@ async function doHide() {
 }
 
 // Reload when navigating from one asset detail to another (same component, different params)
-watch(() => route.params.id, (newId, oldId) => { if (newId && newId !== oldId) load(); });
+watch(() => route.params.assetRef, (next, previous) => { if (next && next !== previous) load(); });
 </script>
 
 <template>
@@ -563,7 +567,7 @@ watch(() => route.params.id, (newId, oldId) => { if (newId && newId !== oldId) l
         <div v-if="!auth.isClient" style="display:flex; align-items:center; gap:0.5rem;">
           <!-- Hide button — project context only -->
           <Button
-            v-if="engId"
+            v-if="projectId"
             icon="pi pi-eye-slash"
             text
             size="small"
@@ -573,7 +577,7 @@ watch(() => route.params.id, (newId, oldId) => { if (newId && newId !== oldId) l
           />
           <!-- Delete button — org context only -->
           <Button
-            v-if="!engId"
+            v-if="!projectId"
             icon="pi pi-trash"
             text
             size="small"
@@ -610,7 +614,7 @@ watch(() => route.params.id, (newId, oldId) => { if (newId && newId !== oldId) l
                   />
                 </div>
               </dd>
-              <template v-if="engId && scopeEntry">
+              <template v-if="projectId && scopeEntry">
                 <dt>Scope</dt>
                 <dd>
                   <span
@@ -816,10 +820,10 @@ watch(() => route.params.id, (newId, oldId) => { if (newId && newId !== oldId) l
       <div class="ares-card" style="padding:0; margin-bottom:1.25rem;">
         <div class="ares-card-section-header">
           <span class="section-header-label">Discovered by
-            <span v-if="engId ? toolSightings.length : sightingProjects.length" class="section-badge">{{ engId ? toolSightings.length : sightingProjects.length }}</span>
+            <span v-if="projectId ? toolSightings.length : sightingProjects.length" class="section-badge">{{ projectId ? toolSightings.length : sightingProjects.length }}</span>
           </span>
         </div>
-        <table v-if="engId" class="ares-table">
+        <table v-if="projectId" class="ares-table">
           <thead>
             <tr>
               <th style="width:72px;">Tool</th>
@@ -862,7 +866,7 @@ watch(() => route.params.id, (newId, oldId) => { if (newId && newId !== oldId) l
               <td style="font-size:0.8rem; color:var(--ares-text-muted);">{{ new Date(p.lastSeenAt).toLocaleString() }}</td>
               <td>
                 <Button label="View in project" size="small" severity="secondary" text
-                  @click="router.push({ name: 'org-project-asset-detail', params: { orgId: orgId!, engId: p.projectId, id: asset!.id } })" />
+                  @click="router.push({ name: 'organization-project-asset-detail', params: { orgSlug: orgSlug(orgId!), projectRef: projectRef(p.projectId), assetRef: byId(asset!.id) } })" />
               </td>
             </tr>
             <tr v-if="!sightingProjects.length">
@@ -912,7 +916,7 @@ watch(() => route.params.id, (newId, oldId) => { if (newId && newId !== oldId) l
         </div>
 
         <!-- Detections (project context only) -->
-        <div v-if="engId" class="ares-card lists-row__card" style="padding:0;">
+        <div v-if="projectId" class="ares-card lists-row__card" style="padding:0;">
           <div class="ares-card-section-header">
             <span class="section-header-label">Detections <span v-if="detections.length" class="section-badge">{{ detections.length }}</span></span>
           </div>
@@ -991,7 +995,7 @@ watch(() => route.params.id, (newId, oldId) => { if (newId && newId !== oldId) l
                   <th style="width:130px;">Link</th>
                   <th style="width:85px;">Type</th>
                   <th>Identifier</th>
-                  <th v-if="engId" style="width:90px;">Scope</th>
+                  <th v-if="projectId" style="width:90px;">Scope</th>
                   <th style="width:70px;">Dir</th>
                   <th style="width:40px;"></th>
                 </tr>
@@ -1013,7 +1017,7 @@ watch(() => route.params.id, (newId, oldId) => { if (newId && newId !== oldId) l
                     </template>
                     <template v-else>{{ r.relatedIdentifier }}</template>
                   </td>
-                  <td v-if="engId">
+                  <td v-if="projectId">
                     <template v-if="scopeStatusMap[String(r.relatedAssetId)]">
                       <i v-if="scopeStatusMap[String(r.relatedAssetId)].override" class="pi pi-pencil" style="font-size:0.55rem; opacity:0.6; margin-right:0.2rem;" />
                       <span :class="['scope-pill',
@@ -1033,16 +1037,16 @@ watch(() => route.params.id, (newId, oldId) => { if (newId && newId !== oldId) l
                   <td>
                     <Button
                       v-if="!auth.isClient"
-                      :icon="engId ? 'pi pi-eye-slash' : 'pi pi-trash'"
+                      :icon="projectId ? 'pi pi-eye-slash' : 'pi pi-trash'"
                       text rounded size="small"
-                      :severity="engId ? 'warn' : 'danger'"
-                      :title="engId ? 'Hide from project' : 'Remove relationship'"
+                      :severity="projectId ? 'warn' : 'danger'"
+                      :title="projectId ? 'Hide from project' : 'Remove relationship'"
                       @click="removeOrHideRelationship(r, $event)"
                     />
                   </td>
                 </tr>
                 <tr v-if="!relationships.length">
-                  <td :colspan="engId ? 7 : 6" class="ares-table-empty">No relationships defined for this asset.</td>
+                  <td :colspan="projectId ? 7 : 6" class="ares-table-empty">No relationships defined for this asset.</td>
                 </tr>
               </tbody>
             </table>
@@ -1053,7 +1057,7 @@ watch(() => route.params.id, (newId, oldId) => { if (newId && newId !== oldId) l
             <RelationshipMiniGraph
               :asset="asset"
               :relationships="relationships"
-              :scope-map="engId ? scopeStatusMap : undefined"
+              :scope-map="projectId ? scopeStatusMap : undefined"
               @nodeClick="goToRelatedAsset"
             />
           </div>
@@ -1061,7 +1065,7 @@ watch(() => route.params.id, (newId, oldId) => { if (newId && newId !== oldId) l
       </div>
 
       <!-- Scope classification (project context only) -->
-      <div v-if="engId && scopeExplain && flatScopeEntries.length" class="ares-card" style="padding:0; margin-bottom:1.25rem;">
+      <div v-if="projectId && scopeExplain && flatScopeEntries.length" class="ares-card" style="padding:0; margin-bottom:1.25rem;">
         <div class="ares-card-section-header">
           <span class="section-header-label">Scope classification</span>
         </div>
@@ -1145,7 +1149,7 @@ watch(() => route.params.id, (newId, oldId) => { if (newId && newId !== oldId) l
       v-if="asset && !auth.isClient"
       v-model:visible="showAddRelationship"
       :source="asset"
-      :from-project="!!engId"
+      :from-project="!!projectId"
       @created="reloadRelationships"
     />
 

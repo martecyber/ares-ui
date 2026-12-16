@@ -17,7 +17,7 @@ const tooltip = computed(() =>
     : 'Listed in a Known Exploited Vulnerabilities catalog — click for details');
 
 function open() {
-  router.push({ name: 'kb-cve-detail', params: { id: props.cveId } });
+  router.push({ name: 'kb-cve-detail', params: { cveId: props.cveId } });
 }
 </script>
 

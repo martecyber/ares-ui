@@ -1,9 +1,9 @@
+import { editorImagesApi } from '@/api/editor-images';
 import MarkdownIt from 'markdown-it';
 import DOMPurify from 'dompurify';
 import { languages } from '@codemirror/language-data';
 import type { Language, LanguageDescription } from '@codemirror/language';
 import { highlightCode, classHighlighter } from '@lezer/highlight';
-import { apiClient } from '@/api/client';
 
 // html:false means literal HTML typed/pasted into a field is escaped as visible
 // text instead of being parsed and executed — this is the actual XSS fix (see
@@ -179,8 +179,7 @@ export async function enhanceEditorImages(root: HTMLElement): Promise<void> {
     img.dataset.resolved = 'true';
     if (!src) return;
     try {
-      const res = await apiClient.get<Blob>(src, { responseType: 'blob' });
-      const objectUrl = URL.createObjectURL(res.data);
+      const objectUrl = URL.createObjectURL(await editorImagesApi.fetch(src));
       created.push(objectUrl);
       img.src = objectUrl;
     } catch {

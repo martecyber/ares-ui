@@ -1,4 +1,4 @@
-import { ssvcMethodologiesApi, type SsvcTreeNode } from '@/api/ssvcMethodologies';
+import { ssvcMethodologiesApi, type SsvcTreeNode } from '@/api/ssvc-methodologies';
 
 export interface SsvcOptionLabel {
   label: string;

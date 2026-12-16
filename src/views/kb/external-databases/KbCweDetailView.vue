@@ -19,7 +19,7 @@ const cweNames = ref<Map<string, string>>(new Map());
 const cveDescriptions = ref<Map<string, string>>(new Map());
 const capecNames = ref<Map<string, string>>(new Map());
 
-const id = route.params.id as string;
+const id = route.params.cweId as string;
 
 // ── Helpers ────────────────────────────────────────────────────────
 
@@ -28,7 +28,7 @@ function externalUrl(code: string) {
   return `https://cwe.mitre.org/data/definitions/${num}.html`;
 }
 function navCwe(idOrCode: string) {
-  router.push({ name: 'kb-cwe-detail', params: { id: String(idOrCode).replace(/^CWE-/i, '') } });
+  router.push({ name: 'kb-cwe-detail', params: { cweId: String(idOrCode).replace(/^CWE-/i, '') } });
 }
 function openExternal(url: string) {
   window.open(url, '_blank', 'noopener,noreferrer');

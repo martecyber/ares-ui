@@ -1,3 +1,4 @@
+import { entityCode } from './entity-refs';
 import { apiClient } from './client';
 import type { PagedResponse } from './organizations';
 import type { Tag } from './tags';
@@ -85,9 +86,9 @@ export const findingTemplatesApi = {
    *  `overwrite` is set — see useSaveAsTemplate's confirm-and-retry flow, which every "save as
    *  template" trigger uses to turn that into an "overwrite or rename?" prompt instead of a
    *  dead-end error. */
-  fromFinding(findingId: number, body: { title?: string } = {}, overwrite = false) {
+  async fromFinding(findingId: number, body: { title?: string } = {}, overwrite = false) {
     return apiClient
-      .post<FindingTemplate>(`/finding-templates/from-finding/${findingId}`, body, { params: { overwrite } })
+      .post<FindingTemplate>(`/finding-templates/from-finding/${await entityCode('findings', findingId)}`, body, { params: { overwrite } })
       .then((r) => r.data);
   },
 };

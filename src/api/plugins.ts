@@ -104,7 +104,7 @@ export const pluginsApi = {
   },
 
   setEnabled(id: number, enabled: boolean) {
-    return apiClient.patch<InstalledPlugin>(`/plugins/${id}/enabled`, { enabled }).then((r) => r.data);
+    return apiClient.patch<InstalledPlugin>(`/plugins/${id}`, { enabled }).then((r) => r.data);
   },
 
   uninstall(id: number) {

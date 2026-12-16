@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { entityIdFromRoute } from '@/api/entity-refs';
+import { byId } from '@/api/entity-refs';
+import { projectRef, projectIdFromRef } from '@/api/project-refs';
+import { orgIdFromSlug } from '@/api/org-refs';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import Button from 'primevue/button';
@@ -78,7 +82,7 @@ async function saveTitle() {
   if (next === finding.value.title) { editingTitle.value = false; return; }
   savingTitle.value = true;
   try {
-    finding.value = await findingsApi.update(finding.value.id, finding.value.projectId, { title: next });
+    finding.value = await findingsApi.update(finding.value.id, { title: next });
     editingTitle.value = false;
   } catch (e: any) {
     toast.add({ severity: 'error', summary: 'Update failed', detail: e?.response?.data?.message ?? e.message, life: 4000 });
@@ -98,7 +102,7 @@ function openDuePicker() {
 async function saveDueDate() {
   if (!finding.value) return;
   try {
-    finding.value = await findingsApi.update(finding.value.id, finding.value.projectId, {
+    finding.value = await findingsApi.update(finding.value.id, {
       dueDate: duePickerVal.value ? duePickerVal.value.toISOString().slice(0, 10) : undefined,
       clearDueDate: !duePickerVal.value,
     });
@@ -119,12 +123,11 @@ function openRefDialog() {
 async function applyRefs(newRefs: ReferenceEntry[]) {
   if (!finding.value) return;
   const findingId = finding.value.id;
-  const projectId = finding.value.projectId;
   const existing = finding.value.references;
   try {
     for (const n of newRefs) {
       if (!existing.some((o) => o.id === n.id)) {
-        await findingsApi.addReference(findingId, projectId, n.id);
+        await findingsApi.addReference(findingId, n.id);
       }
     }
     finding.value = await findingsApi.get(findingId);
@@ -142,7 +145,7 @@ async function deleteReference(ref: { id: number; title: string }) {
   });
   if (!ok) return;
   try {
-    finding.value = await findingsApi.removeReference(finding.value.id, finding.value.projectId, ref.id);
+    finding.value = await findingsApi.removeReference(finding.value.id, ref.id);
   } catch (e: any) {
     toast.add({ severity: 'error', summary: 'Failed to remove reference', detail: e?.response?.data?.message ?? e.message, life: 5000 });
   }
@@ -177,13 +180,12 @@ function openEditScore(score: Finding['scores'][number]) {
 async function saveScore(payload: ScoreSavePayload) {
   if (!finding.value) return;
   const findingId = finding.value.id;
-  const projectId = finding.value.projectId;
   try {
     if (editingScoreId.value) {
-      finding.value = await findingsApi.updateScore(findingId, projectId, editingScoreId.value, payload.score, payload.vector || undefined, payload.isDefault, payload.comment, payload.ssvcLeafNodeId);
+      finding.value = await findingsApi.updateScore(findingId, editingScoreId.value, payload.score, payload.vector || undefined, payload.isDefault, payload.comment, payload.ssvcLeafNodeId);
     } else {
       const isDefault = finding.value.scores.length === 0 ? true : payload.isDefault;
-      finding.value = await findingsApi.addScore(findingId, projectId, {
+      finding.value = await findingsApi.addScore(findingId, {
         typeId: payload.typeId,
         score: payload.score,
         vector: payload.vector || undefined,
@@ -206,7 +208,7 @@ async function deleteScore(score: Finding['scores'][number]) {
   });
   if (!ok) return;
   try {
-    finding.value = await findingsApi.removeScore(finding.value.id, finding.value.projectId, score.id);
+    finding.value = await findingsApi.removeScore(finding.value.id, score.id);
   } catch (e: any) {
     toast.add({ severity: 'error', summary: 'Failed to delete score', detail: e?.response?.data?.message ?? e.message, life: 5000 });
   }
@@ -222,7 +224,7 @@ function startEditField(field: { id: number; fieldText: string }) {
 async function saveField(findingId: number, fieldId: number) {
   if (!finding.value) return;
   try {
-    finding.value = await findingsApi.updateField(findingId, finding.value.projectId, fieldId, editingFieldText.value);
+    finding.value = await findingsApi.updateField(findingId, fieldId, editingFieldText.value);
     editingFieldId.value = null;
   } catch { toast.add({ severity: 'error', summary: 'Failed to save field', life: 4000 }); }
 }
@@ -233,7 +235,7 @@ function openAddField() { showAddField.value = true; }
 async function addField(typeId: number) {
   if (!finding.value) return;
   try {
-    finding.value = await findingsApi.addField(finding.value.id, finding.value.projectId, typeId);
+    finding.value = await findingsApi.addField(finding.value.id, typeId);
     showAddField.value = false;
   } catch (e: any) {
     toast.add({ severity: 'error', summary: 'Failed to add field', detail: e?.response?.data?.message ?? e.message, life: 5000 });
@@ -252,7 +254,7 @@ async function deleteField(field: { id: number; typeTitle: string }) {
   });
   if (!ok) return;
   try {
-    finding.value = await findingsApi.removeField(finding.value.id, finding.value.projectId, field.id);
+    finding.value = await findingsApi.removeField(finding.value.id, field.id);
   } catch (e: any) {
     toast.add({ severity: 'error', summary: 'Failed to delete field', detail: e?.response?.data?.message ?? e.message, life: 5000 });
   }
@@ -318,11 +320,11 @@ const showReportDialog = ref(false);
 const showTagEditor = ref(false);
 async function assignTag(tagId: number) {
   if (!finding.value) return;
-  finding.value = await findingsApi.assignTag(finding.value.id, finding.value.projectId, tagId);
+  finding.value = await findingsApi.assignTag(finding.value.id, tagId);
 }
 async function unassignTag(tagId: number) {
   if (!finding.value) return;
-  finding.value = await findingsApi.unassignTag(finding.value.id, finding.value.projectId, tagId);
+  finding.value = await findingsApi.unassignTag(finding.value.id, tagId);
 }
 
 // ── Move iteration (MONITOR projects only) ─────────────────────────
@@ -352,7 +354,7 @@ async function confirmMoveIteration() {
   if (!finding.value || !iterationTarget.value) return;
   movingIteration.value = true;
   try {
-    finding.value = await findingsApi.moveIteration(finding.value.id, finding.value.projectId, iterationTarget.value);
+    finding.value = await findingsApi.moveIteration(finding.value.id, iterationTarget.value);
     showMoveIterationDialog.value = false;
     toast.add({ severity: 'success', summary: 'Iteration updated', detail: `Finding moved to ${iterationTarget.value} (${finding.value.code}).`, life: 4000 });
   } catch (e: any) {
@@ -387,18 +389,18 @@ const reopeningFinding = ref(false);
 async function load() {
   loading.value = true;
   try {
-    finding.value = await findingsApi.get(Number(route.params.id));
+    finding.value = await findingsApi.get(entityIdFromRoute('findings', route.params));
     if (finding.value) {
       const ssvcLeafIds = (finding.value.scores ?? [])
         .filter((s) => s.typeTitle === 'SSVC')
         .map((s) => s.ssvcLeafNodeId);
       ssvcMethodologyNames.value = await resolveSsvcMethodologyNames(ssvcLeafIds);
       project.value = await projectsApi.get(finding.value.projectId).catch(() => null);
-      if (readonly.value) {
+      if (readonly.value && !auth.isClient) {
         projectRole.value = await projectsApi.myRole(finding.value.projectId).catch(() => null);
       }
 
-      const routeProjectId = route.params.engId ? Number(route.params.engId) : null;
+      const routeProjectId = projectIdFromRef(route.params.orgSlug, route.params.projectRef) ?? null;
       if (routeProjectId && routeProjectId !== finding.value.projectId) {
         // A finding's own project is never RETEST (findings can't be created there) — so
         // reaching it via a *different* project id means it's in scope via a retest link.
@@ -493,7 +495,7 @@ async function advanceDraftStatus() {
   if (!nextId) return;
   advancingStatus.value = true;
   try {
-    finding.value = await findingsApi.update(finding.value.id, finding.value.projectId, { statusId: nextId });
+    finding.value = await findingsApi.update(finding.value.id, { statusId: nextId });
   } catch (e: any) {
     toast.add({ severity: 'error', summary: 'Status update failed', detail: e?.response?.data?.message ?? e.message, life: 4000 });
   } finally {
@@ -505,7 +507,7 @@ async function publish() {
   if (!finding.value) return;
   publishing.value = true;
   try {
-    finding.value = await findingsApi.publish(finding.value.id, finding.value.projectId);
+    finding.value = await findingsApi.publish(finding.value.id);
     toast.add({ severity: 'success', summary: 'Finding published', detail: 'Code assigned: ' + finding.value.code, life: 4000 });
   } catch (e: any) {
     toast.add({ severity: 'error', summary: 'Publish failed', detail: e?.response?.data?.message ?? e.message, life: 5000 });
@@ -612,7 +614,7 @@ async function confirmCloseFinding() {
       await affectionsApi.updateAffectStatus(row.affectionId, row.id, row.status, closeFindingNote.value || undefined);
     }
     const targetId = statusByName.value[closeFindingTargetStatus.value];
-    finding.value = await findingsApi.update(finding.value.id, finding.value.projectId, { statusId: targetId });
+    finding.value = await findingsApi.update(finding.value.id, { statusId: targetId });
     showCloseFindingDialog.value = false;
     toast.add({ severity: 'success', summary: 'Finding closed', life: 3000 });
   } catch (e: any) {
@@ -627,7 +629,7 @@ async function reopenFinding() {
   reopeningFinding.value = true;
   try {
     const targetId = statusByName.value['open'];
-    finding.value = await findingsApi.update(finding.value.id, finding.value.projectId, { statusId: targetId });
+    finding.value = await findingsApi.update(finding.value.id, { statusId: targetId });
     toast.add({ severity: 'success', summary: 'Finding reopened', life: 3000 });
   } catch (e: any) {
     toast.add({ severity: 'error', summary: 'Failed to reopen finding', detail: e?.response?.data?.message ?? e.message, life: 5000 });
@@ -641,25 +643,25 @@ function affHeaderColor(status: string): string {
 }
 
 function goToDetection(detectionId: number) {
-  const { orgId, engId } = route.params;
-  if (orgId && engId) {
-    router.push({ name: 'org-project-detection-detail', params: { orgId, engId, id: detectionId } });
+  const { orgSlug: org, projectRef: project } = route.params;
+  if (org && project) {
+    router.push({ name: 'organization-project-detection-detail', params: { orgSlug: org, projectRef: project, detectionId: detectionId } });
   }
 }
 
 function goToAsset(assetId: number | string) {
-  const { orgId, engId } = route.params;
-  if (orgId && engId) {
-    router.push({ name: 'org-project-asset-detail', params: { orgId, engId, id: assetId } });
-  } else if (orgId) {
-    router.push({ name: 'org-asset-detail', params: { orgId, id: assetId } });
+  const { orgSlug: org, projectRef: project } = route.params;
+  if (org && project) {
+    router.push({ name: 'organization-project-asset-detail', params: { orgSlug: org, projectRef: project, assetRef: byId(assetId) } });
+  } else if (org) {
+    router.push({ name: 'organization-asset-detail', params: { orgSlug: org, assetRef: byId(assetId) } });
   }
 }
 
 onMounted(async () => {
   const [, statuses, types, fTypes] = await Promise.all([
     load(),
-    findingStatusesApi.list(),
+    auth.isClient ? [] : findingStatusesApi.list(),
     findingsApi.listScoreTypes(),
     findingFieldTypesApi.list(),
   ]);
@@ -712,8 +714,8 @@ onMounted(async () => {
             label="Edit in project"
             size="small"
             @click="router.push({
-              name: 'org-project-finding-detail',
-              params: { orgId: route.params.orgId, engId: finding!.projectId, id: finding!.id }
+              name: 'organization-project-finding-detail',
+              params: { orgSlug: route.params.orgSlug, projectRef: projectRef(finding!.projectId), findingRef: byId(finding!.id) }
             })"
           />
         </div>
@@ -957,7 +959,7 @@ onMounted(async () => {
               <!-- Editing mode -->
               <MarkdownEditor v-if="!coreReadonly && editingFieldId === field.id"
                 v-model="editingFieldText"
-                :organization-id="Number(route.params.orgId)"
+                :organization-id="orgIdFromSlug(route.params.orgSlug)!"
                 :project-id="finding?.projectId"
                 editor-style="min-height:120px; max-height:400px; overflow-y:auto;"
               />
@@ -1219,16 +1221,16 @@ onMounted(async () => {
       v-model:visible="showAffectionDialog"
       :finding-id="finding.id"
       :project-id="finding.projectId"
-      :org-id="Number(route.params.orgId)"
+      :org-id="orgIdFromSlug(route.params.orgSlug)!"
       :affection="editingAffection"
       @saved="(f) => { finding = f }"
     />
 
     <!-- Edit this finding's tags -->
     <EntityTagEditDialog
-      v-if="finding && route.params.orgId"
+      v-if="finding && route.params.orgSlug"
       v-model:visible="showTagEditor"
-      :org-id="Number(route.params.orgId)"
+      :org-id="orgIdFromSlug(route.params.orgSlug)!"
       :assigned-tags="finding?.tags"
       :assign="assignTag"
       :unassign="unassignTag"

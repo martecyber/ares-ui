@@ -19,14 +19,14 @@ const mitigations   = ref<AttackMitigation[]>([]);
 const subtechniques = ref<KbNameDto[]>([]);
 const parentName    = ref<string | null>(null);
 
-const id     = route.params.id as string;
+const id     = route.params.techniqueId as string;
 const matrix = (route.query.matrix as string) || 'enterprise-attack';
 
 function externalUrl(attackId: string) {
   return `https://attack.mitre.org/techniques/${attackId.split('.').join('/')}/`;
 }
 function navTechnique(attackId: string) {
-  router.push({ name: 'kb-attack-technique-detail', params: { id: attackId }, query: { matrix } });
+  router.push({ name: 'kb-attack-technique-detail', params: { techniqueId: attackId }, query: { matrix } });
 }
 function openExternal(url: string) {
   window.open(url, '_blank', 'noopener,noreferrer');
