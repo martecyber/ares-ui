@@ -12,7 +12,7 @@ import AresBadge, { type BadgeSeverity } from '@/components/AresBadge.vue';
 import KevBadge from '@/components/KevBadge.vue';
 import ExploitBadge from '@/components/ExploitBadge.vue';
 import { cweApi, capecApi, attackApi, owaspApi, cveApi, cisaKevApi, vulncheckKevApi } from '@/api/kb';
-import type { CweEntry, CapecEntry, AttackTechnique, OwaspEntry, CveEntry, CisaKevStatusDto, VulnCheckKevStatusDto } from '@/api/kb';
+import type { AttackMatrix, CweEntry, CapecEntry, AttackTechnique, OwaspEntry, CveEntry, CisaKevStatusDto, VulnCheckKevStatusDto } from '@/api/kb';
 import { exploitsApi, type ExploitCountDto } from '@/api/kb-exploits';
 import { referencesApi } from '@/api/references';
 import type { ReferenceCatalog, ReferenceEntry } from '@/api/references';
@@ -147,6 +147,12 @@ async function searchCapec() {
 }
 
 // ── ATT&CK tab ────────────────────────────────────────────────────────────────
+const ATTACK_MATRICES: { value: AttackMatrix; label: string }[] = [
+  { value: 'enterprise-attack', label: 'Enterprise' },
+  { value: 'mobile-attack', label: 'Mobile' },
+  { value: 'ics-attack', label: 'ICS' },
+];
+const attackMatrix = ref<AttackMatrix>('enterprise-attack');
 const attackSearch = ref('');
 const attackResults = ref<AttackTechnique[]>([]);
 const attackLoading = ref(false);
@@ -158,10 +164,12 @@ watch(attackSearch, () => {
   attackTimer = setTimeout(() => searchAttack(), 350);
 });
 
+watch(attackMatrix, () => { attackPreview.value = null; searchAttack(); });
+
 async function searchAttack() {
   attackLoading.value = true;
   try {
-    const res = await attackApi.techniques({ q: attackSearch.value || undefined, size: 40 });
+    const res = await attackApi.techniques({ matrix: attackMatrix.value, q: attackSearch.value || undefined, size: 40 });
     attackResults.value = res.items;
   } finally {
     attackLoading.value = false;
@@ -532,6 +540,15 @@ function cweUsageTag(usage: string): BadgeSeverity {
       <TabPanel value="attack">
         <div class="tab-body">
           <div class="tab-left">
+            <div class="matrix-switch">
+              <Button
+                v-for="m in ATTACK_MATRICES" :key="m.value"
+                :label="m.label" size="small"
+                :severity="attackMatrix === m.value ? 'primary' : 'secondary'"
+                :outlined="attackMatrix !== m.value"
+                @click="attackMatrix = m.value"
+              />
+            </div>
             <InputText
               v-model="attackSearch"
               placeholder="Search techniques by ID or name…"
@@ -883,6 +900,7 @@ function cweUsageTag(usage: string): BadgeSeverity {
   background: var(--ares-surface-sunken, rgba(0,0,0,0.07));
 }
 .tab-search { width: 100%; }
+.matrix-switch { display: flex; gap: 0.35rem; margin-bottom: 0.5rem; }
 
 /* ── Results list ──────────────────────────────────────────────────────────── */
 .results-list {

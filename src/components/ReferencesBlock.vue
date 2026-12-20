@@ -2,7 +2,7 @@
 import { computed, onUnmounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import Button from 'primevue/button';
-import { cveApi, cisaKevApi, vulncheckKevApi, type CveSeverityDto, type CisaKevStatusDto, type VulnCheckKevStatusDto } from '@/api/kb';
+import { attackApi, cveApi, cisaKevApi, vulncheckKevApi, type CveSeverityDto, type CisaKevStatusDto, type VulnCheckKevStatusDto } from '@/api/kb';
 import { exploitsApi, type ExploitCountDto } from '@/api/kb-exploits';
 import { referencesApi } from '@/api/references';
 import KevBadge from '@/components/KevBadge.vue';
@@ -28,12 +28,25 @@ const cveKevStatus = ref<Map<string, CisaKevStatusDto>>(new Map());
 const cveVulncheckKevStatus = ref<Map<string, VulnCheckKevStatusDto>>(new Map());
 const cveExploitCount = ref<Map<string, number>>(new Map());
 
+// ATT&CK technique id -> matrix, so techniques of different matrices (Enterprise/Mobile/ICS)
+// are listed apart and open on the right matrix.
+const attackMatrices = ref<Map<string, string>>(new Map());
+const MATRIX_LABELS: Record<string, string> = { 'enterprise-attack': 'Enterprise', 'mobile-attack': 'Mobile', 'ics-attack': 'ICS' };
+
+/** Group key: the catalog code, plus the matrix for ATT&CK ("ATT&CK · Mobile"). */
+function groupKey(r: RefItem): string {
+  if (r.catalogCode !== 'ATT&CK') return r.catalogCode;
+  const m = attackMatrices.value.get(r.title);
+  return m ? `ATT&CK · ${MATRIX_LABELS[m] ?? m}` : r.catalogCode;
+}
+
 const grouped = computed(() => {
   const map = new Map<string, RefItem[]>();
   for (const r of props.references) {
-    const list = map.get(r.catalogCode) ?? [];
+    const key = groupKey(r);
+    const list = map.get(key) ?? [];
     list.push(r);
-    map.set(r.catalogCode, list);
+    map.set(key, list);
   }
   return Array.from(map.entries());
 });
@@ -51,6 +64,11 @@ const faviconSrcs = ref<Map<number, string>>(new Map());
 watch(
   () => props.references,
   async (refs) => {
+    const attackIds = refs.filter(r => r.catalogCode === 'ATT&CK').map(r => r.title);
+    if (attackIds.length) {
+      const names = await attackApi.techniqueNames(attackIds).catch(() => []);
+      attackMatrices.value = new Map(names.filter(n => n.matrix).map(n => [n.id, n.matrix as string]));
+    }
     const cveIds = refs.filter(r => r.catalogCode === 'CVE').map(r => r.title);
     if (cveIds.length) {
       // Four independent lookups keyed on the same cveIds — awaited in parallel instead of one
@@ -107,7 +125,7 @@ function refRoute(ref: RefItem) {
   switch (ref.catalogCode) {
     case 'CWE':    return { name: 'kb-cwe-detail',              params: { cweId: ref.title.replace(/^CWE-/i, '') } };
     case 'CAPEC':  return { name: 'kb-capec-detail',            params: { capecId: ref.title.replace(/^CAPEC-/i, '') } };
-    case 'ATT&CK': return { name: 'kb-attack-technique-detail', params: { techniqueId: ref.title } };
+    case 'ATT&CK': return { name: 'kb-attack-technique-detail', params: { techniqueId: ref.title }, query: { matrix: attackMatrices.value.get(ref.title) ?? 'enterprise-attack' } };
     case 'CVE':    return { name: 'kb-cve-detail',              params: { cveId: ref.title } };
     case 'OWASP': {
       const [owaspId, year] = ref.title.split(':');
@@ -139,7 +157,7 @@ const CATALOG_COLORS: Record<string, string> = {
 };
 
 function catalogColor(code: string) {
-  return CATALOG_COLORS[code] ?? '#6b7280';
+  return CATALOG_COLORS[code.split(' · ')[0]] ?? '#6b7280';
 }
 
 function truncateUrl(url: string, n = 60): string {

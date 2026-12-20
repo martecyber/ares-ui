@@ -57,7 +57,7 @@ export interface CweEntry {
   detectionMethods: { method: string | null; description: string | null; effectiveness: string | null }[];
 }
 
-export interface KbNameDto { id: string; name: string }
+export interface KbNameDto { id: string; name: string; matrix?: string }
 
 export const cweApi = {
   list(params?: { page?: number; size?: number; type?: string | string[]; abstraction?: string | string[]; q?: string; aql?: string; likelihoodOfExploit?: string | string[]; sortBy?: string; sortDir?: string }): Promise<Page<CweEntry>> {
