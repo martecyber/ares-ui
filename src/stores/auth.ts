@@ -1,4 +1,4 @@
-import { authApi } from '@/api/auth';
+import { authApi, type LoginResponse } from '@/api/auth';
 import { forgetEntityRefs } from '@/api/entity-refs';
 import { forgetProjects } from '@/api/project-refs';
 import { forgetOrganizations } from '@/api/org-refs';
@@ -117,7 +117,11 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function login(email: string, password: string, totp?: string) {
-    const data = await authApi.login(email, password, totp);
+    applySession(await authApi.login(email, password, totp));
+  }
+
+  /** Adopts an already-issued session (login, or the first-run setup that signs the new admin in). */
+  function applySession(data: LoginResponse) {
     accessToken.value = data.accessToken;
     refreshToken.value = data.refreshToken;
     user.value = data.user;
@@ -190,5 +194,5 @@ export const useAuthStore = defineStore('auth', () => {
 
   return { accessToken, refreshToken, user, isAuthenticated, isAdmin, isOperator, isClient, isClientAdmin,
     hasPermission,
-    clientOrgId, clientOrgName, clientOrgHasLogo, loadClientOrgId, avatarUrl, login, logout, updateUser, ensureValidSession };
+    clientOrgId, clientOrgName, clientOrgHasLogo, loadClientOrgId, avatarUrl, login, applySession, logout, updateUser, ensureValidSession };
 });

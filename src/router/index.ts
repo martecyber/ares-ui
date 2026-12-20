@@ -3,6 +3,7 @@ import { loadProjectRefs, projectIdFromRef, projectRef } from '@/api/project-ref
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { BackendUnreachableError, checkBackendReachable } from '@/api/client';
+import { setupApi } from '@/api/setup';
 import { loadOrganizationRefs, orgIdFromSlug, orgSlug } from '@/api/org-refs';
 import { ADMIN_ROUTES, KB_STAFF_ONLY_ROUTES } from '@/router/nav-groups';
 
@@ -39,6 +40,12 @@ const routes: RouteRecordRaw[] = [
       path: `/${[to.params.page, ...([] as string[]).concat(to.params.rest ?? [])].filter(Boolean).join('/')}`, query: to.query, hash: to.hash,
     }) },
   { path: '/admin/organizations/new', redirect: '/organizations/new' },
+  {
+    path: '/setup',
+    name: 'setup',
+    component: () => import('@/views/SetupView.vue'),
+    meta: { public: true },
+  },
   {
     path: '/login',
     name: 'login',
@@ -209,7 +216,26 @@ export const router = createRouter({
 // below only runs until it's confirmed — not on every single navigation.
 let backendConfirmedReachable = false;
 
+// Whether first-run setup is still pending. null = not asked yet. Once it is known to be done
+// it never comes back (an administrator cannot be un-created), so it is asked at most until then.
+let setupPending: boolean | null = null;
+
+/** Called by the setup wizard once it has created the administrator. */
+export function markSetupDone() {
+  setupPending = false;
+}
+
 router.beforeEach(async (to) => {
+  if (setupPending === null) {
+    try {
+      setupPending = (await setupApi.status()).needsSetup;
+    } catch {
+      // Backend unreachable: fall through to the normal guards, which handle that case.
+    }
+  }
+  if (setupPending && to.name !== 'setup') return { name: 'setup' };
+  if (setupPending === false && to.name === 'setup') return { name: 'login' };
+
   const auth = useAuthStore();
   if (!to.meta.public) {
     // Resolves expired-but-refreshable sessions before anything renders, and — critically —

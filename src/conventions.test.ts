@@ -12,7 +12,7 @@ const SRC = fileURLToPath(new URL('.', import.meta.url));
 const BASELINE = join(SRC, 'conventions.baseline.txt');
 
 /** Pages with no API resource behind them: exempt from the view naming pattern. */
-const EXEMPT_VIEWS = new Set(['LoginView', 'NotFoundView', 'CliAuthorizeView', 'DashboardPresentationPlayView',
+const EXEMPT_VIEWS = new Set(['LoginView', 'SetupView', 'NotFoundView', 'CliAuthorizeView', 'DashboardPresentationPlayView',
   'KbResourcesView', 'KbOtherView', 'KbExternalDatabasesView', 'KbTestingView', 'KbTemplatesView']);
 
 function walk(dir: string): string[] {
@@ -22,7 +22,7 @@ function walk(dir: string): string[] {
 
 /** Login, hubs, the player and the like: nothing in the API stands behind them. */
 const PAGES_WITHOUT_RESOURCE = new Set([
-  'legacy-organization', 'login', 'dashboard', 'dashboard-presentation-play', 'cli-authorize', 'not-found',
+  'legacy-organization', 'login', 'setup', 'dashboard', 'dashboard-presentation-play', 'cli-authorize', 'not-found',
   'admin-access', 'admin-integrations', 'admin-agents',
   'kb-external-databases', 'kb-templates', 'kb-resources', 'kb-testing', 'kb-other',
 ]);
