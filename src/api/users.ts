@@ -52,10 +52,10 @@ export const usersApi = {
     return apiClient.delete<void>(`/users/${id}/permanent`).then((r) => r.data);
   },
   async assignRole(id: number, roleId: number, organizationId: number) {
-    return apiClient.post<void>(`/users/${id}/roles`, null, { params: await scoped({ roleId, organizationId }) }).then((r) => r.data);
+    return apiClient.post<void>(`/users/${id}/roles`, null, { params: await scoped({ roleId, organizationId: organizationId || undefined }) }).then((r) => r.data);
   },
   async removeRole(id: number, roleId: number, organizationId: number) {
-    return apiClient.delete<void>(`/users/${id}/roles/${roleId}`, { params: await scoped({ organizationId }) }).then((r) => r.data);
+    return apiClient.delete<void>(`/users/${id}/roles/${roleId}`, { params: await scoped({ organizationId: organizationId || undefined }) }).then((r) => r.data);
   },
   /** Assigns the user's holiday calendar — pass null to clear. */
   setHolidayCalendar(id: number, calendarId: number | null) {
