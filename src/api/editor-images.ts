@@ -9,10 +9,17 @@ export interface EditorImageUploadResult {
   url: string;
 }
 
+const IMAGE_PATH = /\/api\/v1\/editor-images\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?:[?#].*)?$/i;
+
 export const editorImagesApi = {
-  /** The bytes of an uploaded image; it needs the session, so an <img src> cannot load it. */
-  fetch(url: string): Promise<Blob> {
-    return apiClient.get<Blob>(url, { responseType: 'blob' }).then((r) => r.data);
+  /** The bytes of an uploaded image; it needs the session, so an <img src> cannot load it.
+   *  Only the token is taken from `url`: the request always goes to this instance. The stored
+   *  host is whichever one the image was uploaded through, and Markdown is not trusted input —
+   *  requesting it as written would hand the session token to any server it names. */
+  async fetch(url: string): Promise<Blob> {
+    const token = IMAGE_PATH.exec(url)?.[1];
+    if (!token) throw new Error('Not an editor image URL');
+    return apiClient.get<Blob>(`/editor-images/${token}`, { responseType: 'blob' }).then((r) => r.data);
   },
   /** organizationId/projectId scope who can later view the image — omit both only for genuinely
    *  platform-wide content (KB templates, testing procedures, report field types), where access
