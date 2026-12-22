@@ -159,7 +159,6 @@ onMounted(async () => {
     <div class="ares-page-header">
       <div>
         <h1 class="ares-page-title">Report Templates</h1>
-        <p class="ares-page-subtitle">Manage DOCX templates for report generation. Use <code>&#123;&#123;variable&#125;&#125;</code> placeholders.</p>
       </div>
       <div style="display:flex; gap:0.5rem;">
         <Button icon="pi pi-book" text severity="secondary" v-tooltip.top="'Authoring guide'" @click="router.push({ name: 'kb-report-template-help-detail' })" aria-label="Authoring guide" />

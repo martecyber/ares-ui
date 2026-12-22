@@ -81,7 +81,6 @@ onMounted(async () => {
           @click="goBack" title="Back to reports" style="padding:0.3rem;" aria-label="Back to reports" />
         <div>
           <h1 class="ares-page-title">{{ preview?.report?.title ?? 'Report Preview' }}</h1>
-          <p class="ares-page-subtitle">In-app preview of the report data and findings.</p>
         </div>
       </div>
     </div>

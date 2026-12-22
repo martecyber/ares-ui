@@ -289,7 +289,6 @@ function initials(displayName: string | null, email: string | null): string {
             <i v-if="!isArchived" class="pi pi-pencil" style="font-size:max(var(--ares-min-text), 0.7rem); opacity:0.5;" />
           </span>
           <InputText v-else v-model="titleDraft" autofocus class="ares-page-title" style="font-size:1.1rem;" @keyup.enter="saveTitle" @blur="saveTitle" />
-          <p class="ares-page-subtitle">Research Board</p>
         </div>
       </div>
       <AresBadge

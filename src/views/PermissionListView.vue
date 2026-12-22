@@ -41,7 +41,6 @@ onMounted(load);
     <div class="ares-page-header">
       <div>
         <h1 class="ares-page-title">Permissions</h1>
-        <p class="ares-page-subtitle">Platform permission codes. Defined by the system, assignable to roles.</p>
       </div>
     </div>
 

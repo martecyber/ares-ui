@@ -166,7 +166,6 @@ onMounted(load);
     <div class="ares-page-header">
       <div>
         <h1 class="ares-page-title">Project Types</h1>
-        <p class="ares-page-subtitle">Configure project types and their subtypes.</p>
       </div>
     </div>
 

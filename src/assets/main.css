@@ -2139,6 +2139,6 @@ input[type="checkbox"] { min-width: 16px; min-height: 16px; }
 }
 
 /* Workflow canvas zoom controls follow the theme. */
-.vue-flow__controls-button { background: var(--ares-surface); border-bottom-color: var(--ares-border); color: var(--ares-text); }
-.vue-flow__controls-button:hover { background: var(--ares-surface-2); }
-.vue-flow__controls-button svg { fill: currentColor; }
+.vue-flow__controls .vue-flow__controls-button { background: var(--ares-surface); border-bottom-color: var(--ares-border); color: var(--ares-text); }
+.vue-flow__controls .vue-flow__controls-button:hover { background: var(--ares-surface-2); }
+.vue-flow__controls .vue-flow__controls-button svg { fill: currentColor; }

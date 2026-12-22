@@ -210,13 +210,8 @@ onMounted(load);
     <div class="ares-page-header" style="margin-bottom:1.25rem;">
       <div>
         <h1 class="ares-page-title">
-          <i class="pi pi-bug" style="margin-right:0.4rem;" />Programme
+          Programme
         </h1>
-        <p v-if="!notBugHunting" class="ares-page-subtitle">
-          {{ isGeneric
-            ? 'Generic Bug Hunting programme — scope is managed manually.'
-            : `Link a ${PLATFORM_LABELS[platform]} integration to auto-sync the programme scope.` }}
-        </p>
       </div>
       <div v-if="program && !isGeneric" style="display:flex;gap:0.5rem;align-items:center;">
         <Button

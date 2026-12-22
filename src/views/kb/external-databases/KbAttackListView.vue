@@ -225,9 +225,8 @@ onMounted(() => {
     <div class="ares-page-header">
       <div>
         <h1 class="ares-page-title">
-          <i class="pi pi-sitemap" style="margin-right:0.4rem;" />MITRE ATT&amp;CK
+          MITRE ATT&amp;CK
         </h1>
-        <p class="ares-page-subtitle">Adversarial tactics, techniques, and common knowledge framework.</p>
       </div>
       <div v-if="auth.isAdmin" style="display:flex; gap:0.5rem; align-self:center;">
         <Button size="small" icon="pi pi-sync" text v-tooltip.top="'Sync'" @click="showSyncManager = true" aria-label="Sync" />

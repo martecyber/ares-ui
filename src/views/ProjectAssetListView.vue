@@ -283,7 +283,6 @@ onUnmounted(stopClassifyPoll);
     <div class="ares-page-header" style="margin-bottom:1.25rem;">
       <div>
         <h1 class="ares-page-title">Assets</h1>
-        <p class="ares-page-subtitle">Assets discovered or linked to this project's organization.</p>
       </div>
       <div style="display:flex; align-items:center; gap:0.5rem;">
         <AssetViewToggle :mode="viewMode" @change="switchMode" />

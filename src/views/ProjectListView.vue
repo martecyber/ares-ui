@@ -12,7 +12,6 @@ import Button from 'primevue/button';
 import AresBadge from '@/components/AresBadge.vue';
 import Select from 'primevue/select';
 import { projectsApi, STATUS_OPTIONS, statusSeverity, statusLabel, type Project, type ProjectStatus } from '@/api/projects';
-import { useContextStore } from '@/stores/context';
 import { useAuthStore } from '@/stores/auth';
 import ProjectCreateDialog from '@/components/ProjectCreateDialog.vue';
 import AppPagination from '@/components/AppPagination.vue';
@@ -21,7 +20,6 @@ const auth = useAuthStore();
 
 const route = useRoute();
 const router = useRouter();
-const context = useContextStore();
 
 const orgId = computed(() => orgIdFromSlug(route.params.orgSlug)!);
 
@@ -77,7 +75,6 @@ onMounted(load);
     <div class="ares-page-header">
       <div>
         <h1 class="ares-page-title">Projects</h1>
-        <p class="ares-page-subtitle">{{ context.org?.name ?? '' }} — security projects and assessments.</p>
       </div>
       <Button v-if="auth.isAdmin" icon="pi pi-plus" @click="showCreateDialog = true" text size="small" v-tooltip.top="'New project'" aria-label="New project" />
     </div>

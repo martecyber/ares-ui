@@ -10,11 +10,7 @@ const router = useRouter();
   <div>
     <div class="ares-page-header">
       <div>
-        <h1 class="ares-page-title"><i class="pi pi-book" style="margin-right:0.4rem;" />Template Authoring Guide</h1>
-        <p class="ares-page-subtitle">
-          Complete reference for every variable available in Word (.docx) templates.
-          The variables follow exactly the structure of the JSON exportable from each report.
-        </p>
+        <h1 class="ares-page-title">Template Authoring Guide</h1>
       </div>
       <Button icon="pi pi-arrow-left" text severity="secondary" v-tooltip.top="'Back to templates'" @click="router.push({ name: 'kb-report-template-list' })" aria-label="Back to templates" />
     </div>

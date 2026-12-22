@@ -154,10 +154,7 @@ onMounted(load);
             @click="router.push({ name: 'kb-testing-guide-list' })" aria-label="Back" />
           <div>
             <h1 class="ares-page-title" style="margin:0 0 0.2rem;">{{ guide.name }}</h1>
-            <p class="ares-page-subtitle" style="margin:0; line-height:1.55;">
-              <template v-if="guide.description">{{ guide.description }}</template>
-              <span v-else style="font-style:italic;">No description.</span>
-            </p>
+            <p v-if="guide.description" class="ares-page-subtitle" style="margin:0; line-height:1.55;">{{ guide.description }}</p>
           </div>
         </div>
         <div style="display:flex; align-items:center; gap:0.4rem; flex-shrink:0;">

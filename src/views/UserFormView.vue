@@ -44,7 +44,6 @@ async function submit() {
 <template>
   <div class="max-w-2xl">
     <h1 class="ares-page-title">New user</h1>
-    <p class="ares-page-subtitle mb-6">Create a system access account.</p>
 
     <form @submit.prevent="submit" class="ares-card space-y-4" style="padding:1.5rem;">
       <div>

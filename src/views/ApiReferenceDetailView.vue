@@ -52,11 +52,6 @@ function download() {
     <header class="ares-page-header">
       <div>
         <h1 class="ares-page-title">API reference</h1>
-        <p class="ares-page-subtitle api-reference__intro">
-          Everything you can do with your API key. <strong>Try it out</strong> sends real requests with your
-          permissions. To use it from Postman, import the OpenAPI file and set an
-          <router-link :to="{ name: 'profile-settings' }">API key</router-link> in the <code>X-API-Key</code> header.
-        </p>
       </div>
       <Button icon="pi pi-download" text size="small" :disabled="!spec" v-tooltip.left="'Download OpenAPI file'"
         aria-label="Download OpenAPI file" @click="download" />

@@ -17,7 +17,6 @@ const router = useRouter();
 // Built here, not written literally in the template — a `}}` inside a template text
 // interpolation closes the interpolation early and breaks the Vue compiler (see
 // MessagingBindingsPanel.vue's chipText() for the same fix applied to the same problem).
-const varPlaceholderExample = '{{finding.title}}';
 
 const templates  = ref<EmailTemplate[]>([]);
 const loading    = ref(true);
@@ -98,11 +97,6 @@ onMounted(load);
     <div class="ares-page-header">
       <div>
         <h1 class="ares-page-title">Email Templates</h1>
-        <p class="ares-page-subtitle">
-          Reusable HTML email bodies for reporting a finding by email — an alternative to a DOCX
-          report template, picked the same way when delivering a report. Reference
-          <code>{{ varPlaceholderExample }}</code>-style variables — resolved from the finding when the report is sent.
-        </p>
       </div>
       <Button icon="pi pi-plus" :loading="creating" @click="createNew" text size="small" v-tooltip.top="'New template'" aria-label="New template" />
     </div>

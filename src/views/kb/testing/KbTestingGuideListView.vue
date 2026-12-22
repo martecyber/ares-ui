@@ -179,9 +179,6 @@ onMounted(load);
     <div class="ares-page-header">
       <div>
         <h1 class="ares-page-title">Testing Guides</h1>
-        <p class="ares-page-subtitle">
-          Reusable test checklists. Assign a guide to an assessment project to track coverage.
-        </p>
       </div>
       <div style="display:flex; gap:0.4rem;">
         <Button icon="pi pi-upload" text size="small" severity="secondary" v-tooltip.top="'Import'" @click="showImport = true" aria-label="Import" />

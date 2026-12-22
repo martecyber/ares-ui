@@ -164,7 +164,6 @@ onMounted(() => {
     <div class="ares-page-header" style="margin-bottom:1.25rem;">
       <div>
         <h1 class="ares-page-title">Scope</h1>
-        <p class="ares-page-subtitle">Targets and boundaries for this project.</p>
       </div>
       <div style="display:flex; gap:0.5rem;">
         <Button

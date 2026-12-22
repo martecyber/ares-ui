@@ -120,10 +120,6 @@ onMounted(load);
     <div class="ares-page-header" style="margin-bottom:1.5rem;">
       <div>
         <h1 class="ares-page-title">Holiday Calendars</h1>
-        <p class="ares-page-subtitle">
-          Admin-curated holiday day lists. Each user can opt into one calendar from their profile;
-          their dashboard will then highlight those days alongside Out-of-Office bars.
-        </p>
       </div>
     </div>
 

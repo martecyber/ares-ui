@@ -174,7 +174,6 @@ function roleColor(code: string) {
     <div class="ares-page-header">
       <div>
         <h1 class="ares-page-title">Roles</h1>
-        <p class="ares-page-subtitle">Platform roles and their assigned permissions.</p>
       </div>
       <Button icon="pi pi-plus" @click="openCreateDialog" text size="small" v-tooltip.top="'New role'" aria-label="New role" />
     </div>

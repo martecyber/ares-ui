@@ -24,12 +24,10 @@ import {
   assetsApi, ASSET_TYPE_LABELS, ASSET_TYPE_ICONS,
   type Asset, type AssetOrphanInfo, type AssetRelationship,
 } from '@/api/assets';
-import { useContextStore } from '@/stores/context';
 import { useAuthStore } from '@/stores/auth';
 
 const route   = useRoute();
 const router  = useRouter();
-const context = useContextStore();
 const auth    = useAuthStore();
 
 const orgId = computed(() => orgIdFromSlug(route.params.orgSlug)!);
@@ -143,7 +141,6 @@ onMounted(() => Promise.all([loadList(), loadTypeCounts()]));
     <div class="ares-page-header" style="margin-bottom:1.25rem;">
       <div>
         <h1 class="ares-page-title">Assets</h1>
-        <p class="ares-page-subtitle">{{ context.org?.name ?? '' }} — attack surface inventory.</p>
       </div>
       <div style="display:flex; align-items:center; gap:0.5rem;">
         <!-- Clients get a view-only graph (relationships between assets they can see) -->

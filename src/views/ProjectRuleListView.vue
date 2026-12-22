@@ -360,7 +360,6 @@ function toggleDow(v: number) {
 
 // ── Active rule counts for the header ─────────────────────────────────────
 
-const activeCount = computed(() => rules.value.filter((r) => r.enabled).length);
 </script>
 
 <template>
@@ -370,12 +369,6 @@ const activeCount = computed(() => rules.value.filter((r) => r.enabled).length);
     <div class="ares-page-header" style="margin-bottom:1.25rem;">
       <div>
         <h1 class="ares-page-title">Rules of Engagement</h1>
-        <p class="ares-page-subtitle">
-          Operational constraints for this project.
-          <span v-if="!loading && activeCount > 0" style="color:var(--ares-warning);">
-            {{ activeCount }} active rule{{ activeCount !== 1 ? 's' : '' }} — enforced on all agent tasks.
-          </span>
-        </p>
       </div>
       <Button icon="pi pi-plus" @click="openCreate" text size="small" v-tooltip.top="'Add rule'" aria-label="Add rule" />
     </div>

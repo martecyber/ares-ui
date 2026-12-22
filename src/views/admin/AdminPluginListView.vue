@@ -194,11 +194,6 @@ onMounted(() => { loadInstalled(); loadUpdateInfo(); });
     <div class="ares-page-header">
       <div>
         <h1 class="ares-page-title">Plugins</h1>
-        <p class="ares-page-subtitle">
-          Plugins package integrations/importers as separate JARs — useful for anything whose API
-          docs are private and can't be published in the main repo. Install, enable/disable, and
-          uninstall all take effect immediately — no restart needed.
-        </p>
       </div>
       <div style="display:flex; gap:0.5rem;">
         <Button icon="pi pi-compass" text severity="secondary" v-tooltip.top="'Browse plugins'" @click="showMarketplace = true" aria-label="Browse plugins" />

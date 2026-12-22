@@ -551,7 +551,6 @@ onMounted(() => { reload(); });
     <div class="ares-page-header">
       <div>
         <h1 class="ares-page-title">Wordlists</h1>
-        <p class="ares-page-subtitle">Centralized wordlist repository for ffuf and other tools.</p>
       </div>
       <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
         <Button icon="pi pi-code-branch" text size="small" severity="secondary"

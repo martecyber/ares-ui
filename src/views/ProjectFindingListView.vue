@@ -276,10 +276,6 @@ onMounted(async () => {
     <div class="ares-page-header" style="margin-bottom:1.5rem;">
       <div>
         <h1 class="ares-page-title">Findings</h1>
-        <p class="ares-page-subtitle">
-          <template v-if="isRetestType">Findings in scope for this retest — verify whether each one still applies.</template>
-          <template v-else>Security findings for this project.</template>
-        </p>
       </div>
       <div v-if="!auth.isClient" style="display:flex; gap:0.5rem;">
         <template v-if="isRetestType">

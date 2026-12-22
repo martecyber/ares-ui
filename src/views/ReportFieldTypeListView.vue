@@ -161,7 +161,6 @@ onMounted(async () => {
     <div class="ares-page-header">
       <div>
         <h1 class="ares-page-title">Report Field Types</h1>
-        <p class="ares-page-subtitle">Configure custom fields that appear in the report creation dialog.</p>
       </div>
       <Button icon="pi pi-plus" @click="openCreateType" text size="small" v-tooltip.top="'New field type'" aria-label="New field type" />
     </div>

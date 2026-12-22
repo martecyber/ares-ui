@@ -292,7 +292,7 @@ onMounted(() => { loadTokens(); });
 
       <div v-if="avatarFile || (auth.user?.hasAvatar && !avatarFile)" class="profile-header__avatar-actions">
         <Button v-if="avatarFile" label="Upload photo" icon="pi pi-check" size="small" :loading="avatarLoading" @click="uploadAvatar" />
-        <Button v-if="auth.user?.hasAvatar && !avatarFile" label="Remove photo" icon="pi pi-trash" size="small" severity="danger" text :loading="avatarLoading" @click="removeAvatar" />
+        <Button v-if="auth.user?.hasAvatar && !avatarFile" icon="pi pi-trash" size="small" severity="danger" text v-tooltip.left="'Remove photo'" aria-label="Remove photo" :loading="avatarLoading" @click="removeAvatar" />
       </div>
     </section>
 

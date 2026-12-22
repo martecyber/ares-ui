@@ -96,7 +96,6 @@ onMounted(() => { load(); loadStats(); });
     <div class="ares-page-header">
       <div>
         <h1 class="ares-page-title">OWASP Top 10</h1>
-        <p class="ares-page-subtitle">OWASP Top 10 — the ten most critical web application security risks across all editions.</p>
       </div>
       <div v-if="auth.isAdmin" style="display:flex; gap:0.5rem; align-self:center;">
         <Button text severity="secondary" size="small" icon="pi pi-calendar" v-tooltip.top="'Schedule'" @click="showSchedule = true" aria-label="Schedule" />

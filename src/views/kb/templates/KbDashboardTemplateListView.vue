@@ -98,10 +98,6 @@ async function remove(e: Event, id: number) {
     <div class="ares-page-header">
       <div>
         <h1 class="ares-page-title">Dashboard Templates</h1>
-        <p class="ares-page-subtitle">
-          Reusable widget layouts, per level — offered when creating a new project/organization/platform
-          dashboard so it doesn't have to start blank.
-        </p>
       </div>
       <Button icon="pi pi-plus" @click="openCreate" text size="small" v-tooltip.top="'New template'" aria-label="New template" />
     </div>

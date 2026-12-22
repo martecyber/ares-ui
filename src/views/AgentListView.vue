@@ -128,7 +128,6 @@ onMounted(load);
     <div class="ares-page-header" style="margin-bottom:1.5rem;">
       <div>
         <h1 class="ares-page-title">Agents</h1>
-        <p class="ares-page-subtitle">Remote scan daemons that execute tasks dispatched from projects.</p>
       </div>
       <div style="display:flex; gap:0.5rem; align-items:center;">
         <Button icon="pi pi-download" text severity="secondary" size="small"

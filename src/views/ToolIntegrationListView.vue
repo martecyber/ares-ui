@@ -229,7 +229,6 @@ onMounted(load);
     <div class="ares-page-header">
       <div>
         <h1 class="ares-page-title">Data Sources</h1>
-        <p class="ares-page-subtitle">Connect external security tools to import assets and vulnerabilities.</p>
       </div>
       <Button icon="pi pi-plus" @click="openCreate" text size="small" v-tooltip.top="'New integration'" aria-label="New integration" />
     </div>

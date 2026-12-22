@@ -137,7 +137,6 @@ onMounted(() => { load(); loadStats(); });
     <div class="ares-page-header">
       <div>
         <h1 class="ares-page-title">CVE</h1>
-        <p class="ares-page-subtitle">Common Vulnerabilities and Exposures — NVD/MITRE official CVE list.</p>
       </div>
       <div v-if="auth.isAdmin" style="display:flex; gap:0.5rem; align-self:center;">
         <Button size="small" icon="pi pi-sync" text v-tooltip.top="'Sync'" @click="showSyncManager = true" aria-label="Sync" />

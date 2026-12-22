@@ -51,9 +51,6 @@ onMounted(load);
     <div class="ares-page-header" style="margin-bottom:1.5rem;">
       <div>
         <h1 class="ares-page-title">Platform Configuration</h1>
-        <p class="ares-page-subtitle">
-          Global settings that affect all projects and scheduled tasks.
-        </p>
       </div>
     </div>
 

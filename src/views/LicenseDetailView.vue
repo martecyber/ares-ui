@@ -48,7 +48,6 @@ const activeTab = ref('core');
     <div class="ares-page-header">
       <div>
         <h1 class="ares-page-title">License</h1>
-        <p class="ares-page-subtitle">Source and licensing information for each Ares ASM component.</p>
       </div>
     </div>
 

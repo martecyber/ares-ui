@@ -219,7 +219,7 @@ onMounted(load);
             {{ methodology.name }}
             <span v-if="methodology.isSystem" class="ares-badge-system">System</span>
           </h1>
-          <p class="ares-page-subtitle">{{ methodology.description || 'No description.' }}</p>
+          <p v-if="methodology.description" class="ares-page-subtitle">{{ methodology.description }}</p>
         </div>
         <div style="display:flex; gap:0.5rem;">
           <Button

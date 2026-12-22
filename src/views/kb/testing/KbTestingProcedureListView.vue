@@ -177,9 +177,6 @@ onMounted(load);
     <div class="ares-page-header">
       <div>
         <h1 class="ares-page-title">Testing Procedures</h1>
-        <p class="ares-page-subtitle">
-          How-to articles for security tests. Link them to testing-guide points and external databases.
-        </p>
       </div>
       <div style="display:flex; gap:0.4rem;">
         <Button icon="pi pi-upload" text size="small" severity="secondary" v-tooltip.top="'Import'" @click="showImport = true" aria-label="Import" />

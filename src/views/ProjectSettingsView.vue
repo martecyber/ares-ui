@@ -466,7 +466,6 @@ onMounted(load);
         </TabPanel>
 
         <TabPanel value="team">
-          <p class="ares-page-subtitle" style="margin:0 0 1.25rem;">Leads and operators assigned to this project.</p>
 
           <!-- Leader section -->
           <div style="margin-bottom:1.5rem;">

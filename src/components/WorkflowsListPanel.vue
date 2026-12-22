@@ -23,7 +23,6 @@ const props = defineProps<{
   scopeKind: WorkflowScopeKind;
   scopeId: number;
   title: string;
-  subtitle: string;
   /** Needed to build the editor route for org/project scope — unused for platform. */
   orgId?: number;
   projectId?: number;
@@ -220,7 +219,6 @@ defineExpose({ reload: load });
     <div class="ares-page-header" style="margin-bottom:1.5rem;">
       <div>
         <h1 class="ares-page-title">{{ title }}</h1>
-        <p class="ares-page-subtitle">{{ subtitle }}</p>
       </div>
       <div style="display:flex; gap:0.5rem;">
         <Button icon="pi pi-copy" severity="secondary" @click="openFromTemplate" text size="small" v-tooltip.top="'New from template'" aria-label="New from template" />

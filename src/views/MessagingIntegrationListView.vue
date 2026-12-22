@@ -141,10 +141,6 @@ onMounted(load);
     <div class="ares-page-header" style="margin-bottom:1.5rem;">
       <div>
         <h1 class="ares-page-title">Notifications</h1>
-        <p class="ares-page-subtitle">
-          Outbound notification channels (Discord, Slack, Microsoft Teams, Telegram, Matrix, Generic Webhook, Email).
-          Bind them to events from a project (detection created) or an organization (SLA due soon).
-        </p>
       </div>
       <Button icon="pi pi-plus" @click="openCreate" text size="small" v-tooltip.top="'New integration'" aria-label="New integration" />
     </div>

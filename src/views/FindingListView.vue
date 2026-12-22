@@ -17,13 +17,11 @@ import { findingsApi, SEVERITIES, type Finding } from '@/api/findings';
 import { severityToPriorityLabel } from '@/utils/cvss';
 import { findingStatusesApi } from '@/api/finding-statuses';
 import { projectsApi, type Project } from '@/api/projects';
-import { useContextStore } from '@/stores/context';
 import SeverityTag from '@/components/SeverityTag.vue';
 import AppPagination from '@/components/AppPagination.vue';
 
 const auth = useAuthStore();
 const route = useRoute();
-const context = useContextStore();
 
 const orgId = computed(() => orgIdFromSlug(route.params.orgSlug)!);
 
@@ -151,7 +149,6 @@ onMounted(async () => {
     <div class="ares-page-header">
       <div>
         <h1 class="ares-page-title">Findings</h1>
-        <p class="ares-page-subtitle">{{ context.org?.name ?? '' }} — vulnerabilities and security findings.</p>
       </div>
       <span v-if="!loading && !loadError" style="font-size:0.8rem; color:var(--ares-text-muted);">
         {{ total }} finding{{ total !== 1 ? 's' : '' }}

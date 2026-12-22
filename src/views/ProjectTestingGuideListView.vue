@@ -188,7 +188,6 @@ onMounted(load);
     <div class="ares-page-header">
       <div>
         <h1 class="ares-page-title">Testing Guides</h1>
-        <p class="ares-page-subtitle">Track test coverage for this assessment.</p>
       </div>
       <Button icon="pi pi-plus" @click="openAssign" text size="small" v-tooltip.top="'Assign guide'" aria-label="Assign guide" />
     </div>

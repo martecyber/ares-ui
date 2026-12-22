@@ -119,7 +119,6 @@ async function archive(org: Organization) {
     <div class="ares-page-header">
       <div>
         <h1 class="ares-page-title">Organizations</h1>
-        <p class="ares-page-subtitle">Organizations managed by this MSSP.</p>
       </div>
       <Button v-if="auth.isAdmin" icon="pi pi-plus" @click="router.push({ name: 'organization-new' })" text size="small" v-tooltip.top="'New organization'" aria-label="New organization" />
     </div>

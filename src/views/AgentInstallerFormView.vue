@@ -73,10 +73,6 @@ onMounted(load);
 <template>
   <div style="max-width:760px; margin:0 auto; padding:2rem 1rem;">
     <h1 style="font-size:1.25rem; font-weight:700; margin:0 0 0.25rem;">Agent installer</h1>
-    <p style="color:var(--ares-text-muted); font-size:0.875rem; margin:0 0 2rem;">
-      Install the ares-agent daemon on a remote host. It pulls scan tasks from this platform
-      and reports results back into your projects.
-    </p>
 
     <!-- OS tabs -->
     <div style="display:flex; gap:0.5rem; margin-bottom:1.5rem;">

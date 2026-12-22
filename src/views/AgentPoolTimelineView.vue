@@ -304,7 +304,7 @@ onUnmounted(() => { if (pollTimer) clearTimeout(pollTimer); });
           @click="router.push({ name: 'agent-pool-list' })" v-tooltip.right="'Back to pools'" aria-label="Back to pools" />
         <div>
           <h1 class="ares-page-title" style="margin:0;">
-            <i class="pi pi-chart-bar" style="margin-right:0.4rem;" />{{ data?.poolName ?? '…' }}
+            {{ data?.poolName ?? '…' }}
           </h1>
           <p class="ares-page-subtitle" style="margin-top:0.2rem;">
             Last 18h · +6h forecast ·

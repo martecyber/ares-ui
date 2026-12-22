@@ -218,12 +218,6 @@ onMounted(load);
     <div class="ares-page-header">
       <div>
         <h1 class="ares-page-title">Workflow Templates</h1>
-        <p class="ares-page-subtitle">
-          Reusable trigger→condition→action graphs, each tagged to the scope level (platform/
-          organization/project) it's meant to be instantiated at. Build one from scratch, or from
-          "Save as template" in the workflow editor, then apply it via "New from template" on any
-          workflow list.
-        </p>
       </div>
       <div style="display:flex; gap:0.5rem;">
         <Button icon="pi pi-upload" text severity="secondary" size="small" v-tooltip.top="'Import'" @click="showImport = true" aria-label="Import" />

@@ -251,11 +251,11 @@ onMounted(load);
           <button type="button" :class="{ active: activeTab === 'canvas' }" @click="activeTab = 'canvas'">Editor</button>
           <button type="button" :class="{ active: activeTab === 'runs' }" @click="activeTab = 'runs'">Runs</button>
         </div>
-        <Button icon="pi pi-play" label="Run now" size="small" severity="secondary" :loading="running" @click="runNow" />
+        <Button icon="pi pi-play" text size="small" severity="secondary" :loading="running" v-tooltip.bottom="'Run now'" aria-label="Run now" @click="runNow" />
         <template v-if="!readonly">
           <Button :label="workflow.status === 'active' ? 'Disable' : 'Activate'" size="small" severity="secondary" @click="activate" />
           <Button icon="pi pi-copy" label="Save as template" size="small" severity="secondary" @click="openSaveAsTemplate" />
-          <Button icon="pi pi-save" label="Save" size="small" :loading="saving" @click="save" />
+          <Button icon="pi pi-save" text size="small" :loading="saving" v-tooltip.bottom="'Save'" aria-label="Save" @click="save" />
         </template>
       </div>
 

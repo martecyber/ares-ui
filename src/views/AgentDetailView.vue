@@ -143,7 +143,6 @@ onMounted(load);
         <Button icon="pi pi-arrow-left" text size="small"
           v-tooltip.right="'Agents'" @click="$router.push({ name: 'agent-list' })" aria-label="Agents" />
         <h1 v-if="agent" class="ares-page-title" style="margin-top:0.4rem;">
-          <i class="pi pi-bolt" style="margin-right:0.4rem;" />
           {{ agent.name }}
           <AresBadge :value="agent.status" :severity="statusSeverity(agent.status)" style="margin-left:0.6rem;" />
         </h1>

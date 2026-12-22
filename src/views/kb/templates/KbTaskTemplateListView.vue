@@ -163,10 +163,6 @@ onMounted(load);
     <div class="ares-page-header">
       <div>
         <h1 class="ares-page-title">Task Templates</h1>
-        <p class="ares-page-subtitle">
-          Reusable agent-task configurations. Apply from any project's task creation dialog,
-          or build new ones here from scratch.
-        </p>
       </div>
       <div style="display:flex; gap:0.5rem;">
         <Button icon="pi pi-upload" text severity="secondary" size="small" v-tooltip.top="'Import'" @click="showImport = true" aria-label="Import" />

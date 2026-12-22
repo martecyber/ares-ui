@@ -126,7 +126,6 @@ async function finish() {
         <img class="setup-logo" :src="logo" alt="ARES" />
       </div>
       <h1 class="setup-title">Welcome to Ares</h1>
-      <p class="setup-sub">Let’s set up this instance. It takes a minute.</p>
 
       <ol class="setup-steps">
         <li v-for="s in STEPS" :key="s.value" :class="{ active: step === s.value, done: step > s.value }">

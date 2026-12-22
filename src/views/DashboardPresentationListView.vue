@@ -183,10 +183,6 @@ onMounted(load);
     <div class="ares-page-header" style="margin-bottom:1.5rem;">
       <div>
         <h1 class="ares-page-title">Dashboard Presentations</h1>
-        <p class="ares-page-subtitle">
-          Rotating playlists of existing dashboards — mix platform, organization, and project
-          dashboards freely — meant for a SOC's big screen. Click "Play" to open the fullscreen-capable rotation.
-        </p>
       </div>
     </div>
 

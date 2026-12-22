@@ -275,7 +275,6 @@ onMounted(async () => {
     <div class="ares-page-header" style="margin-bottom:1.5rem;">
       <div>
         <h1 class="ares-page-title">Reports</h1>
-        <p class="ares-page-subtitle">{{ auth.isClient ? 'Audit reports for this project.' : 'Create and manage audit reports for this project.' }}</p>
       </div>
       <Button v-if="!auth.isClient" icon="pi pi-plus" @click="showCreate = true" text size="small" v-tooltip.top="'New report'" aria-label="New report" />
     </div>

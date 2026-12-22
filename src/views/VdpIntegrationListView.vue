@@ -131,11 +131,6 @@ onMounted(() => {
     <div class="ares-page-header">
       <div>
         <h1 class="ares-page-title">Bug Hunting Platforms</h1>
-        <p class="ares-page-subtitle">
-          Connect Bug Bounty / Vulnerability Disclosure Programme platforms
-          <template v-if="researcherFacingPlatforms.length">({{ researcherFacingPlatforms.map((p) => p.label).join(', ') }})</template>
-          to enable automatic scope synchronisation in Bug Hunting projects.
-        </p>
       </div>
       <Button icon="pi pi-plus" @click="openCreate" text size="small" v-tooltip.top="'New integration'" aria-label="New integration" />
     </div>

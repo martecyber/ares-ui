@@ -248,7 +248,6 @@ onMounted(async () => {
     <div class="ares-page-header" style="margin-bottom:1.5rem;">
       <div>
         <h1 class="ares-page-title">Detections</h1>
-        <p class="ares-page-subtitle">Scanner detections associated with this project.</p>
       </div>
       <Button v-if="!auth.isClient" icon="pi pi-upload" text size="small"
         v-tooltip.top="'Import'" @click="router.push({ name: 'organization-project-import-list', params: { orgSlug: orgSlug(orgId), projectRef: projectRef(projectId) } })" aria-label="Import" />

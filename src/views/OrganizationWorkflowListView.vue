@@ -12,6 +12,5 @@ const orgId = computed(() => orgIdFromSlug(route.params.orgSlug)!);
   <WorkflowsListPanel
     scope-kind="organization" :scope-id="orgId" :org-id="orgId"
     title="Workflows"
-    subtitle="Organization-wide trigger → condition → action automations."
   />
 </template>
