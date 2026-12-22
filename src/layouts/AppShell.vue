@@ -650,12 +650,12 @@ watch(mobileNavOpen, (open) => {
         </button>
 
         <!-- User menu -->
-        <button class="ares-user-btn" @click="(e) => userMenu.toggle(e)">
+        <button class="ares-user-btn" aria-label="Account menu" @click="(e) => userMenu.toggle(e)">
           <span class="ares-user-avatar">
             <img v-if="auth.avatarUrl" :src="auth.avatarUrl" alt="avatar" style="width:100%; height:100%; object-fit:cover; border-radius: 50%;" />
             <template v-else>{{ userInitials }}</template>
           </span>
-          <span style="max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+          <span class="ares-user-name">
             {{ auth.user?.displayName || auth.user?.email }}
           </span>
           <i class="pi pi-chevron-down" style="font-size:max(var(--ares-min-text), 0.65rem); opacity:0.7;" />
