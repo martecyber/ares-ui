@@ -114,7 +114,7 @@ onMounted(load);
           <i class="pi pi-info-circle" style="font-size:max(var(--ares-min-text), 0.7rem); opacity:0.6;"
             v-tooltip.top="'Plain text — {{var}} placeholders and {{#name}}...{{/name}} repeat blocks resolved when the report is sent. See the Email report templates page in the docs for the full variable list.'" />
         </label>
-        <InputText v-model="subjectTemplate" style="width:100%; font-family:monospace;"
+        <InputText aria-label="Subject template" v-model="subjectTemplate" style="width:100%; font-family:monospace;"
           placeholder="e.g. [{{finding.severityLabel}}] {{finding.title}} — {{project.name}}" />
       </div>
 

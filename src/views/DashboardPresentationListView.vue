@@ -204,7 +204,7 @@ onMounted(load);
           No presentations yet — create the first one above.
         </div>
         <div v-else class="pres-list">
-          <div v-for="p in presentations" :key="p.id" class="pres-row" :class="{ 'pres-row--active': p.id === selectedId }" @click="selectPresentation(p)">
+          <div v-press v-for="p in presentations" :key="p.id" class="pres-row" :class="{ 'pres-row--active': p.id === selectedId }" @click="selectPresentation(p)">
             <div class="pres-row__main">
               <div class="pres-row__name">{{ p.name }}</div>
               <div class="pres-row__meta">{{ p.dashboardCount }} dashboard{{ p.dashboardCount === 1 ? '' : 's' }} · every {{ p.rotationSeconds }}s</div>
@@ -259,7 +259,7 @@ onMounted(load);
           <div v-if="searching" style="padding:0 1rem 1rem; color:var(--ares-text-muted); font-size:0.8rem;">Searching…</div>
           <div v-else-if="searchQuery.trim() && !searchResults.length" style="padding:0 1rem 1rem; color:var(--ares-text-muted); font-size:0.8rem;">No matches.</div>
           <div v-else-if="searchResults.length" class="item-list">
-            <div v-for="entry in searchResults" :key="entry.id" class="item-row item-row--pickable" @click="addItem(entry)">
+            <div v-press v-for="entry in searchResults" :key="entry.id" class="item-row item-row--pickable" @click="addItem(entry)">
               <div class="item-row__main">
                 <div class="item-row__name">{{ entry.name }}<i v-if="entry.isDefault" class="pi pi-star-fill" style="margin-left:0.4rem; font-size:max(var(--ares-min-text), 0.7rem); color:var(--ares-accent);" /></div>
                 <div class="item-row__scope"><span class="level-badge">{{ LEVEL_LABEL[entry.level] }}</span>{{ entry.scopeLabel }}</div>

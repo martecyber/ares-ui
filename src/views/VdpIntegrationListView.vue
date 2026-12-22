@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDateTime } from '@/utils/date';
 import AresErrorState from '@/components/AresErrorState.vue';
 import { toLoadError, type LoadError } from '@/utils/loadError';
 import { computed, onMounted, ref } from 'vue';
@@ -143,7 +144,7 @@ onMounted(() => {
     <AresErrorState v-else-if="loadError" :error="loadError" what="data sources" @retry="load" />
     <template v-else>
       <div class="ares-table-wrap">
-        <table class="ares-table">
+        <table class="ares-table ares-table--rows">
           <thead>
             <tr>
               <th>
@@ -177,28 +178,28 @@ onMounted(() => {
           </thead>
           <tbody>
             <tr v-for="i in processedItems" :key="i.id">
-              <td>
+              <td data-cell="title">
                 <div style="font-weight:600;">{{ i.name }}</div>
                 <div v-if="i.status !== 'active'" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">
                   {{ i.status }}
                 </div>
               </td>
-              <td>
+              <td data-cell="meta" data-label="Platform">
                 <div style="display:flex; align-items:center; gap:0.5rem;">
                   <span class="inline-logo" style="width:20px; height:20px; flex-shrink:0; display:flex; align-items:center;" v-html="vdpPlatformLogo(i.type)" />
                   <span style="font-size:0.85rem;">{{ vdpPlatformLabel(i.type) }}</span>
                 </div>
               </td>
-              <td>
+              <td data-cell="status">
                 <StatusCheckIcon
                   :status="connStatus(i.connectionStatus)"
                   :tooltip="connStatus(i.connectionStatus) === 'error' ? i.connectionError : undefined"
                 />
               </td>
-              <td style="font-size:0.8rem; color:var(--ares-text-muted);">
-                {{ i.lastSyncAt ? new Date(i.lastSyncAt).toLocaleString() : '—' }}
+              <td data-cell="meta" data-label="Last sync" style="font-size:0.8rem; color:var(--ares-text-muted);">
+                {{ i.lastSyncAt ? fmtDateTime(i.lastSyncAt) : '—' }}
               </td>
-              <td>
+              <td data-cell="actions">
                 <div style="display:flex; gap:0.4rem; justify-content:flex-end;">
                   <Button icon="pi pi-wifi" size="small" severity="secondary" text
                     :loading="testingId === i.id" title="Test connection" @click="testConnection(i)" aria-label="Test connection" />

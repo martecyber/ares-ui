@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import { ref, computed, onMounted } from 'vue';
 import { kbWordlistsApi, type KbWordlist, type KbWordlistFolder, type KbWordlistRepo } from '@/api/kb-wordlists';
 import Button from 'primevue/button';
@@ -390,7 +391,7 @@ function formatLines(n: number | null): string {
 }
 
 function formatDate(s: string): string {
-  return new Date(s).toLocaleDateString();
+  return fmtDate(s);
 }
 
 function truncateSha(sha: string | null): string {
@@ -556,7 +557,7 @@ onMounted(() => { reload(); });
         <Button icon="pi pi-code-branch" text size="small" severity="secondary"
           v-tooltip.top="'Repositories'" @click="openRepos" aria-label="Repositories" />
         <Button icon="pi pi-folder-plus" text size="small" severity="secondary"
-          v-tooltip.top="'New Folder'" @click="showNewFolderDlg = true" aria-label="New Folder" />
+          v-tooltip.top="'New folder'" @click="showNewFolderDlg = true" aria-label="New folder" />
         <Button icon="pi pi-upload" text size="small"
           v-tooltip.top="'Upload'" @click="openUpload" aria-label="Upload" />
       </div>
@@ -575,31 +576,31 @@ onMounted(() => { reload(); });
       <aside class="wl-sidebar" :class="{ 'wl-sidebar--open': showFolders }">
         <div class="wl-sidebar-title">Folders</div>
         <ul class="wl-folder-list">
-          <li class="wl-folder-item"
+          <li v-press class="wl-folder-item"
               :class="{ 'wl-folder-item--active': selectedFolderId === undefined }"
               @click="selectFolder(undefined)">
             <i class="pi pi-inbox" />
             <span>All wordlists</span>
           </li>
-          <li class="wl-folder-item"
+          <li v-press class="wl-folder-item"
               :class="{ 'wl-folder-item--active': selectedFolderId === null }"
               @click="selectFolder(null)">
             <i class="pi pi-folder" />
             <span>Root</span>
           </li>
-          <li v-for="item in visibleFolderTree" :key="item.folder.id"
+          <li v-press v-for="item in visibleFolderTree" :key="item.folder.id"
               class="wl-folder-item"
               :class="{ 'wl-folder-item--active': selectedFolderId === item.folder.id }"
               :style="{ paddingLeft: (0.6 + item.depth * 1.2) + 'rem' }"
               @click="selectFolder(item.folder.id)">
             <button v-if="hasChildren(item.folder.id)" class="wl-folder-icon-btn"
-                    @click.stop="toggleFolder(item.folder.id, $event)">
+                    @click.stop="toggleFolder(item.folder.id, $event)" aria-label="Toggle folder">
               <i :class="['pi', expandedFolders.has(item.folder.id) ? 'pi-folder-open' : 'pi-folder']" />
             </button>
             <i v-else class="pi pi-folder" />
             <span>{{ item.folder.name }}</span>
             <button class="wl-folder-del" @click.stop="removeFolder(item.folder.id)"
-                    :disabled="deletingFolder === item.folder.id" title="Delete folder">
+                    :disabled="deletingFolder === item.folder.id" title="Delete folder" aria-label="Delete folder">
               <i class="pi pi-trash" />
             </button>
           </li>
@@ -617,7 +618,7 @@ onMounted(() => { reload(); });
             placeholder="Filter by name…"
             class="wl-search-input"
           />
-          <button v-if="searchQ" class="wl-search-clear" @click="searchQ = ''; page = 0; loadWordlists()">
+          <button v-if="searchQ" class="wl-search-clear" @click="searchQ = ''; page = 0; loadWordlists()" aria-label="Close">
             <i class="pi pi-times" />
           </button>
         </div>
@@ -736,7 +737,7 @@ onMounted(() => { reload(); });
       <div class="wl-dialog">
         <div class="wl-dialog-header">
           <h3>Upload Wordlist</h3>
-          <button class="wl-dialog-close" @click="showUploadDialog = false"><i class="pi pi-times" /></button>
+          <button class="wl-dialog-close" @click="showUploadDialog = false" aria-label="Close"><i class="pi pi-times" /></button>
         </div>
         <div class="wl-dialog-body">
           <div class="ares-field-row">
@@ -763,7 +764,7 @@ onMounted(() => { reload(); });
             </div>
             <div class="ares-field-row">
               <label class="ares-field-label">Folder</label>
-              <Select v-model="uploadFolderId"
+              <Select aria-label="Folder" v-model="uploadFolderId"
                 :options="folderOptions"
                 optionLabel="label"
                 optionValue="value"
@@ -772,7 +773,7 @@ onMounted(() => { reload(); });
             </div>
             <div class="ares-field-row">
               <label class="ares-field-label">Description</label>
-              <InputText v-model="uploadDescription" placeholder="Optional description" style="width:100%;" />
+              <InputText aria-label="Description" v-model="uploadDescription" placeholder="Optional description" style="width:100%;" />
             </div>
           </template>
 
@@ -795,7 +796,7 @@ onMounted(() => { reload(); });
             </div>
             <div class="ares-field-row">
               <label class="ares-field-label">Folder</label>
-              <Select v-model="zipFolderId"
+              <Select aria-label="Folder" v-model="zipFolderId"
                 :options="folderOptions"
                 optionLabel="label"
                 optionValue="value"
@@ -823,17 +824,17 @@ onMounted(() => { reload(); });
       <div class="wl-dialog">
         <div class="wl-dialog-header">
           <h3>New Folder</h3>
-          <button class="wl-dialog-close" @click="showNewFolderDlg = false"><i class="pi pi-times" /></button>
+          <button class="wl-dialog-close" @click="showNewFolderDlg = false" aria-label="Close"><i class="pi pi-times" /></button>
         </div>
         <div class="wl-dialog-body">
           <div class="ares-field-row">
             <label class="ares-field-label">Folder name <span style="color:var(--ares-tone-red);">*</span></label>
-            <InputText v-model="newFolderName" placeholder="e.g. SecLists" style="width:100%;"
+            <InputText aria-label="Folder name" v-model="newFolderName" placeholder="e.g. SecLists" style="width:100%;"
               @keydown.enter="doCreateFolder" />
           </div>
           <div class="ares-field-row">
             <label class="ares-field-label">Parent folder</label>
-            <Select v-model="newFolderParent"
+            <Select aria-label="Parent folder" v-model="newFolderParent"
               :options="folderOptions"
               optionLabel="label"
               optionValue="value"
@@ -854,17 +855,17 @@ onMounted(() => { reload(); });
       <div class="wl-dialog" style="width:min(900px, 96vw);">
         <div class="wl-dialog-header">
           <h3>Repositories</h3>
-          <button class="wl-dialog-close" @click="showReposModal = false"><i class="pi pi-times" /></button>
+          <button class="wl-dialog-close" @click="showReposModal = false" aria-label="Close"><i class="pi pi-times" /></button>
         </div>
         <div class="wl-dialog-body">
           <div style="display:flex; justify-content:flex-end; margin-bottom:0.75rem;">
-            <Button icon="pi pi-code-branch" label="Add Repository" size="small" @click="openAddRepo" />
+            <Button icon="pi pi-code-branch" label="Add repository" size="small" @click="openAddRepo" />
           </div>
           <div v-if="repoErr" class="ares-alert ares-alert--error" style="margin-bottom:0.75rem;">{{ repoErr }}</div>
           <AresLoadingState v-if="reposLoading" />
           <template v-else>
             <div class="ares-table-wrap">
-              <table class="ares-table">
+              <table class="ares-table ares-table--rows">
                 <thead>
                   <tr>
                     <th>Repository</th>
@@ -879,30 +880,30 @@ onMounted(() => { reload(); });
                 </thead>
                 <tbody>
                   <tr v-for="r in pagedRepos" :key="r.id">
-                    <td>
+                    <td data-cell="title">
                       <div style="font-family:monospace; font-size:0.82rem;">{{ repoName(r.repoUrl) }}</div>
                       <div style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">{{ r.repoUrl }}</div>
                     </td>
-                    <td style="font-family:monospace; font-size:0.8rem;">{{ r.branch }}</td>
-                    <td>
+                    <td data-cell="meta" data-label="Branch" style="font-family:monospace; font-size:0.8rem;">{{ r.branch }}</td>
+                    <td data-cell="meta" data-label="Filter">
                       <code v-if="r.pathFilter" style="font-size:0.75rem; color:var(--ares-text-muted);">{{ r.pathFilter }}</code>
                       <span v-else style="color:var(--ares-text-muted); font-size:0.8rem;">all</span>
                     </td>
-                    <td style="text-align:right; color:var(--ares-text-muted);">{{ r.fileCount }}</td>
-                    <td>
+                    <td data-cell="meta" data-label="Files" style="text-align:right; color:var(--ares-text-muted);">{{ r.fileCount }}</td>
+                    <td data-cell="meta" data-label="Auto-sync">
                       <span v-if="r.autoSync" style="font-size:0.78rem; color:var(--ares-text-2);">
                         every {{ r.syncIntervalHours }}h
                       </span>
                       <span v-else style="font-size:0.78rem; color:var(--ares-text-muted);">manual</span>
                     </td>
-                    <td style="font-size:0.78rem; color:var(--ares-text-muted);">{{ formatSyncDate(r.lastSyncAt) }}</td>
-                    <td>
+                    <td data-cell="meta" data-label="Last sync" style="font-size:0.78rem; color:var(--ares-text-muted);">{{ formatSyncDate(r.lastSyncAt) }}</td>
+                    <td data-cell="status">
                       <span :class="['repo-status', 'repo-status--' + (r.lastSyncStatus || 'idle')]">
                         <i v-if="r.lastSyncStatus === 'running'" class="pi pi-spin pi-spinner" style="font-size:max(var(--ares-min-text), 0.7rem);" />
                         {{ r.lastSyncStatus || 'idle' }}
                       </span>
                     </td>
-                    <td>
+                    <td data-cell="actions">
                       <div style="display:flex; gap:0.2rem; justify-content:flex-end;">
                         <Button v-if="auth.isAdmin" icon="pi pi-refresh" text size="small"
                           v-tooltip.top="r.lastSyncError || 'Sync now'"
@@ -941,26 +942,26 @@ onMounted(() => { reload(); });
       <div class="wl-dialog" style="width:520px;">
         <div class="wl-dialog-header">
           <h3>{{ editingRepo ? 'Edit Repository' : 'Add Repository' }}</h3>
-          <button class="wl-dialog-close" @click="showAddRepo = false"><i class="pi pi-times" /></button>
+          <button class="wl-dialog-close" @click="showAddRepo = false" aria-label="Close"><i class="pi pi-times" /></button>
         </div>
         <div class="wl-dialog-body">
           <div v-if="repoErr" class="ares-alert ares-alert--error">{{ repoErr }}</div>
 
           <div v-if="!editingRepo" class="ares-field-row">
             <label class="ares-field-label">GitHub URL <span style="color:var(--ares-tone-red);">*</span></label>
-            <InputText v-model="repoForm.repoUrl"
+            <InputText aria-label="GitHub URL" v-model="repoForm.repoUrl"
               placeholder="https://github.com/danielmiessler/SecLists"
               style="width:100%;" />
           </div>
 
           <div class="ares-field-row">
             <label class="ares-field-label">Branch</label>
-            <InputText v-model="repoForm.branch" placeholder="main" style="width:100%;" />
+            <InputText aria-label="Branch" v-model="repoForm.branch" placeholder="main" style="width:100%;" />
           </div>
 
           <div class="ares-field-row">
             <label class="ares-field-label">Path filter <span class="dim">(glob pattern, e.g. Discovery/Web-Content/*.txt)</span></label>
-            <InputText v-model="repoForm.pathFilter"
+            <InputText aria-label="Path filter" v-model="repoForm.pathFilter"
               placeholder="Leave empty to import all .txt files"
               style="width:100%;" />
             <small style="color:var(--ares-text-muted); font-size:max(var(--ares-min-text), 0.72rem);">
@@ -973,7 +974,7 @@ onMounted(() => { reload(); });
             <label class="ares-field-label">
               GitHub Token <span class="dim">(optional — for private repos or higher rate limits)</span>
             </label>
-            <InputText v-model="repoForm.githubToken" type="password"
+            <InputText aria-label="GitHub Token" v-model="repoForm.githubToken" type="password"
               :placeholder="editingRepo?.hasToken ? '••••••••  (leave blank to keep current)' : 'ghp_…'"
               style="width:100%;" />
           </div>
@@ -990,7 +991,7 @@ onMounted(() => { reload(); });
 
           <div v-if="repoForm.autoSync" class="ares-field-row">
             <label class="ares-field-label">Sync interval (hours)</label>
-            <input type="number" v-model.number="repoForm.syncIntervalHours"
+            <input aria-label="Sync interval (hours)" type="number" v-model.number="repoForm.syncIntervalHours"
               min="1" max="720" class="wl-number-input" />
           </div>
         </div>
@@ -1036,7 +1037,7 @@ onMounted(() => { reload(); });
       <!-- Table: each line as plain text, never interpreted as HTML -->
       <template v-else>
         <div class="ares-table-wrap" style="flex:1; overflow-y:auto; max-height:480px;">
-          <table class="ares-table">
+          <table class="ares-table ares-table--rows">
             <thead>
               <tr>
                 <th style="width:60px; text-align:right; padding-right:1rem;">#</th>
@@ -1045,14 +1046,14 @@ onMounted(() => { reload(); });
             </thead>
             <tbody>
               <tr v-for="(line, i) in previewPagedLines" :key="previewPage * PREVIEW_PAGE_SIZE + i">
-                <td style="text-align:right; color:var(--ares-text-muted); font-size:0.75rem;
+                <td data-cell="title" style="text-align:right; color:var(--ares-text-muted); font-size:0.75rem;
                            padding-right:1rem; font-variant-numeric:tabular-nums; user-select:none;">
                   {{ previewPage * PREVIEW_PAGE_SIZE + i + 1 }}
                 </td>
                 <!-- textContent binding via :text-content is not a thing; we use a span
                      with v-text which sets textContent — never innerHTML — guaranteeing
                      that even '<script>alert(1)</script>' appears as literal text. -->
-                <td><span v-text="line" class="preview-entry" /></td>
+                <td data-cell="meta" data-label="Entry"><span v-text="line" class="preview-entry" /></td>
               </tr>
               <tr v-if="!previewPagedLines.length">
                 <td colspan="2" class="ares-table-empty">
@@ -1161,7 +1162,9 @@ onMounted(() => { reload(); });
   line-height: 1;
   transition: opacity 0.15s;
 }
-.wl-folder-item:hover .wl-folder-del { opacity: 1; }
+.wl-folder-item:hover .wl-folder-del,
+.wl-folder-del:focus-visible { opacity: 1; }
+@media (hover: none) { .wl-folder-del { opacity: 1; } }
 .wl-folder-del:disabled { opacity: 0.4; cursor: default; }
 
 /* ── Main content ───────────────────────────────── */

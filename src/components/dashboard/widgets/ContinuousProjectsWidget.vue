@@ -51,7 +51,7 @@ onMounted(async () => {
     <WidgetLoading v-if="loading" />
     <div v-else-if="!continuousProjects.length" style="color:var(--ares-text-muted); font-size:0.82rem;">No active continuous projects.</div>
     <div v-else class="cp-list">
-      <div v-for="eng in continuousProjects" :key="eng.id" class="cp-card" @click="goToProject(eng)">
+      <div v-press v-for="eng in continuousProjects" :key="eng.id" class="cp-card" @click="goToProject(eng)">
         <div class="cp-card__logo" :title="eng.organizationName">
           <img
             v-if="orgLogoSrc(eng.organizationId) && !logoFailedOrgs.has(eng.organizationId)"

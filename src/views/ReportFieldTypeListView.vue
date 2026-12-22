@@ -199,8 +199,8 @@ onMounted(async () => {
             <div v-for="tpl in ft.templates" :key="tpl.id" class="tpl-chip">
               <i v-if="tpl.isDefault" class="pi pi-star-fill" style="font-size:max(var(--ares-min-text), 0.65rem); color:var(--ares-tone-amber);" />
               <span>{{ tpl.name }}</span>
-              <button class="tpl-edit" @click="openEditTpl(ft, tpl)"><i class="pi pi-pencil" /></button>
-              <button class="tpl-del" @click="deleteTpl(ft, tpl)"><i class="pi pi-times" /></button>
+              <button class="tpl-edit" @click="openEditTpl(ft, tpl)" aria-label="Edit"><i class="pi pi-pencil" /></button>
+              <button class="tpl-del" @click="deleteTpl(ft, tpl)" aria-label="Close"><i class="pi pi-times" /></button>
             </div>
           </div>
           <p v-else style="padding:0 1rem 0.85rem; margin:0; font-size:0.78rem; color:var(--ares-text-muted);">
@@ -220,20 +220,20 @@ onMounted(async () => {
       <div style="display:flex; flex-direction:column; gap:0.9rem;">
         <div>
           <label class="dlg-label">Slug <span style="font-weight:400; color:var(--ares-text-muted);">(e.g. executive_summary)</span></label>
-          <InputText v-model="typeForm.name" :disabled="!!editingType" style="width:100%;" placeholder="snake_case identifier" />
+          <InputText aria-label="Slug" v-model="typeForm.name" :disabled="!!editingType" style="width:100%;" placeholder="snake_case identifier" />
         </div>
         <div>
           <label class="dlg-label">Display label</label>
-          <InputText v-model="typeForm.label" style="width:100%;" placeholder="Executive Summary" />
+          <InputText aria-label="Display label" v-model="typeForm.label" style="width:100%;" placeholder="Executive Summary" />
         </div>
         <div>
           <label class="dlg-label">Description <span style="font-weight:400; color:var(--ares-text-muted);">(optional)</span></label>
-          <InputText v-model="typeForm.description" style="width:100%;" />
+          <InputText aria-label="Description" v-model="typeForm.description" style="width:100%;" />
         </div>
         <div style="display:flex; gap:1rem;">
           <div style="flex:1;">
             <label class="dlg-label">Sort order</label>
-            <InputNumber v-model="typeForm.sortOrder" :min="0" :max="999" style="width:100%;" />
+            <InputNumber aria-label="Sort order" v-model="typeForm.sortOrder" :min="0" :max="999" style="width:100%;" />
           </div>
         </div>
         <div style="display:flex; justify-content:flex-end; gap:0.5rem; padding-top:0.25rem;">
@@ -252,7 +252,7 @@ onMounted(async () => {
         <div style="display:flex; align-items:center; gap:1rem;">
           <div style="flex:1;">
             <label class="dlg-label">Template name</label>
-            <InputText v-model="tplForm.name" style="width:100%;" placeholder="e.g. Web application assessment" />
+            <InputText aria-label="Template name" v-model="tplForm.name" style="width:100%;" placeholder="e.g. Web application assessment" />
           </div>
           <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer; padding-top:1.5rem;">
             <input type="checkbox" v-model="tplForm.isDefault" style="cursor:pointer;" />

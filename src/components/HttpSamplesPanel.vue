@@ -130,7 +130,7 @@ function toggle(id: number) {
     </div>
 
     <div v-for="s in samples" :key="s.id" class="sample-row">
-      <div class="sample-head" @click="toggle(s.id)">
+      <div v-press class="sample-head" @click="toggle(s.id)">
         <i :class="expanded.has(s.id) ? 'pi pi-chevron-down' : 'pi pi-chevron-right'" style="font-size:max(var(--ares-min-text), 0.7rem);" />
         <span class="sample-label">{{ s.label || 'Untitled pair' }}</span>
         <span style="flex:1;" />
@@ -158,23 +158,23 @@ function toggle(id: number) {
       <div style="display:flex; flex-direction:column; gap:0.9rem;">
         <div>
           <label class="ares-field-label">Label <span style="opacity:0.6;">(optional)</span></label>
-          <InputText v-model="fLabel" placeholder="e.g. Auth bypass — admin endpoint" style="width:100%;" />
+          <InputText aria-label="Label" v-model="fLabel" placeholder="e.g. Auth bypass — admin endpoint" style="width:100%;" />
         </div>
         <div class="reqresp">
           <div class="reqresp-col">
             <label class="ares-field-label">Request</label>
-            <Textarea v-model="fRequest" rows="12" class="w-full mono" auto-resize
+            <Textarea aria-label="Request" v-model="fRequest" rows="12" class="w-full mono" auto-resize
               placeholder="GET /admin HTTP/1.1&#10;Host: example.com&#10;…" />
           </div>
           <div class="reqresp-col">
             <label class="ares-field-label">Response</label>
-            <Textarea v-model="fResponse" rows="12" class="w-full mono" auto-resize
+            <Textarea aria-label="Response" v-model="fResponse" rows="12" class="w-full mono" auto-resize
               placeholder="HTTP/1.1 200 OK&#10;…" />
           </div>
         </div>
         <div>
           <label class="ares-field-label">Notes <span style="opacity:0.6;">(optional)</span></label>
-          <Textarea v-model="fNotes" rows="2" class="w-full" auto-resize />
+          <Textarea aria-label="Notes" v-model="fNotes" rows="2" class="w-full" auto-resize />
         </div>
         <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
           <Button label="Cancel" severity="secondary" size="small" @click="showForm = false" />

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import AresErrorState from '@/components/AresErrorState.vue';
 import { toLoadError, type LoadError } from '@/utils/loadError';
 import { onMounted, ref } from 'vue';
@@ -169,7 +170,7 @@ onMounted(async () => {
     <div v-if="loading" class="ares-table-empty">Loading…</div>
     <AresErrorState v-else-if="loadError" :error="loadError" what="report templates" @retry="load" />
     <div v-else class="ares-table-wrap">
-      <table class="ares-table">
+      <table class="ares-table ares-table--rows">
         <thead>
           <tr>
             <th>Name</th>
@@ -184,26 +185,26 @@ onMounted(async () => {
         </thead>
         <tbody>
           <tr v-for="t in items" :key="t.id">
-            <td>
+            <td data-cell="title">
               <span style="font-weight:500;">{{ t.name }}</span>
               <div v-if="t.description" style="font-size:0.75rem; color:var(--ares-text-muted); margin-top:0.15rem;">{{ t.description }}</div>
               <div style="font-size:max(var(--ares-min-text), 0.7rem); color:var(--ares-text-muted);">{{ t.originalFilename }}</div>
             </td>
-            <td><AresBadge value="DOCX" severity="secondary" /></td>
-            <td>
+            <td data-cell="meta" data-label="Format"><AresBadge value="DOCX" severity="secondary" /></td>
+            <td data-cell="meta" data-label="Generic">
               <AresBadge v-if="t.isGeneric" value="Yes" severity="info" />
               <span v-else style="color:var(--ares-text-muted);">—</span>
             </td>
-            <td>
+            <td data-cell="meta" data-label="Active">
               <AresBadge v-if="t.isActive" value="Active" severity="success" />
               <AresBadge v-else value="Inactive" severity="secondary" />
             </td>
-            <td style="color:var(--ares-text-muted); font-size:0.8rem;">
+            <td data-cell="meta" data-label="Types" style="color:var(--ares-text-muted); font-size:0.8rem;">
               {{ t.isGeneric ? 'All' : (t.projectTypeIds.length || '—') }}
             </td>
-            <td style="color:var(--ares-text-muted); font-size:0.8rem;">{{ t.variables.length }}</td>
-            <td style="font-size:0.8rem;">{{ t.createdAt.slice(0, 10) }}</td>
-            <td style="white-space:nowrap; display:flex; gap:0.25rem;">
+            <td data-cell="meta" data-label="Variables" style="color:var(--ares-text-muted); font-size:0.8rem;">{{ t.variables.length }}</td>
+            <td data-cell="meta" data-label="Uploaded" style="font-size:0.8rem;">{{ fmtDate(t.createdAt) }}</td>
+            <td data-cell="actions" style="white-space:nowrap; display:flex; gap:0.25rem;">
               <Button icon="pi pi-search" size="small" severity="secondary" text style="padding:0.25rem;" title="Analyze variables" :loading="analyzing && analyzeTarget?.id === t.id" @click="openAnalyze(t)" aria-label="Analyze variables" />
               <Button icon="pi pi-download" size="small" severity="secondary" text style="padding:0.25rem;" title="Download template" @click="downloadTemplate(t)" aria-label="Download template" />
               <Button icon="pi pi-pencil" size="small" severity="secondary" text style="padding:0.25rem;" @click="editTarget = t" aria-label="Edit" />
@@ -222,11 +223,11 @@ onMounted(async () => {
       <div style="display:flex; flex-direction:column; gap:0.9rem; padding-top:0.5rem;">
         <div class="form-field">
           <label>Name *</label>
-          <InputText v-model="uploadForm.name" class="w-full" placeholder="e.g. ASSESS Generic Report" />
+          <InputText aria-label="Name" v-model="uploadForm.name" class="w-full" placeholder="e.g. ASSESS Generic Report" />
         </div>
         <div class="form-field">
           <label>Description</label>
-          <Textarea v-model="uploadForm.description" class="w-full" rows="2" />
+          <Textarea aria-label="Description" v-model="uploadForm.description" class="w-full" rows="2" />
         </div>
         <div class="form-field">
           <label>Template file (.docx) *</label>

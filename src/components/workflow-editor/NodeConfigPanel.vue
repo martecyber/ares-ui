@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDateTime } from '@/utils/date';
 import { computed, onUnmounted, ref, watch } from 'vue';
 import Button from 'primevue/button';
 import InputText from 'primevue/inputtext';
@@ -1102,7 +1103,7 @@ const exportedVarsExpanded = ref(false);
     <div class="node-panel__body" :class="{ 'node-panel__body--readonly': readonly }">
       <div>
         <label class="ares-field-label">Label</label>
-        <InputText v-model="labelDraft" style="width:100%;" @change="commitLabel" @keyup.enter="commitLabel" />
+        <InputText aria-label="Label" v-model="labelDraft" style="width:100%;" @change="commitLabel" @keyup.enter="commitLabel" />
       </div>
 
       <div v-if="showJoinThreshold">
@@ -1138,7 +1139,7 @@ const exportedVarsExpanded = ref(false);
             Cron expression
             <i class="pi pi-info-circle field-help-icon" v-tooltip.top="'5-field cron (minute hour day month weekday), in the platform-configured timezone (Admin → Configuration).'" />
           </label>
-          <InputText v-model="local.cronExpression" placeholder="0 9 * * *" style="width:100%; font-family:monospace;" @change="commit" />
+          <InputText aria-label="Cron expression" v-model="local.cronExpression" placeholder="0 9 * * *" style="width:100%; font-family:monospace;" @change="commit" />
         </div>
       </template>
 
@@ -1172,7 +1173,7 @@ const exportedVarsExpanded = ref(false);
             </div>
           </div>
           <div class="field-hint">
-            {{ webhookInfo.requestCount }} request{{ webhookInfo.requestCount === 1 ? '' : 's' }} received{{ webhookInfo.lastTriggeredAt ? ' — last at ' + new Date(webhookInfo.lastTriggeredAt).toLocaleString() : '' }}.
+            {{ webhookInfo.requestCount }} request{{ webhookInfo.requestCount === 1 ? '' : 's' }} received{{ webhookInfo.lastTriggeredAt ? ' — last at ' + fmtDateTime(webhookInfo.lastTriggeredAt) : '' }}.
           </div>
           <Button label="Regenerate secret" icon="pi pi-refresh" size="small" severity="secondary"
             :loading="webhookRegenerating" @click="regenerateWebhookSecret" />
@@ -1185,7 +1186,7 @@ const exportedVarsExpanded = ref(false);
             Event
             <i class="pi pi-info-circle field-help-icon" v-tooltip.top="'Which concrete event this trigger watches for — the options depend on this workflow\'s own scope (platform/organization/project), since each level only watches what actually lives at or one level below it.'" />
           </label>
-          <Select v-model="local.eventCode" :options="eventCodeOptions" option-label="label" option-value="value" style="width:100%;" @change="commit" />
+          <Select aria-label="Event" v-model="local.eventCode" :options="eventCodeOptions" option-label="label" option-value="value" style="width:100%;" @change="commit" />
         </div>
       </template>
 
@@ -1196,7 +1197,7 @@ const exportedVarsExpanded = ref(false);
             <i class="pi pi-info-circle field-help-icon"
               v-tooltip.top="'A free-text channel name. Any ACTION_CALL_WORKFLOW node in broadcast mode with this exact topic starts this workflow — the broadcaster never needs to know this workflow exists, so a new subscriber only needs this trigger added here, nothing changed at the broadcasting end.'" />
           </label>
-          <InputText v-model="local.topic" placeholder="e.g. kev-check" style="width:100%; font-family:monospace;" @change="commit" />
+          <InputText aria-label="Topic" v-model="local.topic" placeholder="e.g. kev-check" style="width:100%; font-family:monospace;" @change="commit" />
         </div>
         <div class="no-config-hint">
           Reachable only from within this hierarchy
@@ -1208,7 +1209,7 @@ const exportedVarsExpanded = ref(false);
       <template v-else-if="node.type === 'CONDITION'">
         <div>
           <label class="ares-field-label">Mode</label>
-          <Select v-model="local.mode" :options="CONDITION_MODES" option-label="label" option-value="value" style="width:100%;" @change="commit" />
+          <Select aria-label="Mode" v-model="local.mode" :options="CONDITION_MODES" option-label="label" option-value="value" style="width:100%;" @change="commit" />
         </div>
 
         <template v-if="local.mode !== 'COUNT_COMPARE'">
@@ -1223,7 +1224,7 @@ const exportedVarsExpanded = ref(false);
                 Entity
                 <i class="pi pi-info-circle field-help-icon" v-tooltip.top="'Only fields with an in-memory value resolver can be evaluated here.'" />
               </label>
-              <Select v-model="local.entityType" :options="conditionEntities" option-label="label" option-value="value" style="width:100%;" @change="commit" />
+              <Select aria-label="Entity" v-model="local.entityType" :options="conditionEntities" option-label="label" option-value="value" style="width:100%;" @change="commit" />
             </div>
             <div>
               <label class="ares-field-label">AQL condition</label>
@@ -1255,7 +1256,7 @@ const exportedVarsExpanded = ref(false);
 
           <div>
             <label class="ares-field-label">Operator</label>
-            <Select v-model="local.operator" :options="COUNT_COMPARE_OPERATORS" option-label="label" option-value="value" style="width:100%;" @change="commit" />
+            <Select aria-label="Operator" v-model="local.operator" :options="COUNT_COMPARE_OPERATORS" option-label="label" option-value="value" style="width:100%;" @change="commit" />
           </div>
         </template>
       </template>
@@ -1266,7 +1267,7 @@ const exportedVarsExpanded = ref(false);
             Variable name
             <i class="pi pi-info-circle field-help-icon" v-tooltip.top="'Letters, digits, underscore — referenced elsewhere as {{variables.name...}}.'" />
           </label>
-          <InputText v-model="local.variableName" placeholder="e.g. p0Assets" style="width:100%; font-family:monospace;" @change="commit" />
+          <InputText aria-label="Variable name" v-model="local.variableName" placeholder="e.g. p0Assets" style="width:100%; font-family:monospace;" @change="commit" />
         </div>
         <div>
           <label class="ares-field-label">
@@ -1274,7 +1275,7 @@ const exportedVarsExpanded = ref(false);
             <i class="pi pi-info-circle field-help-icon"
               v-tooltip.top="'Entity: every source below queries this exact entity, whole matching rows. Scalar: every source may query any entity but must project a single field down to this type.'" />
           </label>
-          <Select v-model="local.variableType" :options="assignVariableTypeGroups" option-label="label" option-value="value"
+          <Select aria-label="Variable type" v-model="local.variableType" :options="assignVariableTypeGroups" option-label="label" option-value="value"
             option-group-label="label" option-group-children="items" style="width:100%;" @change="commit" />
         </div>
 
@@ -1299,7 +1300,7 @@ const exportedVarsExpanded = ref(false);
             Combine mode
             <i class="pi pi-info-circle field-help-icon" v-tooltip.top="'Union merges by id (entities) or value (scalars), first source wins on a tie. Intersection keeps only what every source matched.'" />
           </label>
-          <Select v-model="local.combineMode" :options="combineModeOptions" option-label="label" option-value="value" style="width:100%;" @change="commit" />
+          <Select aria-label="Combine mode" v-model="local.combineMode" :options="combineModeOptions" option-label="label" option-value="value" style="width:100%;" @change="commit" />
         </div>
 
         <p class="field-hint">Matches are capped at 200 items per source. Result is always a list, however long — including empty.</p>
@@ -1316,16 +1317,16 @@ const exportedVarsExpanded = ref(false);
         <template v-if="local.limit">
           <div>
             <label class="ares-field-label">Max items</label>
-            <InputNumber v-model="local.limit.count" :min="1" :use-grouping="false" style="width:100%;" @update:model-value="commit" />
+            <InputNumber aria-label="Max items" v-model="local.limit.count" :min="1" :use-grouping="false" style="width:100%;" @update:model-value="commit" />
           </div>
           <div>
             <label class="ares-field-label">Selection</label>
-            <Select v-model="local.limit.strategy" :options="LIMIT_STRATEGIES" option-label="label" option-value="value" style="width:100%;" @change="commit" />
+            <Select aria-label="Selection" v-model="local.limit.strategy" :options="LIMIT_STRATEGIES" option-label="label" option-value="value" style="width:100%;" @change="commit" />
           </div>
           <template v-if="local.limit.strategy === 'ORDER'">
             <div v-if="!isScalarVariableType(local.variableType)">
               <label class="ares-field-label">Order by</label>
-              <Select v-if="fixedLimitSortKeys(local.variableType)" v-model="local.limit.field"
+              <Select aria-label="Order by" v-if="fixedLimitSortKeys(local.variableType)" v-model="local.limit.field"
                 :options="fixedLimitSortKeys(local.variableType)" option-label="label" option-value="value"
                 style="width:100%;" @change="commit" />
               <AqlFieldPicker v-else v-model="local.limit.field" :entity-type="local.variableType" @update:model-value="commit" />
@@ -1333,7 +1334,7 @@ const exportedVarsExpanded = ref(false);
             <p v-else class="field-hint">A scalar variable is ordered by its own value — no field to pick.</p>
             <div>
               <label class="ares-field-label">Direction</label>
-              <Select v-model="local.limit.direction" :options="LIMIT_DIRECTIONS" option-label="label" option-value="value" style="width:100%;" @change="commit" />
+              <Select aria-label="Direction" v-model="local.limit.direction" :options="LIMIT_DIRECTIONS" option-label="label" option-value="value" style="width:100%;" @change="commit" />
             </div>
           </template>
         </template>
@@ -1350,7 +1351,7 @@ const exportedVarsExpanded = ref(false);
               Variable
               <i class="pi pi-info-circle field-help-icon" v-tooltip.top="'Which already-assigned variable\'s entities to tag — must be one of the taggable entity types.'" />
             </label>
-            <Select v-model="local.variableName" :options="manageTagsVariableOptions" style="width:100%;" @change="commit" />
+            <Select aria-label="Variable" v-model="local.variableName" :options="manageTagsVariableOptions" style="width:100%;" @change="commit" />
           </div>
           <div>
             <div style="display:flex; align-items:center; justify-content:space-between;">
@@ -1362,7 +1363,7 @@ const exportedVarsExpanded = ref(false);
           </div>
           <div>
             <label class="ares-field-label">Remove tags</label>
-            <MultiSelect v-model="local.removeTagIds" :options="manageTagsCatalog" option-label="name" option-value="id"
+            <MultiSelect aria-label="Remove tags" v-model="local.removeTagIds" :options="manageTagsCatalog" option-label="name" option-value="id"
               filter filter-placeholder="Search tags…" placeholder="Select tags to remove" style="width:100%;" display="chip" @change="commit" />
           </div>
           <p class="field-hint" v-if="!manageTagsCatalog.length">
@@ -1381,19 +1382,19 @@ const exportedVarsExpanded = ref(false);
               Variable
               <i class="pi pi-info-circle field-help-icon" v-tooltip.top="'Which already-assigned detection variable to update — e.g. the result of an AQL query upstream that matched exactly the detections to act on.'" />
             </label>
-            <Select v-model="local.variableName" :options="updateDetectionStatusVariableOptions" style="width:100%;" @change="commit" />
+            <Select aria-label="Variable" v-model="local.variableName" :options="updateDetectionStatusVariableOptions" style="width:100%;" @change="commit" />
           </div>
           <div>
             <label class="ares-field-label">
               New status
               <i class="pi pi-info-circle field-help-icon" v-tooltip.top="'Applied to every detection held by the variable, one by one — same transition rules a manual status change enforces, so a target whose current status can\'t legally reach this one fails the node.'" />
             </label>
-            <Select v-model="local.status" :options="detectionStatusOptions" option-label="label" option-value="value"
+            <Select aria-label="New status" v-model="local.status" :options="detectionStatusOptions" option-label="label" option-value="value"
               placeholder="Select status" style="width:100%;" @change="commit" />
           </div>
           <div>
             <label class="ares-field-label">Note (optional)</label>
-            <InputText v-model="local.note" placeholder="e.g. Auto-ignored by workflow" style="width:100%;" @change="commit" />
+            <InputText aria-label="Note (optional)" v-model="local.note" placeholder="e.g. Auto-ignored by workflow" style="width:100%;" @change="commit" />
           </div>
         </template>
       </template>
@@ -1408,7 +1409,7 @@ const exportedVarsExpanded = ref(false);
               Variable
               <i class="pi pi-info-circle field-help-icon" v-tooltip.top="'Runs the body once for each item held by this already-assigned variable. 0 items runs the body 0 times.'" />
             </label>
-            <Select v-model="local.variableName" :options="loopVariableOptions" style="width:100%;" @change="commit" />
+            <Select aria-label="Variable" v-model="local.variableName" :options="loopVariableOptions" style="width:100%;" @change="commit" />
           </div>
           <div>
             <label class="ares-field-label">
@@ -1430,18 +1431,18 @@ const exportedVarsExpanded = ref(false);
             Result
             <i class="pi pi-info-circle field-help-icon" v-tooltip.top="'Declares the whole workflow run success or failure once execution reaches this node. Terminal — no outgoing edges.'" />
           </label>
-          <Select v-model="local.result" :options="END_RESULT_OPTIONS" option-label="label" option-value="value" style="width:100%;" @change="commit" />
+          <Select aria-label="Result" v-model="local.result" :options="END_RESULT_OPTIONS" option-label="label" option-value="value" style="width:100%;" @change="commit" />
         </div>
         <div>
           <label class="ares-field-label">Message (optional)</label>
-          <InputText v-model="local.message" placeholder="e.g. No P0 detections found" style="width:100%;" @change="commit" />
+          <InputText aria-label="Message (optional)" v-model="local.message" placeholder="e.g. No P0 detections found" style="width:100%;" @change="commit" />
         </div>
       </template>
 
       <template v-else-if="node.type === 'ACTION_AGENT_TASK'">
         <div>
           <label class="ares-field-label">Pool</label>
-          <Select v-model="local.poolId" :options="pools" option-label="name" option-value="id"
+          <Select aria-label="Pool" v-model="local.poolId" :options="pools" option-label="name" option-value="id"
             placeholder="Select pool" :disabled="!pools.length" style="width:100%;" @change="commit" />
           <div v-if="!pools.length" class="field-hint">No agent pools are granted to this project.</div>
         </div>
@@ -1465,7 +1466,7 @@ const exportedVarsExpanded = ref(false);
             Vantage point (optional)
             <i class="pi pi-info-circle field-help-icon" v-tooltip.top="'Tags which agent/location this task should be dispatched from — same field a manually-created task can set.'" />
           </label>
-          <InputText v-model="local.nacProfile" style="width:100%;" @change="commit" />
+          <InputText aria-label="Vantage point (optional)" v-model="local.nacProfile" style="width:100%;" @change="commit" />
         </div>
         <div v-if="hasTimeWindowRule">
           <label class="ares-field-label">
@@ -1485,7 +1486,7 @@ const exportedVarsExpanded = ref(false);
 
         <div>
           <label class="ares-field-label">Timeout (minutes, optional)</label>
-          <InputNumber v-model="local.timeoutMinutes" :use-grouping="false" style="width:100%;" @update:model-value="commit" />
+          <InputNumber aria-label="Timeout (minutes, optional)" v-model="local.timeoutMinutes" :use-grouping="false" style="width:100%;" @update:model-value="commit" />
         </div>
         <div>
           <label class="ares-field-label">
@@ -1493,7 +1494,7 @@ const exportedVarsExpanded = ref(false);
             <i class="pi pi-info-circle field-help-icon"
               v-tooltip.top="'Leave blank to run every target in one task. If the selector resolves to more targets than this, the run creates one task per batch instead of failing — also the only way to go over the 5,000-target cap on a single task.'" />
           </label>
-          <InputNumber v-model="local.batchSize" :use-grouping="false" :min="1" style="width:100%;" @update:model-value="commit" />
+          <InputNumber aria-label="Max targets per batch" v-model="local.batchSize" :use-grouping="false" :min="1" style="width:100%;" @update:model-value="commit" />
         </div>
         <div>
           <label class="ares-field-label">
@@ -1501,7 +1502,7 @@ const exportedVarsExpanded = ref(false);
             <i class="pi pi-info-circle field-help-icon"
               v-tooltip.top="'Where the task targets come from, resolved right before dispatch — either way, automatically restricted to the asset types this tool supports, so you never pick that part manually.'" />
           </label>
-          <Select v-model="local.targetSource" :options="AGENT_TASK_TARGET_SOURCES" option-label="label" option-value="value"
+          <Select aria-label="Targets from" v-model="local.targetSource" :options="AGENT_TASK_TARGET_SOURCES" option-label="label" option-value="value"
             style="width:100%; margin-bottom:0.5rem;" @change="commit" />
 
           <template v-if="local.targetSource === 'variable'">
@@ -1526,7 +1527,7 @@ const exportedVarsExpanded = ref(false);
             <i class="pi pi-info-circle field-help-icon"
               v-tooltip.top="'Every enabled topic-subscriber trigger with this exact topic, reachable per the platform → organization → project hierarchy, starts — fire-and-forget, this step doesn\'t wait for them to finish. One matching subscriber or several both go through this same field.'" />
           </label>
-          <AutoComplete v-model="local.topic" :suggestions="topicSuggestions" placeholder="e.g. kev-check"
+          <AutoComplete aria-label="Topic" v-model="local.topic" :suggestions="topicSuggestions" placeholder="e.g. kev-check"
             :input-style="{ width: '100%', fontFamily: 'monospace' }" style="width:100%;" dropdown
             @complete="filterTopicSuggestions($event.query)" @update:model-value="commit" />
         </div>
@@ -1557,13 +1558,13 @@ const exportedVarsExpanded = ref(false);
 
         <div v-if="local.integrationType">
           <label class="ares-field-label">Instance</label>
-          <Select v-model="local.integrationId" :options="integrationCallInstanceOptions" option-label="label" option-value="value"
+          <Select aria-label="Instance" v-model="local.integrationId" :options="integrationCallInstanceOptions" option-label="label" option-value="value"
             placeholder="Select instance" :disabled="!integrationCallInstanceOptions.length" style="width:100%;" @change="commit" />
         </div>
 
         <div v-if="local.integrationType">
           <label class="ares-field-label">Action</label>
-          <Select v-model="local.action" :options="integrationCallActionOptions" option-label="label" option-value="value"
+          <Select aria-label="Action" v-model="local.action" :options="integrationCallActionOptions" option-label="label" option-value="value"
             placeholder="Select action" :disabled="!integrationCallActionOptions.length" style="width:100%;" @change="commit" />
         </div>
 
@@ -1587,14 +1588,14 @@ const exportedVarsExpanded = ref(false);
             URL
             <i class="pi pi-info-circle field-help-icon" v-tooltip.top="'{{trigger.entityId}} / {{variables.name}}-style placeholders are substituted before sending.'" />
           </label>
-          <InputText v-model="local.url" placeholder="https://example.com/hook" style="width:100%; font-family:monospace; font-size:0.8rem;" @change="commit" />
+          <InputText aria-label="URL" v-model="local.url" placeholder="https://example.com/hook" style="width:100%; font-family:monospace; font-size:0.8rem;" @change="commit" />
         </div>
         <div>
           <label class="ares-field-label">
             Headers (optional)
             <i class="pi pi-info-circle field-help-icon" v-tooltip.top="'JSON object of header name to value template, e.g. {&quot;Authorization&quot;: &quot;Bearer {{variables.token}}&quot;}.'" />
           </label>
-          <Textarea v-model="local.headersText" rows="3" class="w-full" style="font-family:monospace; font-size:0.78rem;"
+          <Textarea aria-label="Headers (optional)" v-model="local.headersText" rows="3" class="w-full" style="font-family:monospace; font-size:0.78rem;"
             placeholder='{"X-Auth": "..."}' @change="commit" />
           <div v-if="headersJsonError" class="field-hint field-hint--error">{{ headersJsonError }}</div>
         </div>
@@ -1603,7 +1604,7 @@ const exportedVarsExpanded = ref(false);
             Body template (optional)
             <i class="pi pi-info-circle field-help-icon" v-tooltip.top="'JSON template — string values are substituted the same way ACTION_NOTIFICATION templates are. Sent as-is if left blank.'" />
           </label>
-          <Textarea v-model="local.bodyTemplateText" rows="5" class="w-full" style="font-family:monospace; font-size:0.78rem;"
+          <Textarea aria-label="Body template (optional)" v-model="local.bodyTemplateText" rows="5" class="w-full" style="font-family:monospace; font-size:0.78rem;"
             placeholder='{"detectionId": "{{trigger.entityId}}"}' @change="commit" />
           <div v-if="bodyTemplateJsonError" class="field-hint field-hint--error">{{ bodyTemplateJsonError }}</div>
         </div>
@@ -1632,7 +1633,7 @@ const exportedVarsExpanded = ref(false);
       <template v-else-if="node.type === 'ACTION_NOTIFICATION'">
         <div>
           <label class="ares-field-label">Integration</label>
-          <Select v-model="local.integrationId" :options="integrations" option-label="name" option-value="id"
+          <Select aria-label="Integration" v-model="local.integrationId" :options="integrations" option-label="name" option-value="id"
             placeholder="Select integration" style="width:100%;" @change="commit" />
         </div>
         <div>
@@ -1641,7 +1642,7 @@ const exportedVarsExpanded = ref(false);
             <i class="pi pi-info-circle field-help-icon"
               v-tooltip.top="'Drives the color accent on rich transports (Discord embed side-bar, Teams card, Slack attachment strip).'" />
           </label>
-          <Select v-model="local.severity" :options="notificationSeverityOptions" option-label="label" option-value="value"
+          <Select aria-label="Severity" v-model="local.severity" :options="notificationSeverityOptions" option-label="label" option-value="value"
             placeholder="None (default accent)" style="width:100%;" @change="commit" />
         </div>
         <template v-if="isEmailNotificationIntegration">
@@ -1651,24 +1652,24 @@ const exportedVarsExpanded = ref(false);
               <i class="pi pi-info-circle field-help-icon"
                 v-tooltip.top="'One address per line or comma-separated. Each entry can be a {{var}} placeholder, e.g. {{trigger.detection.ownerEmail}}.'" />
             </label>
-            <Textarea v-model="local.to" rows="2" style="width:100%; font-family:monospace; font-size:0.8rem;" auto-resize
+            <Textarea aria-label="To" v-model="local.to" rows="2" style="width:100%; font-family:monospace; font-size:0.8rem;" auto-resize
               placeholder="soc@example.com" @change="commit" />
           </div>
           <div>
             <label class="ares-field-label">CC (optional)</label>
-            <Textarea v-model="local.cc" rows="1" style="width:100%; font-family:monospace; font-size:0.8rem;" auto-resize
+            <Textarea aria-label="CC (optional)" v-model="local.cc" rows="1" style="width:100%; font-family:monospace; font-size:0.8rem;" auto-resize
               @change="commit" />
           </div>
           <div>
             <label class="ares-field-label">BCC (optional)</label>
-            <Textarea v-model="local.bcc" rows="1" style="width:100%; font-family:monospace; font-size:0.8rem;" auto-resize
+            <Textarea aria-label="BCC (optional)" v-model="local.bcc" rows="1" style="width:100%; font-family:monospace; font-size:0.8rem;" auto-resize
               @change="commit" />
           </div>
         </template>
 
         <div>
           <label class="ares-field-label">Title template (optional)</label>
-          <InputText v-model="local.titleTemplate" style="width:100%; font-family:monospace; font-size:0.8rem;" @change="commit" />
+          <InputText aria-label="Title template (optional)" v-model="local.titleTemplate" style="width:100%; font-family:monospace; font-size:0.8rem;" @change="commit" />
         </div>
         <div>
           <label class="ares-field-label">
@@ -1688,31 +1689,31 @@ const exportedVarsExpanded = ref(false);
             <i class="pi pi-info-circle field-help-icon"
               v-tooltip.top="'A {{var}} placeholder — usually {{trigger.entityId}} on a workflow triggered by finding.created/updated.'" />
           </label>
-          <InputText v-model="local.findingId" style="width:100%; font-family:monospace; font-size:0.8rem;"
+          <InputText aria-label="Finding ID" v-model="local.findingId" style="width:100%; font-family:monospace; font-size:0.8rem;"
             placeholder="{{trigger.entityId}}" @change="commit" />
         </div>
         <div>
           <label class="ares-field-label">Delivery</label>
-          <Select v-model="local.mode" :options="reportFindingModeOptions" option-label="label" option-value="value"
+          <Select aria-label="Delivery" v-model="local.mode" :options="reportFindingModeOptions" option-label="label" option-value="value"
             style="width:100%;" @change="commit" />
         </div>
 
         <template v-if="local.mode === 'document'">
           <div>
             <label class="ares-field-label">Report template</label>
-            <Select v-model="local.reportTemplateId" :options="reportTemplates" option-label="name" option-value="id"
+            <Select aria-label="Report template" v-model="local.reportTemplateId" :options="reportTemplates" option-label="name" option-value="id"
               placeholder="Select a template" style="width:100%;" @change="commit" />
           </div>
         </template>
         <template v-else>
           <div>
             <label class="ares-field-label">Integration</label>
-            <Select v-model="local.integrationId" :options="emailIntegrations" option-label="name" option-value="id"
+            <Select aria-label="Integration" v-model="local.integrationId" :options="emailIntegrations" option-label="name" option-value="id"
               placeholder="Select an email integration" style="width:100%;" @change="commit" />
           </div>
           <div>
             <label class="ares-field-label">Email template</label>
-            <Select v-model="local.emailTemplateId" :options="emailTemplates" option-label="name" option-value="id"
+            <Select aria-label="Email template" v-model="local.emailTemplateId" :options="emailTemplates" option-label="name" option-value="id"
               placeholder="Select a template" style="width:100%;" @change="commit" />
           </div>
           <div>
@@ -1721,17 +1722,17 @@ const exportedVarsExpanded = ref(false);
               <i class="pi pi-info-circle field-help-icon"
                 v-tooltip.top="'One address per line or comma-separated. Each entry can be a {{var}} placeholder.'" />
             </label>
-            <Textarea v-model="local.to" rows="2" style="width:100%; font-family:monospace; font-size:0.8rem;" auto-resize
+            <Textarea aria-label="To" v-model="local.to" rows="2" style="width:100%; font-family:monospace; font-size:0.8rem;" auto-resize
               placeholder="soc@example.com" @change="commit" />
           </div>
           <div>
             <label class="ares-field-label">CC (optional)</label>
-            <Textarea v-model="local.cc" rows="1" style="width:100%; font-family:monospace; font-size:0.8rem;" auto-resize
+            <Textarea aria-label="CC (optional)" v-model="local.cc" rows="1" style="width:100%; font-family:monospace; font-size:0.8rem;" auto-resize
               @change="commit" />
           </div>
           <div>
             <label class="ares-field-label">BCC (optional)</label>
-            <Textarea v-model="local.bcc" rows="1" style="width:100%; font-family:monospace; font-size:0.8rem;" auto-resize
+            <Textarea aria-label="BCC (optional)" v-model="local.bcc" rows="1" style="width:100%; font-family:monospace; font-size:0.8rem;" auto-resize
               @change="commit" />
           </div>
         </template>

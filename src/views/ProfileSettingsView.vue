@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import { useToast } from 'primevue/usetoast';
 import { confirmDialog } from '@/composables/useConfirmDialog';
 import { useRouter } from 'vue-router';
@@ -267,7 +268,7 @@ onMounted(() => { loadTokens(); });
   <div class="profile-page">
     <!-- ── Identity header — avatar, name, email and role in one glanceable band ── -->
     <section class="profile-header">
-      <div class="profile-avatar" @click="fileInput?.click()" v-tooltip.top="'Change photo'">
+      <div v-press class="profile-avatar" @click="fileInput?.click()" v-tooltip.top="'Change photo'">
         <img v-if="avatarPreview" :src="avatarPreview" alt="" />
         <span v-else>{{ (auth.user?.displayName ?? auth.user?.email ?? '?')[0]?.toUpperCase() }}</span>
         <div class="profile-avatar__overlay"><i class="pi pi-camera" /></div>
@@ -296,8 +297,8 @@ onMounted(() => { loadTokens(); });
     </section>
 
     <div class="profile-grid">
-      <!-- Out of Office -->
-      <section class="ares-card">
+      <!-- Out of Office: feeds the team calendar, so staff only -->
+      <section v-if="!auth.isClient" class="ares-card">
         <div class="ares-card-section-header"><span class="section-header-label">Out of Office</span></div>
         <div class="profile-card-body">
           <p class="profile-hint">Periods when you're unavailable — shown in team calendars when assigning roles.</p>
@@ -305,15 +306,15 @@ onMounted(() => { loadTokens(); });
           <div class="ooo-form-fields">
             <div>
               <label class="ares-label">From</label>
-              <DatePicker v-model="oooStart" date-format="yy-mm-dd" placeholder="yyyy-mm-dd" :first-day-of-week="1" append-to="self" class="w-full" />
+              <DatePicker aria-label="From" v-model="oooStart" date-format="yy-mm-dd" placeholder="yyyy-mm-dd" :first-day-of-week="1" append-to="self" class="w-full" />
             </div>
             <div>
               <label class="ares-label">To</label>
-              <DatePicker v-model="oooEnd" date-format="yy-mm-dd" placeholder="yyyy-mm-dd" :first-day-of-week="1" append-to="self" class="w-full" />
+              <DatePicker aria-label="To" v-model="oooEnd" date-format="yy-mm-dd" placeholder="yyyy-mm-dd" :first-day-of-week="1" append-to="self" class="w-full" />
             </div>
             <div style="flex: 1; min-width: 140px;">
               <label class="ares-label">Reason (optional)</label>
-              <InputText v-model="oooReason" class="w-full" placeholder="e.g. Vacation" />
+              <InputText aria-label="Reason (optional)" v-model="oooReason" class="w-full" placeholder="e.g. Vacation" />
             </div>
             <div style="align-self: flex-end;">
               <Button label="Add" icon="pi pi-plus" size="small" :loading="oooLoading" @click="addOoo" />
@@ -390,9 +391,9 @@ onMounted(() => { loadTokens(); });
             <div style="flex:1; min-width:0;">
               <div style="font-size:0.85rem; font-weight:600;">{{ t.name }}</div>
               <div style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">
-                Created {{ new Date(t.createdAt).toLocaleDateString() }}
-                <span v-if="t.lastUsedAt"> · Last used {{ new Date(t.lastUsedAt).toLocaleDateString() }}</span>
-                <span v-if="t.expiresAt" style="color:var(--ares-tone-amber);"> · Expires {{ new Date(t.expiresAt).toLocaleDateString() }}</span>
+                Created {{ fmtDate(t.createdAt) }}
+                <span v-if="t.lastUsedAt"> · Last used {{ fmtDate(t.lastUsedAt) }}</span>
+                <span v-if="t.expiresAt" style="color:var(--ares-tone-amber);"> · Expires {{ fmtDate(t.expiresAt) }}</span>
               </div>
             </div>
             <Button

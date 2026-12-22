@@ -424,7 +424,7 @@ onMounted(async () => {
         <div class="ares-card" style="padding:0;">
           <div class="ares-card-section-header">
             <span class="section-header-label">
-              Priorization <span class="badge-opt">optional</span>
+              Prioritization <span class="badge-opt">optional</span>
               <span v-if="scores.length" class="section-badge">{{ scores.length }}</span>
             </span>
             <Button icon="pi pi-plus" size="small" severity="secondary" text v-tooltip.left="'Add score'" @click="openAddScore" aria-label="Add score" />

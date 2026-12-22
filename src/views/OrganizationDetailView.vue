@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useAuthStore } from '@/stores/auth';
 import { orgIdFromSlug } from '@/api/org-refs';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -12,6 +13,7 @@ const route   = useRoute();
 const router  = useRouter();
 const context = useContextStore();
 
+const auth = useAuthStore();
 const orgId = computed(() => orgIdFromSlug(route.params.orgSlug)!);
 
 const org       = ref<Organization | null>(null);
@@ -51,7 +53,8 @@ onMounted(load);
       <!-- ── Header ─────────────────────────────────────────────── -->
       <div class="ares-page-header">
         <div style="display:flex; align-items:center; gap:0.75rem;">
-          <Button icon="pi pi-arrow-left" severity="secondary" text size="small" @click="router.back()" aria-label="Back" />
+          <!-- a fixed parent: history may hold another site. Clients have nothing above their own organization. -->
+          <Button v-if="!auth.isClient" icon="pi pi-arrow-left" severity="secondary" text size="small" @click="router.push({ name: 'organization-list' })" aria-label="Back to organizations" />
           <h1 class="ares-page-title">Dashboard</h1>
         </div>
 

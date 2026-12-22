@@ -56,7 +56,8 @@ export function projectIdFromRef(slug: unknown, ref: unknown): number | undefine
   const wanted = String(ref ?? '').toLowerCase();
   if (!wanted) return undefined;
   for (const p of projects.values()) {
-    if (orgSlug(p.organizationId).toLowerCase() === org && refOf(p) === wanted) return p.id;
+    if (orgSlug(p.organizationId).toLowerCase() !== org) continue;
+    if (refOf(p) === wanted || String(p.code ?? '').toLowerCase() === wanted) return p.id;
   }
   return undefined;
 }

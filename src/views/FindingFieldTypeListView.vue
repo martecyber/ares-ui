@@ -165,7 +165,7 @@ onMounted(load);
     <div v-if="loading" style="color:var(--ares-text-muted);">Loading…</div>
     <AresErrorState v-else-if="loadError" :error="loadError" what="field types" @retry="load" />
     <div v-else class="ares-card" style="padding:0;">
-      <table class="ares-table">
+      <table class="ares-table ares-table--rows">
         <thead>
           <tr>
             <th style="width:50px; text-align:center;">Order</th>
@@ -179,26 +179,26 @@ onMounted(load);
         </thead>
         <tbody>
           <tr v-for="item in items" :key="item.id">
-            <td style="text-align:center; color:var(--ares-text-muted); font-size:0.8rem;">{{ item.sortOrder }}</td>
-            <td>
+            <td data-cell="title" style="text-align:center; color:var(--ares-text-muted); font-size:0.8rem;">{{ item.sortOrder }}</td>
+            <td data-cell="meta" data-label="Title">
               <div style="display:flex; align-items:center; gap:0.5rem;">
                 <i v-if="item.isSystem" class="pi pi-lock" style="font-size:0.75rem; color:var(--ares-text-muted);" />
                 <span style="font-weight:500;">{{ item.title }}</span>
               </div>
             </td>
-            <td><code class="slug-chip">{{ item.name }}</code></td>
-            <td style="font-size:0.8rem; color:var(--ares-text-muted);">{{ item.description ?? '—' }}</td>
-            <td style="text-align:center;">
+            <td data-cell="meta" data-label="Slug"><code class="slug-chip">{{ item.name }}</code></td>
+            <td data-cell="meta" data-label="Description" style="font-size:0.8rem; color:var(--ares-text-muted);">{{ item.description ?? '—' }}</td>
+            <td data-cell="meta" data-label="Required" style="text-align:center;">
               <AresBadge
                 :value="item.isRequired ? 'Required' : 'Optional'"
                 :severity="item.isRequired ? 'warn' : 'secondary'"
               />
             </td>
-            <td style="text-align:center;">
+            <td data-cell="meta" data-label="System" style="text-align:center;">
               <i v-if="item.isSystem" class="pi pi-lock" style="color:var(--ares-text-muted);" />
               <span v-else style="color:var(--ares-text-muted); font-size:0.75rem;">—</span>
             </td>
-            <td>
+            <td data-cell="actions">
               <div style="display:flex; gap:0.25rem; justify-content:flex-end;">
                 <Button icon="pi pi-pencil" severity="secondary" text size="small" @click="openEdit(item)" aria-label="Edit" />
                 <Button
@@ -229,11 +229,11 @@ onMounted(load);
       <div style="display:flex; flex-direction:column; gap:1rem;">
         <div>
           <label class="dlg-label">Title *</label>
-          <InputText v-model="createForm.title" style="width:100%;" placeholder="e.g. Proof of concept" @input="onCreateTitleInput" />
+          <InputText aria-label="Title" v-model="createForm.title" style="width:100%;" placeholder="e.g. Proof of concept" @input="onCreateTitleInput" />
         </div>
         <div>
           <label class="dlg-label">Slug * <span style="font-weight:400; font-size:0.75rem;">(lowercase, digits, underscores only)</span></label>
-          <InputText
+          <InputText aria-label="Slug"
             v-model="createForm.name"
             style="width:100%; font-family:monospace;"
             placeholder="e.g. proof_of_concept"
@@ -243,12 +243,12 @@ onMounted(load);
         </div>
         <div>
           <label class="dlg-label">Description</label>
-          <Textarea v-model="createForm.description" rows="2" auto-resize style="width:100%;" placeholder="Short explanation of what this field contains." />
+          <Textarea aria-label="Description" v-model="createForm.description" rows="2" auto-resize style="width:100%;" placeholder="Short explanation of what this field contains." />
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
           <div>
             <label class="dlg-label">Sort order</label>
-            <InputNumber v-model="createForm.sortOrder" :min="0" :max="9999" style="width:100%;" />
+            <InputNumber aria-label="Sort order" v-model="createForm.sortOrder" :min="0" :max="9999" style="width:100%;" />
           </div>
           <div style="display:flex; flex-direction:column; gap:0.4rem;">
             <label class="dlg-label">Required</label>
@@ -283,19 +283,19 @@ onMounted(load);
 
         <div v-if="!editTarget.isSystem">
           <label class="dlg-label">Title *</label>
-          <InputText v-model="editForm.title" style="width:100%;" />
+          <InputText aria-label="Title" v-model="editForm.title" style="width:100%;" />
         </div>
         <div v-if="!editTarget.isSystem">
           <label class="dlg-label">Slug <span style="font-weight:400; font-size:0.75rem;">(read-only)</span></label>
-          <InputText :value="editTarget.name" style="width:100%; font-family:monospace; opacity:0.6;" disabled />
+          <InputText aria-label="Slug" :value="editTarget.name" style="width:100%; font-family:monospace; opacity:0.6;" disabled />
         </div>
         <div v-if="!editTarget.isSystem">
           <label class="dlg-label">Description</label>
-          <Textarea v-model="editForm.description" rows="2" auto-resize style="width:100%;" />
+          <Textarea aria-label="Description" v-model="editForm.description" rows="2" auto-resize style="width:100%;" />
         </div>
         <div v-if="!editTarget.isSystem">
           <label class="dlg-label">Sort order</label>
-          <InputNumber v-model="editForm.sortOrder" :min="0" :max="9999" style="width:100%;" />
+          <InputNumber aria-label="Sort order" v-model="editForm.sortOrder" :min="0" :max="9999" style="width:100%;" />
         </div>
 
         <div style="display:flex; flex-direction:column; gap:0.4rem;">

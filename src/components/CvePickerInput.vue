@@ -50,7 +50,7 @@ function remove(cveId: string) {
     <div v-if="modelValue.length" class="selected-chips">
       <span v-for="id in modelValue" :key="id" class="cve-chip">
         {{ id }}
-        <i class="pi pi-times" @click="remove(id)" />
+        <i v-press class="pi pi-times" @click="remove(id)" />
       </span>
     </div>
 
@@ -59,7 +59,7 @@ function remove(cveId: string) {
     <div v-if="query.trim()" class="results-list">
       <div v-if="loading" class="list-hint">Searching…</div>
       <div v-else-if="!results.length" class="list-hint">No results</div>
-      <div
+      <div v-press
         v-for="e in results"
         :key="e.id"
         class="result-row"

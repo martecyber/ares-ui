@@ -111,7 +111,7 @@ function apply() {
         <div v-if="loading" class="list-hint">Loading…</div>
         <div v-else-if="!filteredGuides.length" class="list-hint">No guides found.</div>
         <div v-else class="guide-list">
-          <div v-for="g in filteredGuides" :key="g.id"
+          <div v-press v-for="g in filteredGuides" :key="g.id"
             class="guide-row"
             :class="{ 'guide-row--active': activeGuide?.id === g.id }"
             @click="activeGuide = g">
@@ -130,7 +130,7 @@ function apply() {
           <InputText v-model="pointSearch" placeholder="Filter points…" class="w-full" style="font-size:0.82rem;" />
           <div v-if="!filteredPoints.length" class="list-hint">No points.</div>
           <div v-else class="points-list">
-            <div v-for="p in filteredPoints" :key="p.id"
+            <div v-press v-for="p in filteredPoints" :key="p.id"
               class="point-row"
               :class="{ 'point-row--linked': isLinked(p.id) }"
               @click="toggle(p)">

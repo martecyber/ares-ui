@@ -146,7 +146,7 @@ function apply() {
           <i class="pi pi-minus" style="font-size:max(var(--ares-min-text), 0.62rem);" />
         </button>
         <span class="hop-stepper-value">{{ hops }}</span>
-        <button type="button" class="hop-stepper-btn" :disabled="hops >= MAX_HOPS" @click="adjustHops(1)">
+        <button type="button" class="hop-stepper-btn" :disabled="hops >= MAX_HOPS" @click="adjustHops(1)" aria-label="Add">
           <i class="pi pi-plus" style="font-size:max(var(--ares-min-text), 0.62rem);" />
         </button>
       </div>
@@ -176,7 +176,7 @@ function apply() {
       <!-- Asset list -->
       <div class="asset-list">
         <div v-if="!filtered.length" class="list-empty">No assets match.</div>
-        <div
+        <div v-press
           v-for="a in filtered"
           :key="a.id"
           class="asset-row"

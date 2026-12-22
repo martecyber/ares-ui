@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDateTime } from '@/utils/date';
 import AresEmptyState from '@/components/AresEmptyState.vue';
 import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
@@ -85,7 +86,7 @@ function onQuerySearch(payload: { mode: 'basic' | 'aql'; value: string }) {
 }
 function selectYear(y: number) { selectedYear.value = y; load(); }
 
-const RANK_COLORS = ['#ef4444','#f97316','#f59e0b','#eab308','#84cc16','#22c55e','#14b8a6','#3b82f6','#8b5cf6','#ec4899'];
+const RANK_COLORS = ['#b91c1c','#c2410c','#b45309','#a16207','#4d7c0f','#15803d','#0f766e','#1d4ed8','#6d28d9','#be185d'];
 
 onMounted(() => { load(); loadStats(); });
 </script>
@@ -113,7 +114,7 @@ onMounted(() => { load(); loadStats(); });
         <span class="label">Editions</span><span class="value">{{ stats.years?.length ?? 0 }}</span>
       </div>
       <div v-if="stats.lastSync" class="ares-stat-chip">
-        <span class="label">Last seeded</span><span class="value">{{ new Date(stats.lastSync).toLocaleString() }}</span>
+        <span class="label">Last seeded</span><span class="value">{{ fmtDateTime(stats.lastSync) }}</span>
       </div>
     </div>
     <p v-if="seedMsg" style="color:var(--ares-success); margin-bottom:0.75rem; font-size:0.82rem;">{{ seedMsg }}</p>
@@ -161,14 +162,14 @@ onMounted(() => { load(); loadStats(); });
 
     <!-- Card grid -->
     <div v-else style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px,1fr)); gap:1rem;">
-      <div
+      <div v-press
         v-for="e in sortedEntries"
         :key="e.id"
         class="owasp-card"
         @click="goDetail(e)"
       >
         <div style="display:flex; align-items:flex-start; gap:0.75rem;">
-          <div class="owasp-rank" :style="{ background: RANK_COLORS[e.rank - 1] ?? '#64748b' }">
+          <div class="owasp-rank" :style="{ background: RANK_COLORS[e.rank - 1] ?? '#475569' }">
             {{ String(e.rank).padStart(2, '0') }}
           </div>
           <div style="flex:1; min-width:0;">
@@ -181,7 +182,7 @@ onMounted(() => { load(); loadStats(); });
         </p>
         <div style="display:flex; gap:0.3rem; flex-wrap:wrap; margin-top:0.6rem;">
           <span v-for="cwe in e.cwes.slice(0, 4)" :key="cwe" class="ares-badge" style="font-size:max(var(--ares-min-text), 0.62rem);">{{ cwe }}</span>
-          <span v-if="e.cwes.length > 4" class="ares-badge" style="font-size:max(var(--ares-min-text), 0.62rem); opacity:0.6;">+{{ e.cwes.length - 4 }}</span>
+          <span v-if="e.cwes.length > 4" class="ares-badge" style="font-size:max(var(--ares-min-text), 0.62rem); color:var(--ares-text-muted);">+{{ e.cwes.length - 4 }}</span>
         </div>
       </div>
     </div>

@@ -212,13 +212,13 @@ async function confirm() {
 
       <div>
         <label class="field-label">Title (optional)</label>
-        <InputText v-model="title" style="width:100%;" :placeholder="selectedEntry?.label" />
+        <InputText aria-label="Title (optional)" v-model="title" style="width:100%;" :placeholder="selectedEntry?.label" />
       </div>
 
       <template v-if="selectedEntry?.configurable">
         <div>
           <label class="field-label">Entity</label>
-          <Select v-model="entity" :options="entityOptions" option-label="label" option-value="value" style="width:100%;" />
+          <Select aria-label="Entity" v-model="entity" :options="entityOptions" option-label="label" option-value="value" style="width:100%;" />
         </div>
         <div>
           <label class="field-label">AQL filter (optional — blank counts everything in scope)</label>
@@ -228,30 +228,30 @@ async function confirm() {
         <template v-if="selectedType === 'AQL_CHART'">
           <div>
             <label class="field-label">Chart type</label>
-            <Select v-model="chartType" :options="[
+            <Select aria-label="Chart type" v-model="chartType" :options="[
               {label:'Bar',value:'bar'},{label:'Grouped bar',value:'bar_grouped'},{label:'Stacked bar',value:'bar_stacked'},
               {label:'Line',value:'line'},{label:'Pie',value:'pie'},{label:'Donut',value:'donut'}]"
               option-label="label" option-value="value" style="width:100%;" />
           </div>
           <div v-if="!isIterationBucket">
             <label class="field-label">Group by</label>
-            <Select v-model="groupByField" :options="groupableFieldOptions" option-label="name" option-value="name"
+            <Select aria-label="Group by" v-model="groupByField" :options="groupableFieldOptions" option-label="name" option-value="name"
               placeholder="Select a field" style="width:100%;" />
           </div>
           <div v-if="bucketByOptions.length">
             <label class="field-label">Bucket by (optional)</label>
-            <Select v-model="dateBucket" :options="bucketByOptions" option-label="label" option-value="value"
+            <Select aria-label="Bucket by (optional)" v-model="dateBucket" :options="bucketByOptions" option-label="label" option-value="value"
               placeholder="No bucketing — one bar per value" show-clear style="width:100%;" />
           </div>
           <div v-if="chartType !== 'pie' && chartType !== 'donut'">
             <label class="field-label">Series by (optional — splits each bar/point into multiple series)</label>
-            <Select v-model="seriesField" :options="seriesFieldOptions" option-label="name" option-value="name"
+            <Select aria-label="Series by (optional — splits each bar/point into multiple series)" v-model="seriesField" :options="seriesFieldOptions" option-label="name" option-value="name"
               placeholder="No series — one value per category" show-clear style="width:100%;" />
           </div>
           <div style="display:flex; gap:0.6rem;">
             <div style="flex:1;">
               <label class="field-label">Sort (optional)</label>
-              <Select v-model="sortMode" :options="[
+              <Select aria-label="Sort (optional)" v-model="sortMode" :options="[
                 {label:'Value, high to low',value:'value_desc'},{label:'Value, low to high',value:'value_asc'},
                 {label:'Label, A to Z',value:'label_asc'},{label:'Label, Z to A',value:'label_desc'}]"
                 option-label="label" option-value="value" placeholder="Default" show-clear style="width:100%;" />
@@ -270,18 +270,18 @@ async function confirm() {
           <div style="display:flex; gap:0.6rem;">
             <div style="flex:1;">
               <label class="field-label">Sort by</label>
-              <Select v-model="sortField" :options="sortFieldOptions" option-label="label" option-value="value"
+              <Select aria-label="Sort by" v-model="sortField" :options="sortFieldOptions" option-label="label" option-value="value"
                 placeholder="Created (default)" show-clear style="width:100%;" />
             </div>
             <div style="width:120px;">
               <label class="field-label">Direction</label>
-              <Select v-model="sortDir" :options="[{label:'Descending',value:'desc'},{label:'Ascending',value:'asc'}]"
+              <Select aria-label="Direction" v-model="sortDir" :options="[{label:'Descending',value:'desc'},{label:'Ascending',value:'asc'}]"
                 option-label="label" option-value="value" style="width:100%;" />
             </div>
           </div>
           <div>
             <label class="field-label">Row limit</label>
-            <InputNumber v-model="limit" :min="1" :max="20" show-buttons style="width:100%;" />
+            <InputNumber aria-label="Row limit" v-model="limit" :min="1" :max="20" show-buttons style="width:100%;" />
           </div>
         </template>
       </template>

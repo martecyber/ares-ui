@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import { byId } from '@/api/entity-refs';
 import { projectRef } from '@/api/project-refs';
 import { orgIdFromSlug, orgSlug } from '@/api/org-refs';
@@ -125,7 +126,7 @@ onMounted(async () => {
                 </div>
                 <div class="field-row">
                   <span class="field-label">Created</span>
-                  <span style="font-size:0.85rem; color:var(--ares-text-muted);">{{ preview.report.createdAt?.slice(0, 10) }}</span>
+                  <span style="font-size:0.85rem; color:var(--ares-text-muted);">{{ fmtDate(preview.report.createdAt) }}</span>
                 </div>
                 <div v-if="preview.project?.startDate" class="field-row">
                   <span class="field-label">Project dates</span>

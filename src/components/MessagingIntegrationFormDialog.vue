@@ -169,7 +169,7 @@ async function save() {
       style="display:flex; flex-direction:column; gap:1.1rem;" :style="isEdit ? 'padding-top:1.25rem;' : ''">
       <div>
         <label class="dlg-label">Name *</label>
-        <InputText v-model="name" style="width:100%;" placeholder="e.g. SOC channel — Slack" required />
+        <InputText aria-label="Name" v-model="name" style="width:100%;" placeholder="e.g. SOC channel — Slack" required />
       </div>
 
       <p v-if="isEdit" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin:0;">
@@ -186,7 +186,7 @@ async function save() {
       <!-- discord / slack / teams: single webhook URL -->
       <div v-if="['discord','slack','teams'].includes(kind)">
         <label class="dlg-label">Webhook URL *</label>
-        <InputText v-model="cfg.webhookUrl" type="password" style="width:100%; font-family:monospace;"
+        <InputText aria-label="Webhook URL" v-model="cfg.webhookUrl" type="password" style="width:100%; font-family:monospace;"
           :placeholder="isEdit ? '(unchanged — enter to update)' : 'https://…'" />
       </div>
 
@@ -194,12 +194,12 @@ async function save() {
       <template v-if="kind === 'telegram'">
         <div>
           <label class="dlg-label">Bot token *</label>
-          <InputText v-model="cfg.botToken" type="password" style="width:100%; font-family:monospace;"
+          <InputText aria-label="Bot token" v-model="cfg.botToken" type="password" style="width:100%; font-family:monospace;"
             :placeholder="isEdit ? '(unchanged — enter to update)' : '123456:ABCDEF…'" />
         </div>
         <div>
           <label class="dlg-label">Chat ID *</label>
-          <InputText v-model="cfg.chatId" style="width:100%; font-family:monospace;"
+          <InputText aria-label="Chat ID" v-model="cfg.chatId" style="width:100%; font-family:monospace;"
             :placeholder="isEdit ? '(unchanged — enter to update)' : '-1001234567890'" />
         </div>
       </template>
@@ -208,17 +208,17 @@ async function save() {
       <template v-if="kind === 'matrix'">
         <div>
           <label class="dlg-label">Homeserver URL *</label>
-          <InputText v-model="cfg.homeserverUrl" style="width:100%;"
+          <InputText aria-label="Homeserver URL" v-model="cfg.homeserverUrl" style="width:100%;"
             :placeholder="isEdit ? '(unchanged — enter to update)' : 'https://matrix.org'" />
         </div>
         <div>
           <label class="dlg-label">Access token *</label>
-          <InputText v-model="cfg.accessToken" type="password" style="width:100%; font-family:monospace;"
+          <InputText aria-label="Access token" v-model="cfg.accessToken" type="password" style="width:100%; font-family:monospace;"
             :placeholder="isEdit ? '(unchanged — enter to update)' : 'syt_…'" />
         </div>
         <div>
           <label class="dlg-label">Room ID *</label>
-          <InputText v-model="cfg.roomId" style="width:100%; font-family:monospace;"
+          <InputText aria-label="Room ID" v-model="cfg.roomId" style="width:100%; font-family:monospace;"
             :placeholder="isEdit ? '(unchanged — enter to update)' : '!roomid:matrix.org'" />
         </div>
       </template>
@@ -228,27 +228,27 @@ async function save() {
         <div style="display:flex; gap:0.75rem;">
           <div style="flex:2;">
             <label class="dlg-label">SMTP host *</label>
-            <InputText v-model="cfg.host" style="width:100%; font-family:monospace;"
+            <InputText aria-label="SMTP host" v-model="cfg.host" style="width:100%; font-family:monospace;"
               :placeholder="isEdit ? '(unchanged — enter to update)' : 'smtp.example.com'" />
           </div>
           <div style="flex:1;">
             <label class="dlg-label">Port *</label>
-            <InputText v-model="cfg.port" style="width:100%; font-family:monospace;" placeholder="587" />
+            <InputText aria-label="Port" v-model="cfg.port" style="width:100%; font-family:monospace;" placeholder="587" />
           </div>
         </div>
         <div>
           <label class="dlg-label">Username <span style="opacity:0.6; font-weight:400;">(optional — no auth if blank)</span></label>
-          <InputText v-model="cfg.username" style="width:100%; font-family:monospace;"
+          <InputText aria-label="Username" v-model="cfg.username" style="width:100%; font-family:monospace;"
             :placeholder="isEdit ? '(unchanged — enter to update)' : ''" />
         </div>
         <div>
           <label class="dlg-label">Password</label>
-          <InputText v-model="cfg.password" type="password" style="width:100%; font-family:monospace;"
+          <InputText aria-label="Password" v-model="cfg.password" type="password" style="width:100%; font-family:monospace;"
             :placeholder="isEdit ? '(unchanged — enter to update)' : ''" />
         </div>
         <div>
           <label class="dlg-label">From address *</label>
-          <InputText v-model="cfg.fromAddress" style="width:100%; font-family:monospace;"
+          <InputText aria-label="From address" v-model="cfg.fromAddress" style="width:100%; font-family:monospace;"
             :placeholder="isEdit ? '(unchanged — enter to update)' : 'ares@example.com'" />
         </div>
         <div style="display:flex; align-items:center; gap:0.6rem;">
@@ -263,12 +263,12 @@ async function save() {
       <template v-if="kind === 'webhook'">
         <div>
           <label class="dlg-label">URL *</label>
-          <InputText v-model="cfg.url" style="width:100%; font-family:monospace;"
+          <InputText aria-label="URL" v-model="cfg.url" style="width:100%; font-family:monospace;"
             :placeholder="isEdit ? '(unchanged — enter to update)' : 'https://example.com/hook'" />
         </div>
         <div>
           <label class="dlg-label">Headers <span style="opacity:0.6; font-weight:400;">(JSON, optional)</span></label>
-          <Textarea v-model="headersJson" rows="3" class="w-full" auto-resize
+          <Textarea aria-label="Headers" v-model="headersJson" rows="3" class="w-full" auto-resize
             placeholder='{ "X-Auth-Token": "secret" }' />
         </div>
       </template>

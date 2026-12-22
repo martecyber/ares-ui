@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import { ref, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import Button from 'primevue/button';
@@ -67,9 +68,6 @@ function openExternal(url: string) {
 function nvdUrl(cveId: string)   { return `https://nvd.nist.gov/vuln/detail/${cveId}`; }
 function mitreUrl(cveId: string) { return `https://www.cve.org/CVERecord?id=${cveId}`; }
 
-function fmtDate(d: string | null) {
-  return d ? new Date(d).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
-}
 
 // ── Affected products: group each product's version ranges by status (affected/
 // unaffected/…) and render them the way cve.org does, instead of a flat joined string —
@@ -171,7 +169,7 @@ onMounted(async () => {
           <div class="ares-card" style="padding:0;">
             <div class="ares-card-section-header">
               <span class="section-header-label">
-                Priorization
+                Prioritization
                 <span v-if="entry.cvssScores?.length" class="section-badge">{{ entry.cvssScores.length }}</span>
               </span>
             </div>
@@ -239,7 +237,7 @@ onMounted(async () => {
                     <span class="ref-group-count">{{ entry.cwes.length }}</span>
                   </div>
                   <div class="ref-group-items">
-                    <div
+                    <div v-press
                       v-for="c in entry.cwes"
                       :key="c"
                       class="ref-item ref-item--nav"

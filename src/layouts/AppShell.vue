@@ -2,7 +2,7 @@
 import { projectRef, projectIdFromRef } from '@/api/project-refs';
 import { orgLogoSrc } from '@/api/org-logos';
 import { orgIdFromSlug, orgSlug } from '@/api/org-refs';
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch, nextTick } from 'vue';
 import { RouterLink, RouterView, useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useContextStore } from '@/stores/context';
@@ -18,6 +18,7 @@ import Menu from 'primevue/menu';
 import Popover from 'primevue/popover';
 import InputText from 'primevue/inputtext';
 import CliInstallDialog from '@/components/CliInstallDialog.vue';
+import CommandPalette from '@/components/CommandPalette.vue';
 import logoPurpleLight from '@/assets/logo/ares-wordmark-purple-light.svg';
 import logoPurpleDark from '@/assets/logo/ares-wordmark-purple-dark.svg';
 
@@ -40,8 +41,16 @@ const mobileNavOpen = ref(false);
 function toggleMobileNav() { mobileNavOpen.value = !mobileNavOpen.value; }
 function closeMobileNav() { mobileNavOpen.value = false; }
 watch(() => route.fullPath, closeMobileNav);
+const mainEl = ref<HTMLElement | null>(null);
+// The drawer behaves as a dialog: focus moves into it, and back to the hamburger when it closes.
+watch(mobileNavOpen, async (open) => {
+  await nextTick();
+  const target = open ? '.ares-mobile-rail-btn' : '.ares-mobile-menu-btn';
+  document.querySelector<HTMLElement>(target)?.focus();
+});
 watch(isMobile, (v) => { if (!v) closeMobileNav(); });
 const showCliInstall = ref(false);
+const showPalette = ref(false);
 
 // ── Menus ──────────────────────────────────────────────────────────
 const userMenu    = ref();
@@ -420,6 +429,13 @@ const kbNavItems = computed(() => {
   return items.filter(Boolean) as { to: object; label: string }[];
 });
 
+const palettePages = computed(() => [
+  ...(auth.isClient ? [] : [{ label: 'Dashboard', to: { name: 'dashboard' } }]),
+  ...(auth.isAdmin ? [{ label: 'Organizations', to: { name: 'organization-list' } }] : []),
+  ...kbNavItems.value,
+  { label: 'Profile settings', to: { name: 'profile-settings' } },
+]);
+
 // ── Mobile drawer: two-column master/detail ───────────────────────
 // Left rail = top-level sections (Dashboard, KB, Databases, Admin, plus the
 // active Org/Project context). Selecting a rail entry surfaces its children
@@ -499,6 +515,8 @@ watch(mobileNavOpen, (open) => {
 
 <template>
   <div style="display:flex; flex-direction:column; height:100vh; overflow:hidden;">
+
+    <a class="skip-link" href="#main-content" @click.prevent="mainEl?.focus()">Skip to content</a>
 
     <!-- ── Topbar ───────────────────────────────────────────────── -->
     <nav class="ares-navbar">
@@ -639,12 +657,16 @@ watch(mobileNavOpen, (open) => {
           </div>
         </Popover>
 
+        <button class="ares-jobs-badge-btn" title="Go to… (Ctrl+K)" aria-label="Go to (Ctrl+K)" @click="showPalette = true">
+          <i class="pi pi-search" style="font-size:1rem;" />
+        </button>
+
         <!-- Theme toggle -->
         <button
           class="ares-jobs-badge-btn"
           :title="themeStore.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
           @click="themeStore.toggle()"
-        >
+         :aria-label="themeStore.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'">
           <i :class="themeStore.theme === 'dark' ? 'pi pi-sun' : 'pi pi-moon'" style="font-size:1rem;" />
         </button>
 
@@ -683,6 +705,11 @@ watch(mobileNavOpen, (open) => {
         v-if="sidebarMode !== 'none' || isMobile"
         class="ares-sidebar"
         :class="{ 'ares-sidebar--open': mobileNavOpen, 'ares-sidebar--mobile': isMobile }"
+        :role="isMobile ? 'dialog' : undefined"
+        :aria-modal="isMobile ? true : undefined"
+        :aria-label="isMobile ? 'Menu' : undefined"
+        :inert="isMobile && !mobileNavOpen"
+        @keydown.esc="closeMobileNav"
       >
 
         <!-- Mobile: two-column master/detail drawer. Left rail = section icons,
@@ -807,11 +834,12 @@ watch(mobileNavOpen, (open) => {
       </aside>
 
       <!-- Main content -->
-      <main class="ares-page" style="padding:1.5rem;">
+      <main id="main-content" ref="mainEl" tabindex="-1" class="ares-page" style="padding:1.5rem;" :inert="isMobile && mobileNavOpen">
         <RouterView />
       </main>
     </div>
 
     <CliInstallDialog v-model:visible="showCliInstall" />
+    <CommandPalette v-model:visible="showPalette" :pages="palettePages" />
   </div>
 </template>

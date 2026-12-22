@@ -208,11 +208,11 @@ onMounted(load);
       <div style="display:flex; flex-direction:column; gap:0.85rem; padding-top:0.5rem;">
         <div class="form-field">
           <label>Name *</label>
-          <InputText v-model="meta.name" class="w-full" />
+          <InputText aria-label="Name" v-model="meta.name" class="w-full" />
         </div>
         <div class="form-field">
           <label>Description</label>
-          <Textarea v-model="meta.description" rows="3" auto-resize class="w-full"
+          <Textarea aria-label="Description" v-model="meta.description" rows="3" auto-resize class="w-full"
             placeholder="What this guide covers…" />
         </div>
         <Message v-if="metaErr" severity="error" :closable="false">{{ metaErr }}</Message>
@@ -230,11 +230,11 @@ onMounted(load);
       <div style="display:flex; flex-direction:column; gap:0.85rem; padding-top:0.5rem;">
         <div class="form-field">
           <label>Title *</label>
-          <InputText v-model="pointForm.title" class="w-full" placeholder="e.g. Test for SQL Injection" />
+          <InputText aria-label="Title" v-model="pointForm.title" class="w-full" placeholder="e.g. Test for SQL Injection" />
         </div>
         <div class="form-field">
           <label>Description</label>
-          <Textarea v-model="pointForm.description" rows="4" auto-resize class="w-full"
+          <Textarea aria-label="Description" v-model="pointForm.description" rows="4" auto-resize class="w-full"
             placeholder="What this test verifies and how…" />
         </div>
         <Message v-if="pointErr" severity="error" :closable="false">{{ pointErr }}</Message>

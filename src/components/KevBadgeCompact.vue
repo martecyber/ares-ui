@@ -22,7 +22,7 @@ function open() {
 </script>
 
 <template>
-  <span
+  <span v-press
     v-if="kevListed"
     class="kev-badge-compact"
     v-tooltip.top="tooltip"

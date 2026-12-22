@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import { useRowLink } from '@/composables/useRowLink';
 import { byId } from '@/api/entity-refs';
 import { projectRef, projectIdFromRef } from '@/api/project-refs';
@@ -570,10 +571,10 @@ onMounted(load);
               </dd>
 
               <dt>Detected</dt>
-              <dd>{{ detection.createdAt.slice(0, 10) }}</dd>
+              <dd>{{ fmtDate(detection.createdAt) }}</dd>
 
               <dt>Last modified</dt>
-              <dd>{{ detection.updatedAt ? detection.updatedAt.slice(0, 10) : '—' }}</dd>
+              <dd>{{ detection.updatedAt ? fmtDate(detection.updatedAt) : '—' }}</dd>
             </dl>
           </div>
         </div>
@@ -740,13 +741,13 @@ onMounted(load);
       <div style="display:flex; flex-direction:column; gap:1rem; padding-top:0.5rem;">
         <div>
           <label class="ares-field-label">New status</label>
-          <Select v-model="newStatus" :options="allowedNextStatuses"
+          <Select aria-label="New status" v-model="newStatus" :options="allowedNextStatuses"
             option-label="label" option-value="value" style="width:100%;"
             placeholder="Select a destination status" />
         </div>
         <div>
           <label class="ares-field-label">Note <span style="font-weight:400; color:var(--ares-text-muted);">(optional)</span></label>
-          <Textarea v-model="statusNote" class="ares-textarea" style="width:100%;" rows="3"
+          <Textarea aria-label="Note" v-model="statusNote" class="ares-textarea" style="width:100%;" rows="3"
             placeholder="Justification, evidence link, ticket reference…" />
         </div>
         <div style="display:flex; justify-content:flex-end; gap:0.5rem;">

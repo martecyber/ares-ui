@@ -284,7 +284,7 @@ function initials(displayName: string | null, email: string | null): string {
       <div style="display:flex; align-items:center; gap:0.75rem; min-width:0;">
         <Button icon="pi pi-arrow-left" severity="secondary" text @click="router.push({ name: 'organization-project-research-board-list', params: { orgSlug: orgSlug(orgId), projectRef: projectRef(projectId) } })" aria-label="Back" />
         <div>
-          <span v-if="!editingTitle" class="ares-page-title" style="display:flex; align-items:center; gap:0.5rem; cursor:text;" @click="!isArchived && (editingTitle = true)">
+          <span v-press v-if="!editingTitle" class="ares-page-title" style="display:flex; align-items:center; gap:0.5rem; cursor:text;" @click="!isArchived && (editingTitle = true)">
             {{ board?.title ?? 'Research Board' }}
             <i v-if="!isArchived" class="pi pi-pencil" style="font-size:max(var(--ares-min-text), 0.7rem); opacity:0.5;" />
           </span>
@@ -318,9 +318,9 @@ function initials(displayName: string | null, email: string | null): string {
                 v-if="!isArchived && (isSelfMember(m.userId) || isLeadOrAdmin)"
                 class="rb-avatar-remove" v-tooltip.top="'Remove'"
                 @click="removeMember(m.userId)"
-              ><i class="pi pi-times" /></button>
+               aria-label="Remove"><i class="pi pi-times" /></button>
             </div>
-            <button v-if="!isArchived" class="rb-avatar rb-avatar--add" v-tooltip.top="'Add member'" @click="openMemberPopover">
+            <button v-if="!isArchived" class="rb-avatar rb-avatar--add" v-tooltip.top="'Add member'" @click="openMemberPopover" aria-label="Add member">
               <i class="pi pi-plus" />
             </button>
           </div>
@@ -342,7 +342,7 @@ function initials(displayName: string | null, email: string | null): string {
 
         <div v-if="!isArchived" class="rbp-resolve-row">
           <Button label="No affection" severity="secondary" size="small" :loading="resolving" @click="markNotAffected" />
-          <Button label="Escalate to Finding" icon="pi pi-arrow-up-right" size="small" :loading="resolving" @click="showEscalateDialog = true" />
+          <Button label="Escalate to finding" icon="pi pi-arrow-up-right" size="small" :loading="resolving" @click="showEscalateDialog = true" />
         </div>
       </div>
 
@@ -387,8 +387,8 @@ function initials(displayName: string | null, email: string | null): string {
                 <span class="rbp-det-row-sub">{{ d.assetIdentifier ?? 'No asset' }} · #{{ d.id }}</span>
               </div>
               <span v-if="!isArchived" class="rbp-det-row-actions">
-                <i class="pi pi-arrow-right-arrow-left" v-tooltip.top="'Move to another board'" @click.stop="openMovePopover($event, d.id)" />
-                <i class="pi pi-trash" v-tooltip.top="'Remove'" @click.stop="removeDetection(d.id)" />
+                <i v-press class="pi pi-arrow-right-arrow-left" v-tooltip.top="'Move to another board'" @click.stop="openMovePopover($event, d.id)" />
+                <i v-press class="pi pi-trash" v-tooltip.top="'Remove'" @click.stop="removeDetection(d.id)" />
               </span>
             </button>
             <p v-if="aqlSearching" class="rbp-det-empty">Searching…</p>

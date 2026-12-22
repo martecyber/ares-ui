@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import { ref, computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { findingTemplatesApi } from '@/api/finding-templates';
@@ -349,7 +350,7 @@ onMounted(async () => {
           <div class="ares-card" style="padding:0;">
             <div class="ares-card-section-header">
               <span class="section-header-label">
-                Priorization
+                Prioritization
                 <span v-if="template.scores?.length" class="section-badge">{{ template.scores.length }}</span>
               </span>
               <Button icon="pi pi-plus" size="small" severity="secondary" text v-tooltip.left="'Add score'"
@@ -419,10 +420,10 @@ onMounted(async () => {
               </dd>
 
               <dt>Created</dt>
-              <dd>{{ template.createdAt.slice(0, 10) }}</dd>
+              <dd>{{ fmtDate(template.createdAt) }}</dd>
 
               <dt>Last modified</dt>
-              <dd>{{ template.updatedAt ? template.updatedAt.slice(0, 10) : '—' }}</dd>
+              <dd>{{ template.updatedAt ? fmtDate(template.updatedAt) : '—' }}</dd>
             </dl>
           </div>
         </div>

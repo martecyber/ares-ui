@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import AresEmptyState from '@/components/AresEmptyState.vue';
 import { useRowLink } from '@/composables/useRowLink';
 import { projectRef } from '@/api/project-refs';
@@ -232,7 +233,7 @@ defineExpose({ reload: load });
     </div>
 
     <div v-else class="ares-card" style="padding:0; overflow:hidden;">
-      <table class="ares-table">
+      <table class="ares-table ares-table--rows">
         <thead>
           <tr>
             <th>
@@ -261,7 +262,7 @@ defineExpose({ reload: load });
         </thead>
         <tbody>
           <tr v-for="wf in processed" :key="wf.id" style="cursor:pointer;" @click="rowClick($event, editorRoute(wf.id))">
-            <td>
+            <td data-cell="title">
               <div style="font-weight:500; display:flex; align-items:center; gap:0.4rem;">
                 <RouterLink class="row-link" :to="editorRoute(wf.id)">{{ wf.name }}</RouterLink>
                 <i v-if="wf.locked" class="pi pi-lock" style="font-size:0.75rem; color:var(--ares-text-muted);"
@@ -269,12 +270,12 @@ defineExpose({ reload: load });
               </div>
               <div v-if="wf.description" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin-top:0.1rem;">{{ wf.description }}</div>
             </td>
-            <td><StatusCheckIcon :status="statusIcon(wf.status)" :tooltip="statusLabel(wf.status)" /></td>
-            <td style="font-size:0.8rem; color:var(--ares-text-muted);">
+            <td data-cell="status"><StatusCheckIcon :status="statusIcon(wf.status)" :tooltip="statusLabel(wf.status)" /></td>
+            <td data-cell="meta" data-label="Triggers" style="font-size:0.8rem; color:var(--ares-text-muted);">
               {{ wf.triggers.map(t => t.triggerType).join(', ') || 'none' }}
             </td>
-            <td style="font-size:0.8rem; color:var(--ares-text-muted);">{{ wf.updatedAt.slice(0, 10) }}</td>
-            <td>
+            <td data-cell="meta" data-label="Updated" style="font-size:0.8rem; color:var(--ares-text-muted);">{{ fmtDate(wf.updatedAt) }}</td>
+            <td data-cell="actions">
               <div v-if="wf.locked" style="text-align:right; padding-right:0.75rem; font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);" @click.stop>
                 System
               </div>
@@ -300,11 +301,11 @@ defineExpose({ reload: load });
       <div style="display:flex; flex-direction:column; gap:1rem;">
         <div>
           <label class="ares-field-label">Name</label>
-          <InputText v-model="form.name" placeholder="e.g. Notify on P0 detections" style="width:100%;" />
+          <InputText aria-label="Name" v-model="form.name" placeholder="e.g. Notify on P0 detections" style="width:100%;" />
         </div>
         <div>
           <label class="ares-field-label">Description (optional)</label>
-          <Textarea v-model="form.description" rows="2" class="w-full" auto-resize />
+          <Textarea aria-label="Description (optional)" v-model="form.description" rows="2" class="w-full" auto-resize />
         </div>
         <p style="font-size:0.78rem; color:var(--ares-text-muted); margin:0;">
           Starts with a single manual-trigger node — build the rest of the graph in the editor.
@@ -327,7 +328,7 @@ defineExpose({ reload: load });
       <div v-else style="display:flex; flex-direction:column; gap:1rem;">
         <div>
           <label class="ares-field-label">Template</label>
-          <Select :model-value="templateForm.templateId" @update:model-value="onTemplatePicked"
+          <Select aria-label="Template" :model-value="templateForm.templateId" @update:model-value="onTemplatePicked"
             :options="templates" option-label="name" option-value="id" style="width:100%;" />
           <p v-if="selectedTemplate?.description" style="font-size:0.78rem; color:var(--ares-text-muted); margin:0.35rem 0 0;">
             {{ selectedTemplate.description }}
@@ -335,7 +336,7 @@ defineExpose({ reload: load });
         </div>
         <div>
           <label class="ares-field-label">Name</label>
-          <InputText v-model="templateForm.name" style="width:100%;" />
+          <InputText aria-label="Name" v-model="templateForm.name" style="width:100%;" />
         </div>
         <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
           <Button label="Cancel" severity="secondary" size="small" @click="showFromTemplate = false" />

@@ -95,12 +95,12 @@ onMounted(async () => {
     <form @submit.prevent="submit" style="display:flex; flex-direction:column; gap:1rem;">
       <div class="form-field">
         <label>Name *</label>
-        <InputText v-model="form.name" required placeholder="e.g. Web Pentest Q2 2025" class="w-full" />
+        <InputText aria-label="Name" v-model="form.name" required placeholder="e.g. Web Pentest Q2 2025" class="w-full" />
       </div>
 
       <div class="form-field">
         <label>Type *</label>
-        <Select
+        <Select aria-label="Type"
           v-model="form.typeId"
           :options="groupedTypeOptions"
           option-group-label="label"
@@ -119,11 +119,11 @@ onMounted(async () => {
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
         <div class="form-field">
           <label>Start date</label>
-          <DatePicker v-model="form.startDate" date-format="yy-mm-dd" placeholder="yyyy-mm-dd" :first-day-of-week="1" class="w-full" />
+          <DatePicker aria-label="Start date" v-model="form.startDate" date-format="yy-mm-dd" placeholder="yyyy-mm-dd" :first-day-of-week="1" class="w-full" />
         </div>
         <div class="form-field">
           <label>End date</label>
-          <DatePicker v-model="form.endDate" date-format="yy-mm-dd" placeholder="yyyy-mm-dd" :first-day-of-week="1" class="w-full" />
+          <DatePicker aria-label="End date" v-model="form.endDate" date-format="yy-mm-dd" placeholder="yyyy-mm-dd" :first-day-of-week="1" class="w-full" />
         </div>
       </div>
 

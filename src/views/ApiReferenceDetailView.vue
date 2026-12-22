@@ -73,6 +73,8 @@ function download() {
 /* Swagger UI only ships a light theme */
 .api-reference__swagger { background: #fff; border-radius: var(--ares-radius); color-scheme: light; }
 .api-reference__swagger:empty { display: none; }
+/* inverting keeps its method colours recognisable and needs no per-class overrides */
+:global([data-theme="dark"] .api-reference__swagger) { filter: invert(0.88) hue-rotate(180deg); }
 .api-reference__swagger :deep(.information-container) { display: none; }
 @media (max-width: 767px) {
   .api-reference__header { flex-direction: column; }

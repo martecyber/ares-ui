@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import { confirmDialog } from '@/composables/useConfirmDialog';
 import { projectIdFromRef } from '@/api/project-refs';
 import { computed, onMounted, ref } from 'vue';
@@ -78,7 +79,7 @@ function kindLabel(kind: string): string {
 
 function formatDate(iso: string | null | undefined): string {
   if (!iso) return '—';
-  return new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  return fmtDate(iso);
 }
 
 function displayCreatedAt(s: { source: string; createdAt: string; platformCreatedAt: string | null }): string {
@@ -245,7 +246,7 @@ onMounted(() => {
             </tr>
           </thead>
           <tbody>
-            <tr v-for="s in outScopeEntries" :key="s.id" style="opacity:0.75;">
+            <tr v-for="s in outScopeEntries" :key="s.id">
               <td data-cell="priority"><span :style="kindTagStyle(s.kind)">{{ kindLabel(s.kind) }}</span></td>
               <td data-cell="title" style="font-family:monospace; font-size:0.82rem;">{{ s.value }}</td>
               <td data-cell="meta" data-label="Notes" style="color:var(--ares-text-muted); font-size:0.82rem; white-space:pre-line;">{{ s.notes ?? '—' }}</td>

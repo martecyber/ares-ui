@@ -224,7 +224,7 @@ function roleColor(code: string) {
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
           <div class="form-field">
             <label>Code * <span style="font-size:max(var(--ares-min-text), 0.7rem); color:var(--ares-text-muted);">(UPPERCASE_SNAKE)</span></label>
-            <InputText
+            <InputText aria-label="Code"
               :value="createForm.code"
               placeholder="e.g. AUDITOR"
               class="w-full"
@@ -234,20 +234,20 @@ function roleColor(code: string) {
           </div>
           <div class="form-field">
             <label>Name *</label>
-            <InputText v-model="createForm.name" placeholder="Display name" class="w-full" />
+            <InputText aria-label="Name" v-model="createForm.name" placeholder="Display name" class="w-full" />
           </div>
         </div>
 
         <div class="form-field">
           <label>Description</label>
-          <Textarea v-model="createForm.description" placeholder="What this role grants…" class="w-full" rows="2" auto-resize />
+          <Textarea aria-label="Description" v-model="createForm.description" placeholder="What this role grants…" class="w-full" rows="2" auto-resize />
         </div>
 
         <!-- Permission picker -->
         <div class="form-field">
           <label>Permissions</label>
           <div style="border:1px solid var(--ares-border); border-radius:var(--ares-radius); background:var(--ares-bg); max-height:14rem; overflow-y:auto;">
-            <div
+            <div v-press
               v-for="perm in allPermissions"
               :key="perm.id"
               style="display:flex; align-items:flex-start; gap:0.6rem; padding:0.4rem 0.7rem; cursor:pointer; border-bottom:1px solid color-mix(in srgb, var(--ares-border) 50%, transparent);"
@@ -311,7 +311,7 @@ function roleColor(code: string) {
                 style="background:none; border:none; cursor:pointer; padding:0; display:flex; align-items:center; color:var(--ares-text-muted); line-height:1;"
                 :disabled="editSaving"
                 @click="removePermission(code)"
-              ><i class="pi pi-times" style="font-size:max(var(--ares-min-text), 0.6rem);" /></button>
+               aria-label="Close"><i class="pi pi-times" style="font-size:max(var(--ares-min-text), 0.6rem);" /></button>
             </span>
             <span v-if="!selectedRole.permissionCodes.length" style="font-size:0.75rem; color:var(--ares-text-muted); font-style:italic; align-self:center;">None assigned.</span>
           </div>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import { useRowLink } from '@/composables/useRowLink';
 import { computed } from 'vue';
 import { type RouteLocationRaw } from 'vue-router';
@@ -182,7 +183,7 @@ const colspan = computed(() => {
           <slot name="extra-cell" :asset="(a as Asset)" />
           <td data-cell="extra" @click.stop><TagChipList :tags="a.tags" /></td>
           <td data-cell="meta"><code style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">{{ a.code }}</code></td>
-          <td data-cell="extra" style="font-size:0.8rem; color:var(--ares-text-muted);">{{ a.createdAt.slice(0, 10) }}</td>
+          <td data-cell="extra" style="font-size:0.8rem; color:var(--ares-text-muted);">{{ fmtDate(a.createdAt) }}</td>
           <td data-cell="actions" v-if="editable" @click.stop>
             <slot name="row-action" :asset="(a as Asset)" />
           </td>

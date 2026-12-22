@@ -388,7 +388,7 @@ const activeCount = computed(() => rules.value.filter((r) => r.enabled).length);
         action-label="Add rule" @action="openCreate" />
 
       <div v-else class="ares-table-wrap">
-        <table class="ares-table">
+        <table class="ares-table ares-table--rows">
           <thead>
             <tr>
               <th style="width:180px;">Type</th>
@@ -400,15 +400,15 @@ const activeCount = computed(() => rules.value.filter((r) => r.enabled).length);
           </thead>
           <tbody>
             <tr v-for="r in rules" :key="r.id">
-              <td data-label="Type">
+              <td data-cell="title">
                 {{ RULE_TYPE_LABELS[r.ruleType] }}
               </td>
-              <td data-label="Summary" style="font-family:monospace; font-size:0.82rem;">{{ ruleSummary(r) }}</td>
-              <td data-label="Note" style="color:var(--ares-text-muted); font-size:0.82rem;">{{ r.note ?? '—' }}</td>
-              <td data-label="Enabled" style="text-align:center;">
+              <td data-cell="meta" data-label="Summary" style="font-family:monospace; font-size:0.82rem;">{{ ruleSummary(r) }}</td>
+              <td data-cell="meta" data-label="Note" style="color:var(--ares-text-muted); font-size:0.82rem;">{{ r.note ?? '—' }}</td>
+              <td data-cell="meta" data-label="Enabled" style="text-align:center;">
                 <ToggleSwitch :modelValue="r.enabled" @update:modelValue="toggleEnabled(r)" />
               </td>
-              <td data-actions style="text-align:right;">
+              <td data-cell="actions" style="text-align:right;">
                 <div style="display:flex; gap:0.25rem; justify-content:flex-end;">
                   <Button icon="pi pi-pencil" size="small" text severity="secondary" @click="openEdit(r)" aria-label="Edit" />
                   <Button icon="pi pi-trash"  size="small" text severity="danger"     @click="deleteRule(r.id)" aria-label="Delete" />
@@ -441,7 +441,7 @@ const activeCount = computed(() => rules.value.filter((r) => r.enabled).length);
         <!-- Rule type — locked when editing -->
         <div class="ares-form-field">
           <label class="ares-form-label">Type</label>
-          <Select
+          <Select aria-label="Type"
             v-model="formType"
             :options="RULE_TYPE_OPTIONS"
             option-label="label"
@@ -456,11 +456,11 @@ const activeCount = computed(() => rules.value.filter((r) => r.enabled).length);
           <div style="display:flex; gap:0.75rem;">
             <div class="ares-form-field" style="flex:1;">
               <label class="ares-form-label">From</label>
-              <DatePicker v-model="twStartTime" timeOnly :showSeconds="false" hourFormat="24" fluid />
+              <DatePicker aria-label="From" v-model="twStartTime" timeOnly :showSeconds="false" hourFormat="24" fluid />
             </div>
             <div class="ares-form-field" style="flex:1;">
               <label class="ares-form-label">To</label>
-              <DatePicker v-model="twEndTime" timeOnly :showSeconds="false" hourFormat="24" fluid />
+              <DatePicker aria-label="To" v-model="twEndTime" timeOnly :showSeconds="false" hourFormat="24" fluid />
             </div>
           </div>
           <div style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin-top:-0.25rem;">
@@ -490,47 +490,47 @@ const activeCount = computed(() => rules.value.filter((r) => r.enabled).length);
         <template v-else-if="formType === 'rate_limit'">
           <div class="ares-form-field">
             <label class="ares-form-label">Unit</label>
-            <Select v-model="rlUnit" :options="RATE_UNIT_OPTIONS" option-label="label" option-value="value" style="width:100%;" />
+            <Select aria-label="Unit" v-model="rlUnit" :options="RATE_UNIT_OPTIONS" option-label="label" option-value="value" style="width:100%;" />
           </div>
           <div class="ares-form-field">
             <label class="ares-form-label">Max requests</label>
-            <InputNumber v-model="rlValue" :min="1" style="width:100%;" />
+            <InputNumber aria-label="Max requests" v-model="rlValue" :min="1" style="width:100%;" />
           </div>
         </template>
 
         <template v-else-if="formType === 'required_header'">
           <div class="ares-form-field">
             <label class="ares-form-label">Header name</label>
-            <InputText v-model="rhName" placeholder="X-Custom-Header" style="width:100%;" />
+            <InputText aria-label="Header name" v-model="rhName" placeholder="X-Custom-Header" style="width:100%;" />
           </div>
           <div class="ares-form-field">
             <label class="ares-form-label">Header value</label>
-            <InputText v-model="rhValue" placeholder="secret-value" style="width:100%;" />
+            <InputText aria-label="Header value" v-model="rhValue" placeholder="secret-value" style="width:100%;" />
           </div>
         </template>
 
         <template v-else-if="formType === 'required_user_agent'">
           <div class="ares-form-field">
             <label class="ares-form-label">User-Agent string</label>
-            <InputText v-model="ruaValue" placeholder="Mozilla/5.0 ..." style="width:100%;" />
+            <InputText aria-label="User-Agent string" v-model="ruaValue" placeholder="Mozilla/5.0 ..." style="width:100%;" />
           </div>
         </template>
 
         <template v-else-if="formType === 'severity_override'">
           <div class="ares-form-field">
             <label class="ares-form-label">Vulnerability type</label>
-            <InputText v-model="soVulnType" placeholder="e.g. SQLi, XSS, IDOR..." style="width:100%;" />
+            <InputText aria-label="Vulnerability type" v-model="soVulnType" placeholder="e.g. SQLi, XSS, IDOR..." style="width:100%;" />
           </div>
           <div class="ares-form-field">
             <label class="ares-form-label">Forced priority</label>
-            <Select v-model="soSeverity" :options="SEVERITY_OPTIONS" option-label="label" option-value="value" style="width:100%;" />
+            <Select aria-label="Forced priority" v-model="soSeverity" :options="SEVERITY_OPTIONS" option-label="label" option-value="value" style="width:100%;" />
           </div>
         </template>
 
         <template v-else-if="formType === 'max_concurrency'">
           <div class="ares-form-field">
             <label class="ares-form-label">Max threads / concurrency</label>
-            <InputNumber v-model="mcValue" :min="1" :max="1000" style="width:100%;" />
+            <InputNumber aria-label="Max threads / concurrency" v-model="mcValue" :min="1" :max="1000" style="width:100%;" />
             <div style="font-size:0.75rem; color:var(--ares-text-muted); margin-top:0.3rem;">
               Applied to: nuclei (-c), httpx (-threads), naabu (-c), ffuf (-t), katana (-c), subfinder (-t), dnsx (-t).
             </div>
@@ -540,7 +540,7 @@ const activeCount = computed(() => rules.value.filter((r) => r.enabled).length);
         <template v-else-if="formType === 'excluded_vuln_type'">
           <div class="ares-form-field">
             <label class="ares-form-label">Vulnerability type</label>
-            <InputText v-model="evtVulnType" placeholder="e.g. Clickjacking, Self-XSS, CSRF…" style="width:100%;" />
+            <InputText aria-label="Vulnerability type" v-model="evtVulnType" placeholder="e.g. Clickjacking, Self-XSS, CSRF…" style="width:100%;" />
             <div style="font-size:0.75rem; color:var(--ares-text-muted); margin-top:0.3rem;">
               Stored for reference — not automatically applied to findings in v1.
             </div>
@@ -577,7 +577,7 @@ const activeCount = computed(() => rules.value.filter((r) => r.enabled).length);
 
         <div class="ares-form-field">
           <label class="ares-form-label">Note (optional)</label>
-          <Textarea v-model="formNote" rows="2" style="width:100%;" placeholder="Context or justification..." />
+          <Textarea aria-label="Note (optional)" v-model="formNote" rows="2" style="width:100%;" placeholder="Context or justification..." />
         </div>
 
         <div style="display:flex; align-items:center; gap:0.5rem;">

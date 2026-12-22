@@ -29,7 +29,7 @@ function go() {
 </script>
 
 <template>
-  <div class="ares-stat-card aql-count-widget" :class="{ clickable: !!target && !loading && !error }" @click="!loading && !error && go()">
+  <div v-press class="ares-stat-card aql-count-widget" :class="{ clickable: !!target && !loading && !error }" @click="!loading && !error && go()">
     <div class="ares-stat-label">{{ widget.title || entity }}</div>
     <WidgetLoading v-if="loading" />
     <div v-else-if="error" class="widget-error" v-tooltip.top="error">

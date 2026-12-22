@@ -412,7 +412,7 @@ function cweUsageTag(usage: string): BadgeSeverity {
             <div class="results-list">
               <div v-if="cweLoading" class="list-hint">Searching…</div>
               <div v-else-if="!cweResults.length" class="list-hint">No results</div>
-              <div
+              <div v-press
                 v-for="entry in cweResults"
                 :key="entry.id"
                 class="result-row"
@@ -485,7 +485,7 @@ function cweUsageTag(usage: string): BadgeSeverity {
             <div class="results-list">
               <div v-if="capecLoading" class="list-hint">Searching…</div>
               <div v-else-if="!capecResults.length" class="list-hint">No results</div>
-              <div
+              <div v-press
                 v-for="entry in capecResults"
                 :key="entry.id"
                 class="result-row"
@@ -557,7 +557,7 @@ function cweUsageTag(usage: string): BadgeSeverity {
             <div class="results-list">
               <div v-if="attackLoading" class="list-hint">Searching…</div>
               <div v-else-if="!attackResults.length" class="list-hint">No results</div>
-              <div
+              <div v-press
                 v-for="entry in attackResults"
                 :key="entry.id"
                 class="result-row"
@@ -615,7 +615,7 @@ function cweUsageTag(usage: string): BadgeSeverity {
               <div v-else-if="!owaspResults.length" class="list-hint">No results</div>
               <template v-for="group in owaspByYear" :key="group.year">
                 <div class="owasp-year-header">Top 10 · {{ group.year }}</div>
-                <div
+                <div v-press
                   v-for="entry in group.entries"
                   :key="entry.id"
                   class="result-row"
@@ -672,7 +672,7 @@ function cweUsageTag(usage: string): BadgeSeverity {
               <div v-if="cveLoading" class="list-hint">Searching…</div>
               <div v-else-if="!cveSearch.trim() && !cveResults.length" class="list-hint">Type a CVE-ID or keyword to search.</div>
               <div v-else-if="!cveResults.length" class="list-hint">No results</div>
-              <div
+              <div v-press
                 v-for="entry in cveResults"
                 :key="entry.id"
                 class="result-row"

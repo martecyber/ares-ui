@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDateTime } from '@/utils/date';
 import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
 import { useRowLink } from '@/composables/useRowLink';
 import AppPagination from '@/components/AppPagination.vue';
@@ -26,7 +27,7 @@ const statsText = computed(() => {
   if (!stats.value) return null;
   const parts = [`${stats.value.total.toLocaleString()} entries`];
   if (stats.value.version) parts.push(`v${stats.value.version}`);
-  if (stats.value.lastSync) parts.push(`Last sync ${new Date(stats.value.lastSync).toLocaleString()}`);
+  if (stats.value.lastSync) parts.push(`Last sync ${fmtDateTime(stats.value.lastSync)}`);
   return parts.join(' · ');
 });
 
@@ -150,7 +151,7 @@ onMounted(() => { load(); loadStats(); });
       </div>
       <div v-if="stats.lastSync" class="ares-stat-chip">
         <span class="label">Last sync</span>
-        <span class="value">{{ new Date(stats.lastSync).toLocaleString() }}</span>
+        <span class="value">{{ fmtDateTime(stats.lastSync) }}</span>
       </div>
     </div>
 

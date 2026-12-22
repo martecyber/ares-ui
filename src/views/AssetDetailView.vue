@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate, fmtDateTime } from '@/utils/date';
 import { useRowLink } from '@/composables/useRowLink';
 import { entityIdFromRoute } from '@/api/entity-refs';
 import { byId } from '@/api/entity-refs';
@@ -475,7 +476,7 @@ function visibilityStateSeverity(s: string) {
 }
 
 function formatVisibilityTs(ts: string) {
-  return new Date(ts).toLocaleString();
+  return fmtDateTime(ts);
 }
 
 function relatedAssetRoute(relatedAssetId: number) {
@@ -623,7 +624,7 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
               <template v-if="projectId && scopeEntry">
                 <dt>Scope</dt>
                 <dd>
-                  <span
+                  <span v-press
                     :style="{ display: 'inline-flex', alignItems: 'center', gap: '0.2rem', cursor: auth.isClient ? 'default' : 'pointer' }"
                     v-tooltip="auth.isClient ? undefined : (scopeEntry.override ? 'Manual override — click to change' : 'Auto-classified — click to override')"
                     @click="openOverrideDialog"
@@ -656,9 +657,9 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
                 </dd>
               </template>
               <dt>Discovered</dt>
-              <dd>{{ asset.createdAt.slice(0, 10) }}</dd>
+              <dd>{{ fmtDate(asset.createdAt) }}</dd>
               <dt>Last modified</dt>
-              <dd>{{ asset.updatedAt ? asset.updatedAt.slice(0, 10) : '—' }}</dd>
+              <dd>{{ asset.updatedAt ? fmtDate(asset.updatedAt) : '—' }}</dd>
             </dl>
           </div>
         </div>
@@ -847,8 +848,8 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
                   <i v-else class="pi pi-wrench tool-icon-pi" />
                 </span>
               </td>
-              <td style="font-size:0.8rem; color:var(--ares-text-muted);">{{ new Date(s.firstSeenAt).toLocaleString() }}</td>
-              <td style="font-size:0.8rem; color:var(--ares-text-muted);">{{ new Date(s.lastSeenAt).toLocaleString() }}</td>
+              <td style="font-size:0.8rem; color:var(--ares-text-muted);">{{ fmtDateTime(s.firstSeenAt) }}</td>
+              <td style="font-size:0.8rem; color:var(--ares-text-muted);">{{ fmtDateTime(s.lastSeenAt) }}</td>
             </tr>
             <tr v-if="!toolSightings.length">
               <td colspan="3" class="ares-table-empty">No tool sightings recorded yet.</td>
@@ -867,8 +868,8 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
           <tbody>
             <tr v-for="p in sightingProjects" :key="p.projectId">
               <td>{{ p.projectName }}</td>
-              <td style="font-size:0.8rem; color:var(--ares-text-muted);">{{ new Date(p.firstSeenAt).toLocaleString() }}</td>
-              <td style="font-size:0.8rem; color:var(--ares-text-muted);">{{ new Date(p.lastSeenAt).toLocaleString() }}</td>
+              <td style="font-size:0.8rem; color:var(--ares-text-muted);">{{ fmtDateTime(p.firstSeenAt) }}</td>
+              <td style="font-size:0.8rem; color:var(--ares-text-muted);">{{ fmtDateTime(p.lastSeenAt) }}</td>
               <td>
                 <Button label="View in project" size="small" severity="secondary" text
                   @click="router.push({ name: 'organization-project-asset-detail', params: { orgSlug: orgSlug(orgId!), projectRef: projectRef(p.projectId), assetRef: byId(asset!.id) } })" />

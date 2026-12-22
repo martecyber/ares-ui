@@ -64,6 +64,7 @@ const routes: RouteRecordRaw[] = [
     path: '/',
     component: () => import('@/layouts/AppShell.vue'),
     children: [
+      { path: 'unavailable', name: 'load-error-detail', component: () => import('@/views/LoadErrorDetailView.vue') },
       { path: '', redirect: '/dashboard' },
       { path: 'dashboard', name: 'dashboard', component: () => import('@/views/DashboardView.vue') },
       { path: 'dashboard/presentations', name: 'dashboard-presentation-list', component: () => import('@/views/DashboardPresentationListView.vue') },
@@ -312,7 +313,10 @@ router.beforeEach(async (to) => {
       if (canonical !== to.params[entityParam]) {
         return { name: to.name!, params: { ...to.params, [entityParam]: canonical }, query: to.query, hash: to.hash };
       }
-    } catch {
+    } catch (e) {
+      const status = (e as { response?: { status?: number } })?.response?.status;
+      // only a real "no such thing" is a 404; anything else is worth another try
+      if (status !== 404 && to.name !== 'load-error-detail') return { name: 'load-error-detail', query: { next: to.fullPath } };
       return { name: 'not-found', params: { pathMatch: to.path.slice(1).split('/') } };
     }
   }

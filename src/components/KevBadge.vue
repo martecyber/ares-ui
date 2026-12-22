@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import { computed, ref } from 'vue';
 import Dialog from 'primevue/dialog';
 import Button from 'primevue/button';
@@ -42,13 +43,10 @@ const tooltip = computed(() => {
 
 const showModal = ref(false);
 
-function fmtDate(d: string | null | undefined) {
-  return d ? new Date(d).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
-}
 </script>
 
 <template>
-  <span
+  <span v-press
     v-if="status"
     class="kev-badge"
     :style="{ borderColor: meta.color, background: meta.color + '22', color: meta.color }"

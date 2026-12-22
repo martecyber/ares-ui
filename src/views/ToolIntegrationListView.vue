@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDateTime } from '@/utils/date';
 import AresErrorState from '@/components/AresErrorState.vue';
 import { toLoadError, type LoadError } from '@/utils/loadError';
 import { computed, onMounted, ref } from 'vue';
@@ -285,12 +286,12 @@ onMounted(load);
                 />
               </td>
               <td data-cell="meta" data-label="Last sync" style="font-size:0.8rem; color:var(--ares-text-muted);">
-                {{ i.lastSyncAt ? new Date(i.lastSyncAt).toLocaleString() : '—' }}
+                {{ i.lastSyncAt ? fmtDateTime(i.lastSyncAt) : '—' }}
               </td>
               <td data-cell="actions">
                 <div style="display:flex; gap:0.4rem; justify-content:flex-end;">
                   <Button icon="pi pi-wifi" size="small" severity="secondary" text
-                    :loading="testingId === i.id" v-tooltip.top="'Test Connection'" @click="testConnection(i)" aria-label="Test Connection" />
+                    :loading="testingId === i.id" v-tooltip.top="'Test connection'" @click="testConnection(i)" aria-label="Test connection" />
                   <Button icon="pi pi-pencil" size="small" severity="secondary" text
                     v-tooltip.top="'Edit'" @click="openEdit(i)" aria-label="Edit" />
                   <Button icon="pi pi-trash" size="small" severity="danger" text
@@ -317,12 +318,12 @@ onMounted(load);
                 />
               </td>
               <td data-cell="meta" data-label="Last sync" style="font-size:0.8rem; color:var(--ares-text-muted);">
-                {{ c.lastTestedAt ? new Date(c.lastTestedAt).toLocaleString() : '—' }}
+                {{ c.lastTestedAt ? fmtDateTime(c.lastTestedAt) : '—' }}
               </td>
               <td data-cell="actions">
                 <div style="display:flex; gap:0.4rem; justify-content:flex-end;">
                   <Button icon="pi pi-wifi" size="small" severity="secondary" text
-                    :loading="testingCaidoApiId === c.id" v-tooltip.top="'Test Connection'" @click="testCaidoApi(c)" aria-label="Test Connection" />
+                    :loading="testingCaidoApiId === c.id" v-tooltip.top="'Test connection'" @click="testCaidoApi(c)" aria-label="Test connection" />
                   <Button icon="pi pi-pencil" size="small" severity="secondary" text
                     v-tooltip.top="'Edit'" @click="openCaidoApiEdit(c)" aria-label="Edit" />
                   <Button icon="pi pi-trash" size="small" severity="danger" text
@@ -372,18 +373,18 @@ onMounted(load);
         </p>
         <div>
           <label class="ares-field-label">Label</label>
-          <InputText v-model="caidoApiLabel" placeholder="e.g. VPS Caido instance" style="width:100%;" />
+          <InputText aria-label="Label" v-model="caidoApiLabel" placeholder="e.g. VPS Caido instance" style="width:100%;" />
         </div>
         <div>
           <label class="ares-field-label">Caido base URL</label>
-          <InputText v-model="caidoApiBaseUrl" placeholder="http://10.0.0.5:8080" style="width:100%;" />
+          <InputText aria-label="Caido base URL" v-model="caidoApiBaseUrl" placeholder="http://10.0.0.5:8080" style="width:100%;" />
         </div>
         <div>
           <label class="ares-field-label">
             Access token
             <span v-if="caidoApiEditing" style="opacity:0.6; font-weight:400;"> (leave blank to keep current)</span>
           </label>
-          <Password v-model="caidoApiToken" :feedback="false" toggle-mask
+          <Password aria-label="Access token" v-model="caidoApiToken" :feedback="false" toggle-mask
             placeholder="Bearer token from Caido localStorage" input-class="w-full" style="width:100%;" />
           <div v-if="!caidoApiEditing" style="font-size:0.75rem; color:var(--ares-text-muted); margin-top:0.3rem;">
             Get it from Caido's browser: <code>JSON.parse(localStorage.CAIDO_AUTHENTICATION).accessToken</code>

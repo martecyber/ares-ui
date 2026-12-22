@@ -34,14 +34,6 @@ onMounted(async () => {
         <span class="project-identity-strip__label">Type</span>
         <span class="project-identity-strip__value">{{ project?.typeName ?? '—' }}</span>
       </div>
-      <div class="project-identity-strip__field">
-        <span class="project-identity-strip__label">Start</span>
-        <span class="project-identity-strip__value">{{ project?.startDate ? project.startDate.slice(0, 10) : '—' }}</span>
-      </div>
-      <div class="project-identity-strip__field">
-        <span class="project-identity-strip__label">End</span>
-        <span class="project-identity-strip__value">{{ project?.endDate ? project.endDate.slice(0, 10) : '—' }}</span>
-      </div>
     </div>
   </div>
 </template>

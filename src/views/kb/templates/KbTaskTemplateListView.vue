@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import AresEmptyState from '@/components/AresEmptyState.vue';
 import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
 import { ref, computed, onMounted } from 'vue';
@@ -187,7 +188,7 @@ onMounted(load);
     </template>
     <template v-else>
       <div class="ares-table-wrap">
-        <table class="ares-table ares-table--clickable">
+        <table class="ares-table ares-table--rows ares-table--clickable">
           <thead>
             <tr>
               <th style="width:36px;">
@@ -204,23 +205,23 @@ onMounted(load);
             <tr v-for="t in templates" :key="t.id"
               :class="{ 'row--selected': selectedIds.has(t.id) }"
               @click="openEdit(t)">
-              <td style="padding-right:0;" @click.stop>
+              <td data-cell="select" style="padding-right:0;" @click.stop>
                 <input type="checkbox" class="row-check" :checked="selectedIds.has(t.id)" :aria-label="`Select ${t.name}`" @change="toggleSelect(t.id, $event)" />
               </td>
-              <td data-label="Name"><button type="button" class="row-link" @click.stop="openEdit(t)">{{ t.name }}</button></td>
-              <td data-label="Tool">
+              <td data-cell="title"><button type="button" class="row-link" @click.stop="openEdit(t)">{{ t.name }}</button></td>
+              <td data-cell="meta" data-label="Tool">
                 <img v-if="toolIconSrc(t.tool)" :src="toolIconSrc(t.tool)"
                      :title="t.tool"
                      style="width:22px; height:22px; object-fit:contain; display:block;" />
                 <i v-else class="pi pi-wrench" style="font-size:1.1rem; color:var(--ares-text-muted);" />
               </td>
-              <td data-label="Description" style="color:var(--ares-text-muted); font-size:0.85rem;">
+              <td data-cell="meta" data-label="Description" style="color:var(--ares-text-muted); font-size:0.85rem;">
                 {{ t.description || '—' }}
               </td>
-              <td data-label="Updated" style="color:var(--ares-text-muted); font-size:0.8rem; white-space:nowrap;">
-                {{ new Date(t.updatedAt).toLocaleDateString() }}
+              <td data-cell="meta" data-label="Updated" style="color:var(--ares-text-muted); font-size:0.8rem; white-space:nowrap;">
+                {{ fmtDate(t.updatedAt) }}
               </td>
-              <td data-actions @click.stop style="text-align:right; padding-right:0.5rem;">
+              <td data-cell="actions" @click.stop style="text-align:right; padding-right:0.5rem;">
                 <div style="display:flex; gap:0.2rem; justify-content:flex-end;">
                   <Button icon="pi pi-download" text size="small" title="Export"
                     :loading="exportingId === t.id" @click="exportOne($event, t)" aria-label="Export" />

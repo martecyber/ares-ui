@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import AresErrorState from '@/components/AresErrorState.vue';
 import { toLoadError, type LoadError } from '@/utils/loadError';
 import { byId } from '@/api/entity-refs';
@@ -105,7 +106,7 @@ function onAvatarError(userId: number) { failedAvatars.value = new Set([...faile
                   <span class="rb-row-title">{{ b.title }}</span>
                   <span class="rb-row-sub">
                     {{ b.detectionCount }} detection{{ b.detectionCount !== 1 ? 's' : '' }}
-                    · updated {{ new Date(b.updatedAt).toLocaleDateString() }}
+                    · updated {{ fmtDate(b.updatedAt) }}
                   </span>
                 </div>
                 <div class="rb-row-members">
@@ -130,7 +131,7 @@ function onAvatarError(userId: number) { failedAvatars.value = new Set([...faile
                   <span class="rb-row-title">{{ b.title }}</span>
                   <span class="rb-row-sub">
                     {{ b.detectionCount }} detection{{ b.detectionCount !== 1 ? 's' : '' }}
-                    · archived {{ b.archivedAt ? new Date(b.archivedAt).toLocaleDateString() : '' }}
+                    · archived {{ b.archivedAt ? fmtDate(b.archivedAt) : '' }}
                   </span>
                 </div>
                 <span

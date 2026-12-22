@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
 import { computed, onMounted, ref, watch } from 'vue';
 import { usersApi, type UserSummary } from '@/api/users';
@@ -275,7 +276,7 @@ async function doResetPassword() {
                 </span>
               </td>
               <td data-cell="status"><AresBadge :value="user.status" :severity="statusSeverity(user.status)" /></td>
-              <td data-cell="meta" data-label="Created">{{ new Date(user.createdAt).toLocaleDateString() }}</td>
+              <td data-cell="meta" data-label="Created">{{ fmtDate(user.createdAt) }}</td>
               <td data-cell="actions">
                 <div style="display:flex; gap:0.25rem;">
                   <Button icon="pi pi-pencil" text size="small" severity="secondary" v-tooltip.left="'Edit'" @click="openEdit(user)" aria-label="Edit" />
@@ -312,7 +313,7 @@ async function doResetPassword() {
       <div style="display:flex; flex-direction:column; gap:0.9rem;">
         <div>
           <label class="reset-label">New password</label>
-          <InputText
+          <InputText aria-label="New password"
             v-model="newPassword"
             type="password"
             style="width:100%;"
@@ -323,7 +324,7 @@ async function doResetPassword() {
         </div>
         <div>
           <label class="reset-label">Confirm new password</label>
-          <InputText
+          <InputText aria-label="Confirm new password"
             v-model="confirmPassword"
             type="password"
             style="width:100%;"

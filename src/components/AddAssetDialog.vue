@@ -111,23 +111,23 @@ async function onSubmit() {
     <form style="display:flex; flex-direction:column; gap:0.85rem; padding-top:0.5rem;" @submit.prevent="onSubmit">
       <div>
         <label class="form-label">Type</label>
-        <Select v-model="form.type" :options="TYPE_OPTIONS" option-label="label" option-value="value" class="w-full" />
+        <Select aria-label="Type" v-model="form.type" :options="TYPE_OPTIONS" option-label="label" option-value="value" class="w-full" />
       </div>
 
       <!-- Service: structured host/port/protocol instead of a free-text identifier -->
       <template v-if="isService">
         <div>
           <label class="form-label">Host / IP</label>
-          <InputText v-model="form.svcHost" placeholder="e.g. 192.168.1.1" class="w-full" autofocus />
+          <InputText aria-label="Host / IP" v-model="form.svcHost" placeholder="e.g. 192.168.1.1" class="w-full" autofocus />
         </div>
         <div style="display:flex; gap:0.75rem;">
           <div style="flex:1;">
             <label class="form-label">Port</label>
-            <InputText v-model="form.svcPort" placeholder="e.g. 443" class="w-full" />
+            <InputText aria-label="Port" v-model="form.svcPort" placeholder="e.g. 443" class="w-full" />
           </div>
           <div style="flex:1;">
             <label class="form-label">Protocol</label>
-            <Select v-model="form.svcProtocol" :options="PROTOCOL_OPTIONS" class="w-full" />
+            <Select aria-label="Protocol" v-model="form.svcProtocol" :options="PROTOCOL_OPTIONS" class="w-full" />
           </div>
         </div>
         <p v-if="formatError" class="form-error">{{ formatError }}</p>
@@ -167,7 +167,7 @@ async function onSubmit() {
 
       <div v-if="!isHost">
         <label class="form-label">Display name <span class="form-optional">(optional)</span></label>
-        <InputText v-model="form.displayName" maxlength="200"
+        <InputText aria-label="Display name" v-model="form.displayName" maxlength="200"
           :placeholder="isNetwork ? 'e.g. Office LAN, DMZ, Management' : 'e.g. Main mail server'" class="w-full" />
       </div>
 
@@ -175,11 +175,11 @@ async function onSubmit() {
       <template v-if="isHost">
         <div>
           <label class="form-label">Subtype</label>
-          <Select v-model="form.hostSubtype" :options="SUBTYPE_OPTIONS" option-label="label" option-value="value" class="w-full" />
+          <Select aria-label="Subtype" v-model="form.hostSubtype" :options="SUBTYPE_OPTIONS" option-label="label" option-value="value" class="w-full" />
         </div>
         <div>
           <label class="form-label">Hostname <span class="form-optional">(optional)</span></label>
-          <InputText v-model="form.hostHostname" placeholder="e.g. web01.internal" class="w-full" />
+          <InputText aria-label="Hostname" v-model="form.hostHostname" placeholder="e.g. web01.internal" class="w-full" />
         </div>
       </template>
 

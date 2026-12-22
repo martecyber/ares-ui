@@ -7,6 +7,7 @@ import {
 } from '@/api/third-party';
 import { SCOPE_KIND_META } from '@/api/projects';
 import Button from 'primevue/button';
+import Dialog from 'primevue/dialog';
 import InputText from 'primevue/inputtext';
 import Textarea from 'primevue/textarea';
 import Select from 'primevue/select';
@@ -235,7 +236,7 @@ onMounted(load);
         <input v-model="searchQ" @input="onSearchInput"
           placeholder="Search value or notes…" class="wl-search-input" />
         <button v-if="searchQ" class="wl-search-clear"
-          @click="searchQ = ''; page = 0; load()">
+          @click="searchQ = ''; page = 0; load()" aria-label="Close">
           <i class="pi pi-times" />
         </button>
       </div>
@@ -246,7 +247,7 @@ onMounted(load);
 
     <!-- Table -->
     <div class="ares-table-wrap">
-      <table class="ares-table">
+      <table class="ares-table ares-table--rows">
         <thead>
           <tr>
             <th style="width:120px;">
@@ -288,18 +289,18 @@ onMounted(load);
             </td>
           </tr>
           <tr v-for="entry in entries" :key="entry.id" :class="{ 'row-disabled': !entry.enabled }">
-            <td><span :style="kindTagStyle(entry.kind)">{{ kindLabel(entry.kind) }}</span></td>
-            <td class="mono">{{ entry.value }}</td>
-            <td><span class="cat-badge">{{ categoryLabel(entry.category) }}</span></td>
-            <td class="notes-cell">{{ entry.notes ?? '—' }}</td>
-            <td style="text-align:center;">
+            <td data-cell="title"><span :style="kindTagStyle(entry.kind)">{{ kindLabel(entry.kind) }}</span></td>
+            <td data-cell="meta" data-label="Value" class="mono">{{ entry.value }}</td>
+            <td data-cell="meta" data-label="Category"><span class="cat-badge">{{ categoryLabel(entry.category) }}</span></td>
+            <td data-cell="meta" data-label="Notes" class="notes-cell">{{ entry.notes ?? '—' }}</td>
+            <td data-cell="meta" data-label="Enabled" style="text-align:center;">
               <Button :icon="entry.enabled ? 'pi pi-check-circle' : 'pi pi-times-circle'"
                 text size="small"
                 :severity="entry.enabled ? 'success' : 'secondary'"
                 :title="entry.enabled ? 'Disable' : 'Enable'"
                 @click="toggle(entry)" :aria-label="entry.enabled ? 'Disable' : 'Enable'" />
             </td>
-            <td>
+            <td data-cell="actions">
               <div style="display:flex; gap:0.1rem; justify-content:flex-end;">
                 <Button icon="pi pi-pencil" text size="small" title="Edit" @click="openEdit(entry)" aria-label="Edit" />
                 <Button icon="pi pi-trash" text size="small" severity="danger" title="Delete"
@@ -319,23 +320,19 @@ onMounted(load);
       @prev="page--; load()" @next="page++; load()" @go="page = $event; load()" />
 
     <!-- Create / Edit dialog -->
-    <div v-if="showForm" class="wl-dialog-overlay" @click.self="cancelForm">
-      <div class="wl-dialog" style="width:500px;">
-        <div class="wl-dialog-header">
-          <h3>{{ editing ? 'Edit entry' : 'Add entry' }}</h3>
-          <button class="wl-dialog-close" @click="cancelForm"><i class="pi pi-times" /></button>
-        </div>
-        <div class="wl-dialog-body">
+    <Dialog :visible="showForm" :header="editing ? 'Edit entry' : 'Add entry'" modal
+      :style="{ width: '500px', maxWidth: 'calc(100vw - 2rem)' }" @update:visible="$event || cancelForm()">
+        <div class="tp-dialog-body">
           <div v-if="formErr" class="ares-alert ares-alert--error">{{ formErr }}</div>
 
           <div class="ares-field-row">
             <label class="ares-field-label">Type <span style="color:var(--ares-tone-red);">*</span></label>
-            <Select v-model="form.kind" :options="kindOptions"
+            <Select aria-label="Type" v-model="form.kind" :options="kindOptions"
               option-label="label" option-value="value" style="width:100%;" />
           </div>
           <div class="ares-field-row">
             <label class="ares-field-label">Value <span style="color:var(--ares-tone-red);">*</span></label>
-            <InputText v-if="editing" v-model="form.value" placeholder="e.g. *.twitter.com" style="width:100%;"
+            <InputText aria-label="Value" v-if="editing" v-model="form.value" placeholder="e.g. *.twitter.com" style="width:100%;"
               @keydown.enter="save" />
             <template v-else>
               <Textarea v-model="form.value" rows="3" auto-resize
@@ -345,21 +342,20 @@ onMounted(load);
           </div>
           <div class="ares-field-row">
             <label class="ares-field-label">Category</label>
-            <Select v-model="form.category" :options="categoryOptions"
+            <Select aria-label="Category" v-model="form.category" :options="categoryOptions"
               option-label="label" option-value="value" style="width:100%;" />
           </div>
           <div class="ares-field-row">
             <label class="ares-field-label">Notes</label>
-            <InputText v-model="form.notes" placeholder="Optional description" style="width:100%;" />
+            <InputText aria-label="Notes" v-model="form.notes" placeholder="Optional description" style="width:100%;" />
           </div>
         </div>
-        <div class="wl-dialog-footer">
+      <template #footer>
           <Button label="Cancel" severity="secondary" size="small" @click="cancelForm" />
           <Button :label="editing ? 'Save' : 'Create'" icon="pi pi-check" size="small"
             :loading="saving" :disabled="!form.value.trim()" @click="save" />
-        </div>
-      </div>
-    </div>
+      </template>
+    </Dialog>
   </div>
 </template>
 
@@ -422,31 +418,7 @@ onMounted(load);
 }
 
 /* ── Dialog ──────────────────────────────────── */
-.wl-dialog-overlay {
-  position: fixed; inset: 0; background: rgba(0,0,0,0.5);
-  z-index: 1000; display: flex; align-items: center; justify-content: center;
-}
-.wl-dialog {
-  background: var(--ares-surface); border: 1px solid var(--ares-border);
-  border-radius: var(--ares-radius); max-width: calc(100vw - 2rem);
-  box-shadow: 0 8px 32px rgba(0,0,0,0.25);
-}
-.wl-dialog-header {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 1rem 1.25rem 0.75rem; border-bottom: 1px solid var(--ares-border);
-}
-.wl-dialog-header h3 { margin: 0; font-size: 0.95rem; font-weight: 600; }
-.wl-dialog-close {
-  background: none; border: none; color: var(--ares-text-muted);
-  cursor: pointer; font-size: 1rem; padding: 0.2rem; border-radius: var(--ares-radius);
-}
-.wl-dialog-close:hover { color: var(--ares-text); background: var(--ares-surface-2); }
-.wl-dialog-body { padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: 0.75rem; }
-.wl-dialog-footer {
-  padding: 0.75rem 1.25rem 1rem; display: flex;
-  justify-content: flex-end; gap: 0.5rem;
-  border-top: 1px solid var(--ares-border);
-}
+.tp-dialog-body { display: flex; flex-direction: column; gap: 0.75rem; }
 .ares-field-row { display: flex; flex-direction: column; gap: 0.3rem; }
 .tp-hint {
   margin: 0.3rem 0 0;

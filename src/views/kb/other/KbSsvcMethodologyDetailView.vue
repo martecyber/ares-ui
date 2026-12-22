@@ -212,6 +212,8 @@ onMounted(load);
     <div v-else-if="err && !methodology" class="ares-alert ares-alert--error">{{ err }}</div>
     <template v-else-if="methodology">
       <div class="ares-page-header">
+        <Button icon="pi pi-arrow-left" severity="secondary" text aria-label="Back to methodologies"
+          @click="$router.push({ name: 'kb-ssvc-methodology-list' })" />
         <div>
           <h1 class="ares-page-title">
             {{ methodology.name }}
@@ -235,7 +237,7 @@ onMounted(load);
               <Button icon="pi pi-check" text size="small" :loading="topSaving" v-tooltip.top="'Save'" @click="topSave" aria-label="Save" />
             </template>
             <template v-else>
-              <Button icon="pi pi-pencil" text severity="secondary" size="small" v-tooltip.top="'Edit Roles'" @click="editMode = true" aria-label="Edit Roles" />
+              <Button icon="pi pi-pencil" text severity="secondary" size="small" v-tooltip.top="'Edit roles'" @click="editMode = true" aria-label="Edit roles" />
               <Button icon="pi pi-plus" label="New role" @click="openAddRole" />
             </template>
           </template>
@@ -246,15 +248,15 @@ onMounted(load);
         <div style="display:flex; flex-direction:column; gap:0.75rem;">
           <div>
             <label class="ares-field-label">Code</label>
-            <InputText v-model="newRoleCode" placeholder="e.g. deployer" style="width:100%;" />
+            <InputText aria-label="Code" v-model="newRoleCode" placeholder="e.g. deployer" style="width:100%;" />
           </div>
           <div>
             <label class="ares-field-label">Name</label>
-            <InputText v-model="newRoleName" placeholder="e.g. Deployer" style="width:100%;" />
+            <InputText aria-label="Name" v-model="newRoleName" placeholder="e.g. Deployer" style="width:100%;" />
           </div>
           <div>
             <label class="ares-field-label">Description</label>
-            <Textarea v-model="newRoleDescription" rows="3" style="width:100%;" />
+            <Textarea aria-label="Description" v-model="newRoleDescription" rows="3" style="width:100%;" />
           </div>
           <div style="display:flex; align-items:center; gap:0.5rem;">
             <Checkbox v-model="newRoleUsesPriorityMapping" input-id="role-uses-priority" binary />
@@ -285,8 +287,8 @@ onMounted(load);
           <span v-if="r.locked" class="role-chip-tag" title="Used by at least one score — structure is locked">Locked</span>
           <span v-if="!r.hasTree" class="role-chip-tag role-chip-tag--warn">No tree</span>
           <template v-if="editMode && canEditStructure">
-            <span class="role-chip-edit" title="Role settings" @click.stop="openRoleSettings(r.id, r.name)"><i class="pi pi-pencil" /></span>
-            <span
+            <span v-press class="role-chip-edit" title="Role settings" @click.stop="openRoleSettings(r.id, r.name)"><i class="pi pi-pencil" /></span>
+            <span v-press
               v-if="!r.locked"
               class="role-chip-delete"
               title="Delete role"

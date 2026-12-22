@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
 import { useRowLink } from '@/composables/useRowLink';
 import AresErrorState from '@/components/AresErrorState.vue';
@@ -122,10 +123,10 @@ onMounted(load);
               <td data-cell="title" style="font-weight:500;"><RouterLink class="row-link" :to="projectRoute(eng)">{{ eng.name }}</RouterLink></td>
               <td data-cell="meta" style="color:var(--ares-text-muted); font-size:0.8rem;">{{ eng.typeName ?? '—' }}</td>
               <td data-cell="status"><AresBadge :value="statusLabel(eng.status)" :severity="statusSeverity(eng.status)" /></td>
-              <td data-cell="meta" data-label="Start">{{ eng.startDate?.slice(0, 10) ?? '—' }}</td>
-              <td data-cell="meta" data-label="End">{{ eng.endDate?.slice(0, 10) ?? '—' }}</td>
+              <td data-cell="meta" data-label="Start">{{ fmtDate(eng.startDate) }}</td>
+              <td data-cell="meta" data-label="End">{{ fmtDate(eng.endDate) }}</td>
               <td data-cell="meta" data-label="Members">{{ eng.members.length }}</td>
-              <td data-cell="extra">{{ eng.createdAt.slice(0, 10) }}</td>
+              <td data-cell="extra">{{ fmtDate(eng.createdAt) }}</td>
               <td data-cell="actions" @click.stop>
                 <Button
                   v-if="auth.isAdmin"

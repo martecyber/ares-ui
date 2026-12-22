@@ -232,7 +232,7 @@ onMounted(load);
           <span class="wf-editor__name">{{ workflow.name }}</span>
           <i v-if="readonly" class="pi pi-lock" style="font-size:0.8rem; color:var(--ares-text-muted);"
             v-tooltip.right="`Managed automatically (${workflow.managedBy}) — edit it from its origin page.`" />
-          <button v-else class="title-edit-btn" v-tooltip.right="'Edit name'" @click="openTitleEditor">
+          <button v-else class="title-edit-btn" v-tooltip.right="'Edit name'" @click="openTitleEditor" aria-label="Edit name">
             <i class="pi pi-pencil" />
           </button>
         </div>
@@ -276,11 +276,11 @@ onMounted(load);
         <div style="display:flex; flex-direction:column; gap:1rem;">
           <div>
             <label class="ares-field-label">Name</label>
-            <InputText v-model="templateForm.name" style="width:100%;" />
+            <InputText aria-label="Name" v-model="templateForm.name" style="width:100%;" />
           </div>
           <div>
             <label class="ares-field-label">Description (optional)</label>
-            <Textarea v-model="templateForm.description" rows="2" class="w-full" auto-resize />
+            <Textarea aria-label="Description (optional)" v-model="templateForm.description" rows="2" class="w-full" auto-resize />
           </div>
           <p style="font-size:0.78rem; color:var(--ares-text-muted); margin:0;">
             Saves the workflow first, then snapshots its graph into a reusable KB template. Pool/

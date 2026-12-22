@@ -195,7 +195,7 @@ onMounted(async () => {
       <div style="display:flex; flex-direction:column; gap:0.75rem;">
         <div>
           <label class="dlg-label">Organization *</label>
-          <Select v-model="selectedOrgId" :options="orgs" option-label="label" option-value="value"
+          <Select aria-label="Organization" v-model="selectedOrgId" :options="orgs" option-label="label" option-value="value"
             placeholder="Select organization…" style="width:100%;" filter @change="onOrgChange" />
         </div>
 
@@ -213,13 +213,13 @@ onMounted(async () => {
 
         <div v-if="!orgWide">
           <label class="dlg-label">Project</label>
-          <Select v-model="selectedEngId" :options="projects" option-label="label" option-value="value"
+          <Select aria-label="Project" v-model="selectedEngId" :options="projects" option-label="label" option-value="value"
             placeholder="Select project…" style="width:100%;" filter />
         </div>
 
         <div v-if="isMssp">
           <label class="dlg-label">Managed account *</label>
-          <Select
+          <Select aria-label="Managed account"
             v-model="selectedMsspAccountId"
             :options="msspAccountOptions"
             option-label="label"
@@ -236,7 +236,7 @@ onMounted(async () => {
 
         <div v-if="isGreenbone">
           <label class="dlg-label">Task *</label>
-          <Select
+          <Select aria-label="Task"
             v-model="selectedGreenboneTaskId"
             :options="greenboneTaskOptions"
             option-label="label"

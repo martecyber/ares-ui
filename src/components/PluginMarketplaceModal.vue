@@ -249,7 +249,7 @@ watch(visible, (v) => {
           </div>
           <div v-else class="browse-layout">
             <div class="browse-list">
-              <div
+              <div v-press
                 v-for="p in filtered" :key="p.pluginId + p.repositorySourceId"
                 class="browse-row" :class="{ 'browse-row--active': selectedPlugin?.pluginId === p.pluginId }"
                 @click="selectPlugin(p)"

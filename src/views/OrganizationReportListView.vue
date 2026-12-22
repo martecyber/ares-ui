@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import { confirmDialog } from '@/composables/useConfirmDialog';
 import { useUrlState, useScrollMemory } from '@/composables/useUrlState';
 import AresErrorState from '@/components/AresErrorState.vue';
@@ -322,7 +323,7 @@ onMounted(async () => {
             </td>
             <td data-cell="status"><AresBadge :value="reportStatusLabel(r.status)" :severity="reportStatusSeverity(r.status)" /></td>
             <td data-cell="meta" data-label="Findings" style="font-size:0.82rem; color:var(--ares-text-muted);">{{ r.findingCount }}</td>
-            <td data-cell="meta" data-label="Created" style="font-size:0.8rem; color:var(--ares-text-muted);">{{ r.createdAt.slice(0, 10) }}</td>
+            <td data-cell="meta" data-label="Created" style="font-size:0.8rem; color:var(--ares-text-muted);">{{ fmtDate(r.createdAt) }}</td>
             <td data-cell="actions">
               <div style="display:flex; align-items:center; gap:0.2rem; justify-content:flex-end; padding-right:0.5rem;">
                 <!-- Preview -->
@@ -363,7 +364,11 @@ onMounted(async () => {
             </td>
           </tr>
           <tr v-if="!processedReports.length">
-            <td colspan="6" class="ares-table-empty">No reports found for this organization.</td>
+            <td colspan="6" class="ares-table-empty">
+              {{ reports.length ? 'No reports match these filters.'
+                 : auth.isClient ? 'No reports yet. Your security team publishes them here.'
+                 : 'No reports yet. Create one from a project’s Reports page.' }}
+            </td>
           </tr>
         </tbody>
       </table>
@@ -375,7 +380,7 @@ onMounted(async () => {
       <div style="display:flex; flex-direction:column; gap:1rem;">
         <div>
           <label style="display:block; font-size:0.8rem; font-weight:600; color:var(--ares-text-muted); margin-bottom:0.35rem;">Delivery</label>
-          <Select v-model="genDocMode" :options="deliveryModeOptions" option-label="label" option-value="value" style="width:100%;" />
+          <Select aria-label="Delivery" v-model="genDocMode" :options="deliveryModeOptions" option-label="label" option-value="value" style="width:100%;" />
         </div>
 
         <template v-if="genDocMode === 'document'">
@@ -385,7 +390,7 @@ onMounted(async () => {
           </p>
           <div>
             <label style="display:block; font-size:0.8rem; font-weight:600; color:var(--ares-text-muted); margin-bottom:0.35rem;">Template</label>
-            <Select
+            <Select aria-label="Template"
               v-model="genDocTemplateId"
               :options="templates"
               option-label="name"
@@ -411,25 +416,25 @@ onMounted(async () => {
           <template v-else>
             <div>
               <label style="display:block; font-size:0.8rem; font-weight:600; color:var(--ares-text-muted); margin-bottom:0.35rem;">Email template</label>
-              <Select v-model="genEmailTemplateId" :options="emailTemplates" option-label="name" option-value="id"
+              <Select aria-label="Email template" v-model="genEmailTemplateId" :options="emailTemplates" option-label="name" option-value="id"
                 placeholder="Select a template" style="width:100%;" />
             </div>
             <div>
               <label style="display:block; font-size:0.8rem; font-weight:600; color:var(--ares-text-muted); margin-bottom:0.35rem;">Integration</label>
-              <Select v-model="genEmailIntegrationId" :options="emailIntegrations" option-label="name" option-value="id"
+              <Select aria-label="Integration" v-model="genEmailIntegrationId" :options="emailIntegrations" option-label="name" option-value="id"
                 placeholder="Select an email integration" style="width:100%;" />
             </div>
             <div>
               <label style="display:block; font-size:0.8rem; font-weight:600; color:var(--ares-text-muted); margin-bottom:0.35rem;">To</label>
-              <InputText v-model="genEmailTo" style="width:100%;" placeholder="soc@example.com" />
+              <InputText aria-label="To" v-model="genEmailTo" style="width:100%;" placeholder="soc@example.com" />
             </div>
             <div>
               <label style="display:block; font-size:0.8rem; font-weight:600; color:var(--ares-text-muted); margin-bottom:0.35rem;">CC (optional)</label>
-              <InputText v-model="genEmailCc" style="width:100%;" />
+              <InputText aria-label="CC (optional)" v-model="genEmailCc" style="width:100%;" />
             </div>
             <div>
               <label style="display:block; font-size:0.8rem; font-weight:600; color:var(--ares-text-muted); margin-bottom:0.35rem;">BCC (optional)</label>
-              <InputText v-model="genEmailBcc" style="width:100%;" />
+              <InputText aria-label="BCC (optional)" v-model="genEmailBcc" style="width:100%;" />
             </div>
           </template>
           <div style="display:flex; justify-content:flex-end; gap:0.5rem;">

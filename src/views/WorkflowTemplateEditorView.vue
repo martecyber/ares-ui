@@ -146,7 +146,7 @@ onMounted(load);
 
         <div v-if="!editingTitle" class="title-row">
           <span class="wf-editor__name">{{ template.name }}</span>
-          <button class="title-edit-btn" v-tooltip.right="'Edit name'" @click="openTitleEditor">
+          <button class="title-edit-btn" v-tooltip.right="'Edit name'" @click="openTitleEditor" aria-label="Edit name">
             <i class="pi pi-pencil" />
           </button>
         </div>
@@ -163,7 +163,7 @@ onMounted(load);
         <div style="flex:1;"></div>
 
         <label style="font-size:0.78rem; color:var(--ares-text-muted); white-space:nowrap;">Scope</label>
-        <Select v-model="scopeKind" :options="SCOPE_OPTIONS" option-label="label" option-value="value" size="small" style="width:160px;" />
+        <Select aria-label="Scope" v-model="scopeKind" :options="SCOPE_OPTIONS" option-label="label" option-value="value" size="small" style="width:160px;" />
 
         <Button icon="pi pi-save" label="Save" size="small" :loading="saving" @click="save" />
       </div>

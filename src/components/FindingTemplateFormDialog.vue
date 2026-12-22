@@ -176,7 +176,7 @@ onMounted(async () => {
       <section class="fs">
         <div class="fs-head">
           <span class="fs-num">2</span>
-          <h3 class="fs-title">Priorization <span class="badge-opt">optional</span></h3>
+          <h3 class="fs-title">Prioritization <span class="badge-opt">optional</span></h3>
           <Button
             type="button"
             :icon="scores.length ? 'pi pi-pencil' : 'pi pi-plus'"

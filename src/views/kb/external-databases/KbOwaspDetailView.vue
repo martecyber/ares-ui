@@ -115,7 +115,7 @@ onMounted(async () => {
           <span class="section-header-label">Related CWE Weaknesses <span class="section-badge">{{ entry.cwes.length }}</span></span>
         </div>
         <div class="detail-grid__body">
-          <div
+          <div v-press
             v-for="cwe in entry.cwes"
             :key="cwe"
             class="ref-row ref-row--nav"

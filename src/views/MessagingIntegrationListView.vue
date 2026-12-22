@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDateTime } from '@/utils/date';
 import AresEmptyState from '@/components/AresEmptyState.vue';
 import AresErrorState from '@/components/AresErrorState.vue';
 import { toLoadError, type LoadError } from '@/utils/loadError';
@@ -152,7 +153,7 @@ onMounted(load);
     <AresErrorState v-else-if="loadError" :error="loadError" what="messaging integrations" @retry="load" />
     <template v-else>
       <div class="ares-table-wrap">
-        <table class="ares-table">
+        <table class="ares-table ares-table--rows">
           <thead>
             <tr>
               <th>Name</th>
@@ -164,22 +165,22 @@ onMounted(load);
           </thead>
           <tbody>
             <tr v-for="i in items" :key="i.id">
-              <td>
+              <td data-cell="title">
                 <div style="font-weight:600;">{{ i.name }}</div>
               </td>
-              <td>
+              <td data-cell="meta" data-label="Platform">
                 <div style="display:flex; align-items:center; gap:0.5rem;">
                   <img :src="kindIcon(i.kind)" :alt="kindLabel(i.kind)" class="kind-icon" />
                   <span style="font-size:0.85rem;">{{ kindLabel(i.kind) }}</span>
                 </div>
               </td>
-              <td>
+              <td data-cell="status">
                 <StatusCheckIcon :status="i.enabled ? 'ok' : 'error'" :tooltip="i.enabled ? 'Enabled' : 'Disabled'" />
               </td>
-              <td style="font-size:0.8rem; color:var(--ares-text-muted);">
-                {{ new Date(i.createdAt).toLocaleString() }}
+              <td data-cell="meta" data-label="Created" style="font-size:0.8rem; color:var(--ares-text-muted);">
+                {{ fmtDateTime(i.createdAt) }}
               </td>
-              <td>
+              <td data-cell="actions">
                 <div style="display:flex; gap:0.4rem; justify-content:flex-end;">
                   <Button icon="pi pi-send" size="small" severity="secondary" text
                     v-tooltip.left="'Send test'" @click="sendTest(i)" aria-label="Send test" />
@@ -215,7 +216,7 @@ onMounted(load);
       :pt="{ content: { style: 'padding: 1.25rem' } }">
       <div>
         <label class="dlg-label">Send to</label>
-        <InputText v-model="testAddress" style="width:100%;" placeholder="you@example.com"
+        <InputText aria-label="Send to" v-model="testAddress" style="width:100%;" placeholder="you@example.com"
           @keyup.enter="confirmTestAddress" autofocus />
       </div>
       <div style="display:flex; justify-content:flex-end; gap:0.5rem; padding-top:1.1rem;">

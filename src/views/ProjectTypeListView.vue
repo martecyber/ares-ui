@@ -220,7 +220,7 @@ onMounted(load);
 
         <!-- Subtypes table -->
         <div class="ares-table-wrap">
-          <table class="ares-table">
+          <table class="ares-table ares-table--rows">
             <thead>
               <tr>
                 <th style="width:140px;">Code</th>
@@ -235,12 +235,12 @@ onMounted(load);
                 :key="sub.id"
                 :style="sub.disabled ? { opacity: '0.55' } : {}"
               >
-                <td><AresBadge :value="sub.code" severity="secondary" style="font-family:monospace; font-size:0.75rem;" /></td>
-                <td>
+                <td data-cell="title"><AresBadge :value="sub.code" severity="secondary" style="font-family:monospace; font-size:0.75rem;" /></td>
+                <td data-cell="meta" data-label="Name">
                   <span>{{ sub.name }}</span>
                 </td>
-                <td style="color:var(--ares-text-muted);">{{ sub.description ?? '—' }}</td>
-                <td>
+                <td data-cell="meta" data-label="Description" style="color:var(--ares-text-muted);">{{ sub.description ?? '—' }}</td>
+                <td data-cell="actions">
                   <div style="display:flex; gap:0.15rem; justify-content:flex-end;">
                     <Button
                       v-if="!sub.requiredPluginId"
@@ -271,7 +271,7 @@ onMounted(load);
 
         <div class="form-field">
           <label>Root type *</label>
-          <Select
+          <Select aria-label="Root type"
             v-model="form.supertypeId"
             :options="rootOptions"
             option-label="label"
@@ -285,7 +285,7 @@ onMounted(load);
 
         <div class="form-field">
           <label>Name *</label>
-          <InputText v-model="form.name" placeholder="e.g. DAST Web Application" class="w-full" />
+          <InputText aria-label="Name" v-model="form.name" placeholder="e.g. DAST Web Application" class="w-full" />
         </div>
 
         <div class="form-field">
@@ -293,7 +293,7 @@ onMounted(load);
             Code *
             <span style="font-weight:400; text-transform:none; font-size:max(var(--ares-min-text), 0.72rem); margin-left:0.25rem;">(used in project identifiers)</span>
           </label>
-          <InputText
+          <InputText aria-label="Code"
             v-model="form.code"
             placeholder="e.g. DAST_WEB"
             class="w-full"
@@ -307,7 +307,7 @@ onMounted(load);
 
         <div class="form-field">
           <label>Description</label>
-          <Textarea v-model="form.description" placeholder="Describe what this project type covers…" rows="3" class="w-full" auto-resize />
+          <Textarea aria-label="Description" v-model="form.description" placeholder="Describe what this project type covers…" rows="3" class="w-full" auto-resize />
         </div>
 
         <Message v-if="dialogError" severity="error" :closable="false">{{ dialogError }}</Message>

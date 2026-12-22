@@ -135,7 +135,7 @@ async function submit() {
       </div>
       <div>
         <label style="display:block; font-size:0.8rem; font-weight:600; color:var(--ares-text-muted); margin-bottom:0.35rem;">Integration</label>
-        <Select v-model="integrationId" :options="emailIntegrations" option-label="name" option-value="id"
+        <Select aria-label="Integration" v-model="integrationId" :options="emailIntegrations" option-label="name" option-value="id"
           placeholder="Select an email integration" style="width:100%;" />
       </div>
       <div>

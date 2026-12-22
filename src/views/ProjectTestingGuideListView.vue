@@ -206,7 +206,7 @@ onMounted(load);
       <div v-for="ptg in assignments" :key="ptg.id" class="ares-card" style="padding:0;">
 
         <!-- Guide header -->
-        <div class="guide-header" @click="toggle(ptg.id)">
+        <div v-press class="guide-header" @click="toggle(ptg.id)">
           <div style="display:flex; align-items:center; gap:0.75rem; flex:1; min-width:0;">
             <i :class="['pi', expanded.has(ptg.id) ? 'pi-chevron-down' : 'pi-chevron-right']"
                style="font-size:0.8rem; color:var(--ares-text-muted);" />
@@ -304,7 +304,7 @@ onMounted(load);
       <div style="display:flex; flex-direction:column; gap:0.85rem; padding-top:0.5rem;">
         <div class="form-field">
           <label>Guide *</label>
-          <Select v-model="selectedGuid"
+          <Select aria-label="Guide" v-model="selectedGuid"
             :options="availGuides"
             option-label="name"
             option-value="id"

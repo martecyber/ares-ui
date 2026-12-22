@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import { computed, onMounted, ref } from 'vue';
 import { projectsApi, type Project } from '@/api/projects';
 import WidgetLoading from './WidgetLoading.vue';
@@ -24,11 +25,11 @@ onMounted(async () => {
   <div v-else class="info-strip-widget">
     <div class="ares-info-card">
       <span class="ares-info-card-label">Start</span>
-      <span class="ares-info-card-value">{{ project?.startDate ? project.startDate.slice(0, 10) : '—' }}</span>
+      <span class="ares-info-card-value">{{ project?.startDate ? fmtDate(project.startDate) : '—' }}</span>
     </div>
     <div class="ares-info-card">
       <span class="ares-info-card-label">End</span>
-      <span class="ares-info-card-value">{{ project?.endDate ? project.endDate.slice(0, 10) : '—' }}</span>
+      <span class="ares-info-card-value">{{ project?.endDate ? fmtDate(project.endDate) : '—' }}</span>
     </div>
     <div class="ares-info-card">
       <span class="ares-info-card-label">Lead</span>

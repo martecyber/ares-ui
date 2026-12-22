@@ -139,7 +139,7 @@ onMounted(async () => {
 
                 <dt v-if="entry.subtechnique">Parent</dt>
                 <dd v-if="entry.subtechnique">
-                  <span class="ref-item-nav-inline" @click="navTechnique(parentAttackId!)">{{ parentAttackId }}<template v-if="parentName"> — {{ parentName }}</template></span>
+                  <span v-press class="ref-item-nav-inline" @click="navTechnique(parentAttackId!)">{{ parentAttackId }}<template v-if="parentName"> — {{ parentName }}</template></span>
                 </dd>
 
                 <dt>Status</dt>
@@ -194,7 +194,7 @@ onMounted(async () => {
             <div class="detail-grid__body">
               <div class="ref-block">
                 <div class="ref-group-items">
-                  <div
+                  <div v-press
                     v-for="s in subtechniques"
                     :key="s.id"
                     class="ref-item ref-item--nav"

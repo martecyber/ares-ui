@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import { ref, computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import Button from 'primevue/button';
@@ -42,9 +43,6 @@ function mappingTagSeverity(usage: string): string {
   return 'secondary';
 }
 
-function fmtDate(d: string | null) {
-  return d ? new Date(d).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
-}
 
 // ── References card — Observed Examples (CVEs) + Related Attack Patterns
 // (CAPEC) + URL references, all rendered through the same ReferencesBlock
@@ -235,7 +233,7 @@ onMounted(async () => {
                     <span class="ref-group-count">{{ group.items.length }}</span>
                   </div>
                   <div class="ref-group-items">
-                    <div
+                    <div v-press
                       v-for="(item, i) in group.items"
                       :key="i"
                       class="ref-item ref-item--nav"
@@ -267,7 +265,7 @@ onMounted(async () => {
                     <span class="ref-group-count">{{ group.items.length }}</span>
                   </div>
                   <div class="ref-group-items">
-                    <div
+                    <div v-press
                       v-for="(m, i) in group.items"
                       :key="i"
                       class="ref-item ref-item--nav"

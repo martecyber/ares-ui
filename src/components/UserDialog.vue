@@ -198,7 +198,7 @@ async function submit() {
       <!-- Email (create only) -->
       <div v-if="!isEdit" class="form-field">
         <label>Email *</label>
-        <InputText v-model="form.email" type="email" placeholder="user@example.com" class="w-full" />
+        <InputText aria-label="Email" v-model="form.email" type="email" placeholder="user@example.com" class="w-full" />
       </div>
       <div v-else class="form-field">
         <label style="color:var(--ares-text-muted);">Email</label>
@@ -208,13 +208,13 @@ async function submit() {
       <!-- Display name -->
       <div class="form-field">
         <label>Display name *</label>
-        <InputText v-model="form.displayName" placeholder="Full name" class="w-full" maxlength="120" />
+        <InputText aria-label="Display name" v-model="form.displayName" placeholder="Full name" class="w-full" maxlength="120" />
       </div>
 
       <!-- Password (create only) -->
       <div v-if="!isEdit" class="form-field">
         <label>Initial password *</label>
-        <Password v-model="form.password" class="w-full" input-class="w-full" :feedback="false" toggle-mask placeholder="Min. 8 characters" />
+        <Password aria-label="Initial password" v-model="form.password" class="w-full" input-class="w-full" :feedback="false" toggle-mask placeholder="Min. 8 characters" />
         <span style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">User should change it on first login.</span>
       </div>
 
@@ -222,7 +222,7 @@ async function submit() {
       <div v-if="isEdit" style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
         <div class="form-field">
           <label>Status</label>
-          <Select v-model="form.status" :options="statusOptions" option-label="label" option-value="value" class="w-full" />
+          <Select aria-label="Status" v-model="form.status" :options="statusOptions" option-label="label" option-value="value" class="w-full" />
         </div>
         <div class="form-field" style="justify-content:flex-end;">
           <label>MFA enforced</label>
@@ -235,7 +235,7 @@ async function submit() {
       <!-- Holiday calendar -->
       <div class="form-field">
         <label>Holiday calendar</label>
-        <Select
+        <Select aria-label="Holiday calendar"
           v-model="form.holidayCalendarId"
           :options="holidayCalendars"
           option-label="name"

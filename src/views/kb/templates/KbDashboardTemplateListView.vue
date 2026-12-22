@@ -116,7 +116,7 @@ async function remove(e: Event, id: number) {
     <AresLoadingState v-if="loading" />
     <template v-else>
       <div class="ares-table-wrap">
-        <table class="ares-table ares-table--clickable">
+        <table class="ares-table ares-table--rows ares-table--clickable">
           <thead>
             <tr>
               <th>Name</th>
@@ -127,9 +127,9 @@ async function remove(e: Event, id: number) {
           <tbody>
             <tr v-for="t in filtered" :key="t.id"
               @click="router.push({ name: 'kb-dashboard-template-detail', params: { templateId: t.id } })">
-              <td style="font-weight:500;">{{ t.name }}</td>
-              <td style="color:var(--ares-text-muted); font-size:0.85rem;">{{ t.description || '—' }}</td>
-              <td @click.stop style="text-align:right; padding-right:0.5rem;">
+              <td data-cell="title" style="font-weight:500;">{{ t.name }}</td>
+              <td data-cell="meta" data-label="Description" style="color:var(--ares-text-muted); font-size:0.85rem;">{{ t.description || '—' }}</td>
+              <td data-cell="actions" @click.stop style="text-align:right; padding-right:0.5rem;">
                 <Button icon="pi pi-trash" text severity="danger" size="small"
                   :loading="deleting === t.id" @click="remove($event, t.id)" aria-label="Delete" />
               </td>
@@ -146,15 +146,15 @@ async function remove(e: Event, id: number) {
       <div style="display:flex; flex-direction:column; gap:0.85rem;">
         <div class="ares-form-field">
           <label class="ares-form-label">Level</label>
-          <Select v-model="newLevel" :options="LEVEL_OPTIONS" option-label="label" option-value="value" style="width:100%;" />
+          <Select aria-label="Level" v-model="newLevel" :options="LEVEL_OPTIONS" option-label="label" option-value="value" style="width:100%;" />
         </div>
         <div class="ares-form-field">
           <label class="ares-form-label">Name</label>
-          <InputText v-model="newName" style="width:100%;" placeholder="Template name" @keyup.enter="createTemplate" />
+          <InputText aria-label="Name" v-model="newName" style="width:100%;" placeholder="Template name" @keyup.enter="createTemplate" />
         </div>
         <div class="ares-form-field">
           <label class="ares-form-label">Description (optional)</label>
-          <Textarea v-model="newDescription" rows="2" style="width:100%;" placeholder="What this template is for…" />
+          <Textarea aria-label="Description (optional)" v-model="newDescription" rows="2" style="width:100%;" placeholder="What this template is for…" />
         </div>
       </div>
       <template #footer>

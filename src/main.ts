@@ -12,6 +12,7 @@ import 'primeicons/primeicons.css';
 import App from './App.vue';
 import { router } from './router';
 import './assets/main.css';
+import { press } from './directives/press';
 
 // Ares purple/blue preset based on the original platform palette
 const AresPreset = definePreset(Aura, {
@@ -139,6 +140,7 @@ app.use(PrimeVue, {
 app.use(ToastService);
 app.use(ConfirmationService);
 app.directive('tooltip', Tooltip);
+app.directive('press', press);
 
 app.mount('#app');
 

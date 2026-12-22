@@ -70,16 +70,16 @@ function save() {
       <div style="display:flex; gap:0.5rem;">
         <div style="flex:0 0 140px;">
           <label class="field-label">Key</label>
-          <InputText v-model="draftRole.code" style="width:100%;" placeholder="e.g. deployer" />
+          <InputText aria-label="Key" v-model="draftRole.code" style="width:100%;" placeholder="e.g. deployer" />
         </div>
         <div style="flex:1;">
           <label class="field-label">Name</label>
-          <InputText v-model="draftRole.name" style="width:100%;" placeholder="e.g. Deployer" />
+          <InputText aria-label="Name" v-model="draftRole.name" style="width:100%;" placeholder="e.g. Deployer" />
         </div>
       </div>
       <div>
         <label class="field-label">Description</label>
-        <Textarea v-model="draftRole.description" rows="2" style="width:100%;" />
+        <Textarea aria-label="Description" v-model="draftRole.description" rows="2" style="width:100%;" />
       </div>
 
       <label class="field-label" style="margin-top:0.25rem;">Outcomes</label>

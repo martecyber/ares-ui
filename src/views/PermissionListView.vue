@@ -49,7 +49,7 @@ onMounted(load);
 
     <div v-if="loading" class="ares-table-empty">Loading…</div>
     <div v-else class="ares-table-wrap">
-      <table class="ares-table">
+      <table class="ares-table ares-table--rows">
         <thead>
           <tr>
             <th style="width:220px;">Code</th>
@@ -59,11 +59,11 @@ onMounted(load);
         </thead>
         <tbody>
           <tr v-for="perm in permissions" :key="perm.id">
-            <td>
+            <td data-cell="title">
               <code style="font-size:0.78rem; font-family:monospace;">{{ perm.code }}</code>
             </td>
-            <td style="color:var(--ares-text-muted); font-size:0.82rem;">{{ perm.description ?? '—' }}</td>
-            <td>
+            <td data-cell="meta" data-label="Description" style="color:var(--ares-text-muted); font-size:0.82rem;">{{ perm.description ?? '—' }}</td>
+            <td data-cell="meta" data-label="Assigned to roles">
               <span style="display:flex; flex-wrap:wrap; gap:0.25rem;">
                 <span
                   v-for="role in (usedByRoles.get(perm.code) ?? [])"

@@ -172,7 +172,7 @@ function apply() {
               <div class="results-list">
                 <div v-if="cweLoading" class="list-hint">Searching…</div>
                 <div v-else-if="!cweResults.length" class="list-hint">No results</div>
-                <div v-for="e in cweResults" :key="e.id"
+                <div v-press v-for="e in cweResults" :key="e.id"
                   class="result-row"
                   :class="{ 'result-row--selected': isLinked('cwe', e.id), 'result-row--preview': cwePreview?.id === e.id }"
                   @click="cwePreview = e">
@@ -208,7 +208,7 @@ function apply() {
               <div class="results-list">
                 <div v-if="capecLoading" class="list-hint">Searching…</div>
                 <div v-else-if="!capecResults.length" class="list-hint">No results</div>
-                <div v-for="e in capecResults" :key="e.id"
+                <div v-press v-for="e in capecResults" :key="e.id"
                   class="result-row"
                   :class="{ 'result-row--selected': isLinked('capec', e.id), 'result-row--preview': capecPreview?.id === e.id }"
                   @click="capecPreview = e">
@@ -244,7 +244,7 @@ function apply() {
               <div class="results-list">
                 <div v-if="attackLoading" class="list-hint">Searching…</div>
                 <div v-else-if="!attackResults.length" class="list-hint">No results</div>
-                <div v-for="e in attackResults" :key="e.id"
+                <div v-press v-for="e in attackResults" :key="e.id"
                   class="result-row"
                   :class="{ 'result-row--selected': isLinked('attack', e.id), 'result-row--preview': attackPreview?.id === e.id }"
                   @click="attackPreview = e">
@@ -280,7 +280,7 @@ function apply() {
               <div class="results-list">
                 <div v-if="owaspLoading" class="list-hint">Searching…</div>
                 <div v-else-if="!owaspResults.length" class="list-hint">No results</div>
-                <div v-for="e in owaspResults" :key="e.id"
+                <div v-press v-for="e in owaspResults" :key="e.id"
                   class="result-row"
                   :class="{ 'result-row--selected': isLinked('owasp', e.id), 'result-row--preview': owaspPreview?.id === e.id }"
                   @click="owaspPreview = e">
@@ -317,7 +317,7 @@ function apply() {
                 <div v-if="cveLoading" class="list-hint">Searching…</div>
                 <div v-else-if="!cveSearch.trim()" class="list-hint">Type to search CVEs</div>
                 <div v-else-if="!cveResults.length" class="list-hint">No results</div>
-                <div v-for="e in cveResults" :key="e.id"
+                <div v-press v-for="e in cveResults" :key="e.id"
                   class="result-row"
                   :class="{ 'result-row--selected': isLinked('cve', e.id), 'result-row--preview': cvePreview?.id === e.id }"
                   @click="cvePreview = e">

@@ -841,12 +841,12 @@ const submitIcon = computed(() => {
 
       <div>
         <label class="ares-field-label">Name <span style="opacity:0.6;">(optional)</span></label>
-        <InputText v-model="name" placeholder="e.g. Daily nmap of corp range" style="width:100%;" />
+        <InputText aria-label="Name" v-model="name" placeholder="e.g. Daily nmap of corp range" style="width:100%;" />
       </div>
 
       <div>
         <label class="ares-field-label">Pool</label>
-        <Select v-model="poolId" :options="pools" option-label="name" option-value="id"
+        <Select aria-label="Pool" v-model="poolId" :options="pools" option-label="name" option-value="id"
           :disabled="!pools.length" style="width:100%;" />
       </div>
 
@@ -1008,7 +1008,7 @@ example.com"
             <code class="resolved-row__val">{{ v }}</code>
             <button type="button" class="resolved-row__btn"
               v-tooltip.left="excludeSet.has(v) ? 'Include again' : 'Exclude'"
-              @click="toggleExclude(v)">
+              @click="toggleExclude(v)" aria-label="Add">
               <i :class="['pi', excludeSet.has(v) ? 'pi-plus' : 'pi-times']" />
             </button>
           </div>
@@ -1100,7 +1100,7 @@ example.com"
 
       <div>
         <label class="ares-field-label">NAC profile <span style="opacity:0.6;">(optional)</span></label>
-        <InputText v-model="nacProfile" placeholder="corp-laptops" style="width:100%;" />
+        <InputText aria-label="NAC profile" v-model="nacProfile" placeholder="corp-laptops" style="width:100%;" />
         <div style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin-top:0.3rem;">
           Source IP is detected by the agent at runtime — private interface for internal
           targets, public NAT'd IP for Internet targets.
@@ -1110,7 +1110,7 @@ example.com"
       <!-- ── Mode-specific scheduling section ──────────────────────────── -->
       <div v-if="mode === 'once'">
         <label class="ares-field-label">Run at</label>
-        <DatePicker v-model="scheduledForDate" show-time hour-format="24"
+        <DatePicker aria-label="Run at" v-model="scheduledForDate" show-time hour-format="24"
           :first-day-of-week="1" date-format="yy-mm-dd" placeholder="yyyy-mm-dd hh:mm"
           :min-date="new Date()" class="w-full" />
         <div style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin-top:0.3rem;">
@@ -1121,7 +1121,7 @@ example.com"
       <template v-if="mode === 'recurring'">
         <div>
           <label class="ares-field-label">Cron expression</label>
-          <InputText v-model="cron" style="width:100%; font-family:monospace;" />
+          <InputText aria-label="Cron expression" v-model="cron" style="width:100%; font-family:monospace;" />
           <div style="display:flex; gap:0.35rem; flex-wrap:wrap; margin-top:0.4rem;">
             <button v-for="p in CRON_PRESETS" :key="p.value"
               type="button" class="preset-btn" @click="applyPreset(p.value)">{{ p.label }}</button>
@@ -1130,7 +1130,7 @@ example.com"
 
         <div>
           <label class="ares-field-label">Start from <span style="opacity:0.6;">(optional)</span></label>
-          <DatePicker v-model="startAtDate" show-time hour-format="24"
+          <DatePicker aria-label="Start from" v-model="startAtDate" show-time hour-format="24"
             :first-day-of-week="1" date-format="yy-mm-dd" placeholder="yyyy-mm-dd hh:mm"
             show-button-bar class="w-full" />
           <div style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin-top:0.3rem;">
@@ -1175,11 +1175,11 @@ example.com"
         </div>
         <div>
           <label class="ares-field-label">Name</label>
-          <InputText v-model="templateSaveName" class="w-full" />
+          <InputText aria-label="Name" v-model="templateSaveName" class="w-full" />
         </div>
         <div>
           <label class="ares-field-label">Description <span style="opacity:0.6;">(optional)</span></label>
-          <Textarea v-model="templateSaveDesc" rows="3" auto-resize class="w-full" />
+          <Textarea aria-label="Description" v-model="templateSaveDesc" rows="3" auto-resize class="w-full" />
         </div>
         <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:0.25rem;">
           <Button label="Cancel" severity="secondary" size="small" @click="showSaveTemplate = false" />

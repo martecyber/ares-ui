@@ -239,7 +239,7 @@ onUnmounted(() => {
         type="button"
         :title="theme.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
         @click="theme.toggle()"
-      >
+       :aria-label="theme.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'">
         <i :class="theme.theme === 'dark' ? 'pi pi-sun' : 'pi pi-moon'" />
       </button>
 
@@ -285,7 +285,7 @@ onUnmounted(() => {
 
           <Message v-if="error" severity="error" :closable="false">{{ error }}</Message>
 
-          <Button type="submit" label="Login Now" class="login-submit" :loading="loading" />
+          <Button type="submit" label="Log in" class="login-submit" :loading="loading" />
 
           <!-- SSO options (e.g. "Login with Google") land here once available -->
         </form>

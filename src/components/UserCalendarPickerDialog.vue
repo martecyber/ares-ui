@@ -294,7 +294,7 @@ function roleLabel(u: UserSummary): string {
         />
 
         <div class="user-list">
-          <div
+          <div v-press
             v-for="u in filteredUsers" :key="u.id"
             class="user-row"
             :class="{

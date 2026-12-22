@@ -52,7 +52,7 @@ function displayPrimitive(v: unknown): string {
 <template>
   <div class="jt-node">
     <div class="jt-row">
-      <button v-if="isContainer" type="button" class="jt-toggle" @click="expanded = !expanded">
+      <button v-if="isContainer" type="button" class="jt-toggle" @click="expanded = !expanded" aria-label="Expand">
         <i :class="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'" />
       </button>
       <span v-else class="jt-toggle-spacer" />

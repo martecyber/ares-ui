@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
 import { useRowLink } from '@/composables/useRowLink';
 import AresErrorState from '@/components/AresErrorState.vue';
@@ -75,6 +76,12 @@ const selectedDetectionObjects = computed(() =>
     .map(id => detections.value.find(d => d.id === id))
     .filter((d): d is Detection => !!d)
 );
+
+/** Buttons say what they do; the status filter names the resulting state. */
+const BULK_ACTION_LABELS: Record<string, string> = {
+  under_investigation: 'Start investigating', not_affected: 'Mark not affected',
+  ignored: 'Ignore', fixed: 'Mark fixed', reopened: 'Reopen',
+};
 
 const bulkAvailableStatuses = computed(() => {
   if (!selectedDetectionObjects.value.length) return [];
@@ -247,7 +254,7 @@ onMounted(async () => {
         v-tooltip.top="'Import'" @click="router.push({ name: 'organization-project-import-list', params: { orgSlug: orgSlug(orgId), projectRef: projectRef(projectId) } })" aria-label="Import" />
     </div>
 
-    <div style="display:flex; gap:0.6rem; margin-bottom:1rem; flex-wrap:wrap; align-items:center;">
+    <div v-if="!loadError?.forbidden" style="display:flex; gap:0.6rem; margin-bottom:1rem; flex-wrap:wrap; align-items:center;">
       <div style="flex:1; min-width:260px;">
         <QueryBar ref="queryBarRef" entity="detection" placeholder="Search title, description, template ID…" :project-id="projectId" :organization-id="orgId" :initial-search="searchState" @search="onSearch" />
       </div>
@@ -361,7 +368,7 @@ onMounted(async () => {
               <td data-cell="meta"><SourceBadge :source="d.sourceType" /></td>
               <td data-cell="status"><AresBadge :value="detectionStatusLabel(d.status)" :severity="detectionStatusSeverity(d.status)" /></td>
               <td data-cell="meta" data-label="Seen" style="font-size:0.8rem; color:var(--ares-text-muted);">
-                {{ d.lastSeen ? new Date(d.lastSeen).toLocaleDateString() : '—' }}
+                {{ d.lastSeen ? fmtDate(d.lastSeen) : '—' }}
               </td>
               <td data-cell="extra" @click.stop>
                 <TagChipList :tags="d.tags" />
@@ -397,7 +404,7 @@ onMounted(async () => {
       <Button
         v-for="status in bulkAvailableStatuses"
         :key="status"
-        :label="detectionStatusLabel(status)"
+        :label="BULK_ACTION_LABELS[status] ?? detectionStatusLabel(status)"
         size="small"
         severity="secondary"
         :loading="bulkApplying"

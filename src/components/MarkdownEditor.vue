@@ -360,16 +360,16 @@ function insertLink() {
     <div class="markdown-editor__toolbar">
       <button type="button" title="Bold" @click="wrapSelection('**')"><b>B</b></button>
       <button type="button" title="Italic" @click="wrapSelection('_')"><i class="markdown-editor__italic-glyph">I</i></button>
-      <button type="button" title="Inline code" @click="wrapSelection('`')"><i class="pi pi-code" /></button>
+      <button type="button" title="Inline code" @click="wrapSelection('`')" aria-label="Inline code"><i class="pi pi-code" /></button>
       <span class="markdown-editor__sep" />
-      <button type="button" title="Heading" @click="prefixLines('## ')"><i class="pi pi-hashtag" /></button>
-      <button type="button" title="Bulleted list" @click="prefixLines('- ')"><i class="pi pi-list" /></button>
-      <button type="button" title="Numbered list" @click="prefixLines('1. ')"><i class="pi pi-sort-numeric-down" /></button>
+      <button type="button" title="Heading" @click="prefixLines('## ')" aria-label="Heading"><i class="pi pi-hashtag" /></button>
+      <button type="button" title="Bulleted list" @click="prefixLines('- ')" aria-label="Bulleted list"><i class="pi pi-list" /></button>
+      <button type="button" title="Numbered list" @click="prefixLines('1. ')" aria-label="Numbered list"><i class="pi pi-sort-numeric-down" /></button>
       <span class="markdown-editor__sep" />
-      <button type="button" title="Link" @click="insertLink"><i class="pi pi-link" /></button>
-      <button type="button" title="Code block" @click="insertCodeBlock"><i class="pi pi-code" /></button>
+      <button type="button" title="Link" @click="insertLink" aria-label="Link"><i class="pi pi-link" /></button>
+      <button type="button" title="Code block" @click="insertCodeBlock" aria-label="Code block"><i class="pi pi-code" /></button>
       <span class="markdown-editor__sep" />
-      <button type="button" title="Insert image" @click="openImagePicker"><i class="pi pi-image" /></button>
+      <button type="button" title="Insert image" @click="openImagePicker" aria-label="Insert image"><i class="pi pi-image" /></button>
       <input
         ref="fileInputRef" type="file" accept="image/*"
         style="display:none" @change="onImageFileSelected"

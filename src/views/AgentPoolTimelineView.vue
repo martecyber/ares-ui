@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDateTime } from '@/utils/date';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import Button from 'primevue/button';
@@ -352,14 +353,14 @@ onUnmounted(() => { if (pollTimer) clearTimeout(pollTimer); });
               <!-- vertical hour gridlines -->
               <div v-for="h in hourLabels" :key="`g-${h.pct}`"
                 class="timeline__gridline" :style="{ left: `${h.pct}%` }" />
-              <div v-for="t in (tasksBySlot.get(a.id)?.get(slotIdx - 1) ?? [])" :key="t.id"
+              <div v-press v-for="t in (tasksBySlot.get(a.id)?.get(slotIdx - 1) ?? [])" :key="t.id"
                 class="timeline__bar" :style="barStyle(t)"
                 v-tooltip.top="taskTooltip(t)"
                 @click="openTaskPreview(t)">
                 <span class="timeline__bar-text">{{ t.tool }}</span>
               </div>
               <!-- Forecast markers for tasks assigned to this agent -->
-              <div v-for="t in scheduledFutureTasks.filter(t => t.agentId === a.id)" :key="`fm-${t.id}`"
+              <div v-press v-for="t in scheduledFutureTasks.filter(t => t.agentId === a.id)" :key="`fm-${t.id}`"
                 class="scheduled-marker" :style="scheduledMarkerStyle(t)"
                 v-tooltip.top="scheduledMarkerTooltip(t)"
                 @click="openTaskPreview(t)" />
@@ -391,7 +392,7 @@ onUnmounted(() => { if (pollTimer) clearTimeout(pollTimer); });
             :style="queueBarStyle(s, i, data.queueSamples)"
             v-tooltip.top="queueBarTooltip(s, i, data.queueSamples)" />
           <!-- Forecast markers: unassigned scheduled tasks -->
-          <div v-for="t in scheduledFutureTasks.filter(t => !t.agentId)" :key="`qm-${t.id}`"
+          <div v-press v-for="t in scheduledFutureTasks.filter(t => !t.agentId)" :key="`qm-${t.id}`"
             class="scheduled-marker" :style="scheduledMarkerStyle(t)"
             v-tooltip.top="scheduledMarkerTooltip(t)"
             @click="openTaskPreview(t)" />
@@ -453,8 +454,8 @@ onUnmounted(() => { if (pollTimer) clearTimeout(pollTimer); });
                 <span v-if="t.projectCode" style="color:var(--ares-text-muted);">({{ t.projectCode }})</span>
               </td>
               <td style="font-size:0.8rem;">{{ t.priority }}</td>
-              <td style="font-size:0.75rem; color:var(--ares-text-muted);">{{ t.scheduledFor ? new Date(t.scheduledFor).toLocaleString() : '—' }}</td>
-              <td style="font-size:0.75rem; color:var(--ares-text-muted);">{{ new Date(t.createdAt).toLocaleString() }}</td>
+              <td style="font-size:0.75rem; color:var(--ares-text-muted);">{{ t.scheduledFor ? fmtDateTime(t.scheduledFor) : '—' }}</td>
+              <td style="font-size:0.75rem; color:var(--ares-text-muted);">{{ fmtDateTime(t.createdAt) }}</td>
               <td style="display:flex; gap:0.25rem;">
                 <Button icon="pi pi-eye" severity="secondary" text size="small" v-tooltip.left="'Preview'" @click="previewTaskId = t.id; showPreview = true" aria-label="Preview" />
                 <Button icon="pi pi-times" severity="danger" text size="small" :loading="cancellingId === t.id" v-tooltip.left="'Cancel'" @click="cancelTask(t)" aria-label="Cancel" />
@@ -759,5 +760,9 @@ onUnmounted(() => { if (pollTimer) clearTimeout(pollTimer); });
   }
   .timeline__label { font-size: max(var(--ares-min-text), 0.7rem); padding: 0.2rem 0.4rem; }
   .timeline__bar { font-size: max(var(--ares-min-text), 0.6rem); padding: 0 0.2rem; }
+}
+@media (max-width: 767px) {
+  /* 25 hourly labels don't fit: keep every sixth, the grid lines stay */
+  .timeline__axis .timeline__tick:not(:nth-child(6n + 1)) .timeline__tick-label { display: none; }
 }
 </style>

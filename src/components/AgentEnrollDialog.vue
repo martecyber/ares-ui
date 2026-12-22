@@ -92,12 +92,12 @@ function close() {
 
       <div>
         <label class="ares-field-label">Agent name</label>
-        <InputText v-model="name" placeholder="e.g. scanner-vpn-01" style="width:100%;" />
+        <InputText aria-label="Agent name" v-model="name" placeholder="e.g. scanner-vpn-01" style="width:100%;" />
       </div>
 
       <div>
         <label class="ares-field-label">Description (optional)</label>
-        <Textarea v-model="description" rows="2" class="w-full" auto-resize />
+        <Textarea aria-label="Description (optional)" v-model="description" rows="2" class="w-full" auto-resize />
       </div>
 
       <div style="display:flex; justify-content:flex-end; gap:0.5rem;">

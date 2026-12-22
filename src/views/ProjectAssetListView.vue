@@ -346,7 +346,7 @@ onUnmounted(stopClassifyPoll);
           <template v-if="!auth.isClient" #extra-cell="{ asset }">
             <td data-cell="status" @click.stop>
               <div style="display:flex; align-items:center; gap:0.35rem;">
-                <span
+                <span v-press
                   :class="['scope-badge', `scope-badge--${scopeOf(asset.id).status}`]"
                   v-tooltip="scopeOf(asset.id).override ? 'Manual override — click to change' : 'Auto-classified — click to override'"
                   @click="openOverride(asset)"
@@ -359,7 +359,7 @@ onUnmounted(stopClassifyPoll);
                   class="scope-clear-btn"
                   v-tooltip="'Clear override — let classifier decide'"
                   @click="clearOverride(asset)"
-                >
+                 aria-label="Clear override — let classifier decide">
                   <i class="pi pi-times" style="font-size:max(var(--ares-min-text), 0.6rem);" />
                 </button>
               </div>

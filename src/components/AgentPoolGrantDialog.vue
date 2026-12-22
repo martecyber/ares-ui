@@ -123,12 +123,12 @@ watch(grants, async (gs) => {
       <div style="display:flex; gap:0.5rem; align-items:flex-end; flex-wrap:wrap;">
         <div style="flex:1; min-width:180px;">
           <label class="ares-field-label">Organization</label>
-          <Select v-model="newOrgId" :options="orgs" option-label="name" option-value="id"
+          <Select aria-label="Organization" v-model="newOrgId" :options="orgs" option-label="name" option-value="id"
             placeholder="Select organization" style="width:100%;" filter />
         </div>
         <div style="flex:1; min-width:200px;">
           <label class="ares-field-label">Project</label>
-          <Select v-model="newProjectId" :options="projectOptions" option-label="label" option-value="id"
+          <Select aria-label="Project" v-model="newProjectId" :options="projectOptions" option-label="label" option-value="id"
             :disabled="!newOrgId" style="width:100%;" />
         </div>
         <Button label="Add grant" icon="pi pi-plus" size="small"

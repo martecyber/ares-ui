@@ -157,7 +157,7 @@ const CATALOG_COLORS: Record<string, string> = {
 };
 
 function catalogColor(code: string) {
-  return CATALOG_COLORS[code.split(' · ')[0]] ?? '#6b7280';
+  return CATALOG_COLORS[code.split(' · ')[0]] ?? 'var(--ares-text-muted)';
 }
 
 /** The hues above tint the header; its text uses the tone that stays readable in each theme. */
@@ -182,10 +182,10 @@ function urlLabel(item: RefItem): string {
 }
 
 const CVE_SEV_COLORS: Record<string, string> = {
-  CRITICAL: '#ef4444',
-  HIGH:     '#f97316',
-  MEDIUM:   '#eab308',
-  LOW:      '#22c55e',
+  CRITICAL: 'var(--ares-tone-red)',
+  HIGH:     'var(--ares-tone-orange)',
+  MEDIUM:   'var(--ares-tone-amber)',
+  LOW:      'var(--ares-tone-green)',
 };
 
 function cveSevColor(sev: string): string {
@@ -214,7 +214,7 @@ function cveSevColor(sev: string): string {
               <span
                 v-if="catalog === 'CVE' && cveSeverities.get(item.title)"
                 class="ref-item-sev"
-                :style="{ background: cveSevColor(cveSeverities.get(item.title)!) + '22', color: cveSevColor(cveSeverities.get(item.title)!), borderColor: cveSevColor(cveSeverities.get(item.title)!) + '55' }"
+                :style="{ color: cveSevColor(cveSeverities.get(item.title)!), borderColor: 'currentColor' }"
               >{{ cveSeverities.get(item.title)!.toUpperCase() }}</span>
               <KevBadge v-if="catalog === 'CVE'" :status="cveKevStatus.get(item.title)" source="cisa" />
               <KevBadge v-if="catalog === 'CVE'" :status="cveVulncheckKevStatus.get(item.title)" source="vulncheck" />

@@ -69,15 +69,15 @@ async function save() {
       <div v-if="err" class="ares-alert ares-alert--error">{{ err }}</div>
       <div>
         <label class="ares-field-label">Name</label>
-        <InputText v-model="name" style="width:100%;" />
+        <InputText aria-label="Name" v-model="name" style="width:100%;" />
       </div>
       <div>
         <label class="ares-field-label">Description (optional)</label>
-        <Textarea v-model="description" rows="2" class="w-full" auto-resize />
+        <Textarea aria-label="Description (optional)" v-model="description" rows="2" class="w-full" auto-resize />
       </div>
       <div>
         <label class="ares-field-label">Scope</label>
-        <Select v-model="scopeKind" :options="SCOPE_OPTIONS" option-label="label" option-value="value" style="width:100%;" />
+        <Select aria-label="Scope" v-model="scopeKind" :options="SCOPE_OPTIONS" option-label="label" option-value="value" style="width:100%;" />
         <p style="font-size:0.78rem; color:var(--ares-text-muted); margin:0.35rem 0 0;">
           Changing this can invalidate node types the graph already uses (e.g. an agent-task node
           only makes sense at project scope) — fix those in the graph editor if saving here fails.

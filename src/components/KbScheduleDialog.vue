@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDateTime } from '@/utils/date';
 import { confirmDialog } from '@/composables/useConfirmDialog';
 import { computed, ref, watch } from 'vue';
 import Button from 'primevue/button';
@@ -104,8 +105,8 @@ async function remove(s: KbSyncSchedule) {
                   style="color:var(--ares-text-muted);"> · {{ s.cronExpression }}</span>
               </div>
               <div style="font-size:max(var(--ares-min-text), 0.7rem); color:var(--ares-text-muted); margin-top:0.1rem;">
-                <span v-if="s.lastRunAt">Last: {{ new Date(s.lastRunAt).toLocaleString() }} · </span>
-                <span v-if="s.nextRunAt">Next: {{ new Date(s.nextRunAt).toLocaleString() }}</span>
+                <span v-if="s.lastRunAt">Last: {{ fmtDateTime(s.lastRunAt) }} · </span>
+                <span v-if="s.nextRunAt">Next: {{ fmtDateTime(s.nextRunAt) }}</span>
               </div>
             </div>
             <div style="display:flex; gap:0.3rem; align-items:center; flex-shrink:0;">

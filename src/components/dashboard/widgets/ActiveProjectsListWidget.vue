@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import { useRowLink } from '@/composables/useRowLink';
 import { projectRef } from '@/api/project-refs';
 import { orgSlug } from '@/api/org-refs';
@@ -46,7 +47,7 @@ function projectRoute(projectId: number) {
           <tr v-for="eng in activeProjects" :key="eng.id" @click="rowClick($event, projectRoute(eng.id))">
             <td data-cell="title"><RouterLink class="row-link" :to="projectRoute(eng.id)">{{ eng.name }}</RouterLink></td>
             <td data-cell="status"><AresBadge :value="statusLabel(eng.status)" :severity="statusSeverity(eng.status)" /></td>
-            <td data-cell="meta" data-label="Start" style="font-size:0.78rem; color:var(--ares-text-muted);">{{ eng.startDate ? new Date(eng.startDate).toLocaleDateString() : '—' }}</td>
+            <td data-cell="meta" data-label="Start" style="font-size:0.78rem; color:var(--ares-text-muted);">{{ eng.startDate ? fmtDate(eng.startDate) : '—' }}</td>
           </tr>
           <tr v-if="!activeProjects.length"><td colspan="3" class="ares-table-empty">No active projects.</td></tr>
         </tbody>

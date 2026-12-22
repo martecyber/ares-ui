@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import AresEmptyState from '@/components/AresEmptyState.vue';
 import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
 import { useRowLink } from '@/composables/useRowLink';
@@ -202,7 +203,7 @@ onMounted(load);
     </template>
     <template v-else>
       <div class="ares-table-wrap">
-        <table class="ares-table ares-table--clickable">
+        <table class="ares-table ares-table--rows ares-table--clickable">
           <thead>
             <tr>
               <th style="width:36px;">
@@ -219,18 +220,18 @@ onMounted(load);
             <tr v-for="g in guides" :key="g.id"
               :class="{ 'row--selected': selectedIds.has(g.id) }"
               @click="rowClick($event, detailRoute(g))">
-              <td style="padding-right:0;" @click.stop>
+              <td data-cell="select" style="padding-right:0;" @click.stop>
                 <input type="checkbox" class="row-check" :checked="selectedIds.has(g.id)" :aria-label="`Select ${g.name}`" @change="toggleSelect(g.id, $event)" />
               </td>
-              <td data-label="Name" style="font-weight:500;"><RouterLink class="row-link" :to="detailRoute(g)">{{ g.name }}</RouterLink></td>
-              <td data-label="Points" style="text-align:right; font-variant-numeric:tabular-nums;">{{ g.pointCount }}</td>
-              <td data-label="Description" style="color:var(--ares-text-muted); font-size:0.85rem; white-space:normal; word-break:break-word; max-width:340px;">
+              <td data-cell="title" style="font-weight:500;"><RouterLink class="row-link" :to="detailRoute(g)">{{ g.name }}</RouterLink></td>
+              <td data-cell="meta" data-label="Points" style="text-align:right; font-variant-numeric:tabular-nums;">{{ g.pointCount }}</td>
+              <td data-cell="meta" data-label="Description" style="color:var(--ares-text-muted); font-size:0.85rem; white-space:normal; word-break:break-word; max-width:340px;">
                 {{ g.description || '—' }}
               </td>
-              <td data-label="Updated" style="color:var(--ares-text-muted); font-size:0.8rem; white-space:nowrap;">
-                {{ new Date(g.updatedAt).toLocaleDateString() }}
+              <td data-cell="meta" data-label="Updated" style="color:var(--ares-text-muted); font-size:0.8rem; white-space:nowrap;">
+                {{ fmtDate(g.updatedAt) }}
               </td>
-              <td data-actions @click.stop style="text-align:right; padding-right:0.5rem;">
+              <td data-cell="actions" @click.stop style="text-align:right; padding-right:0.5rem;">
                 <div style="display:flex; gap:0.2rem; justify-content:flex-end;">
                   <Button icon="pi pi-download" text size="small" title="Export"
                     :loading="exportingId === g.id" @click="exportOne($event, g)" aria-label="Export" />
@@ -264,11 +265,11 @@ onMounted(load);
       <div style="display:flex; flex-direction:column; gap:0.85rem; padding-top:0.5rem;">
         <div class="form-field">
           <label>Name *</label>
-          <InputText v-model="form.name" placeholder="e.g. OWASP Web Security Testing Guide" class="w-full" />
+          <InputText aria-label="Name" v-model="form.name" placeholder="e.g. OWASP Web Security Testing Guide" class="w-full" />
         </div>
         <div class="form-field">
           <label>Description</label>
-          <Textarea v-model="form.description" rows="3" auto-resize class="w-full"
+          <Textarea aria-label="Description" v-model="form.description" rows="3" auto-resize class="w-full"
             placeholder="What this checklist covers…" />
         </div>
         <Message v-if="createErr" severity="error" :closable="false">{{ createErr }}</Message>

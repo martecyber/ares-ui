@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDateTime } from '@/utils/date';
 import AresErrorState from '@/components/AresErrorState.vue';
 import { toLoadError, type LoadError } from '@/utils/loadError';
 import { projectIdFromRef } from '@/api/project-refs';
@@ -198,7 +199,7 @@ async function disconnect() {
 
 function formatDate(iso: string | null): string {
   if (!iso) return '—';
-  return new Date(iso).toLocaleString();
+  return fmtDateTime(iso);
 }
 
 onMounted(load);
@@ -271,7 +272,7 @@ onMounted(load);
         <label style="font-size:0.83rem;font-weight:500;">Integration
           <span style="color:var(--ares-text-muted);font-weight:400;"> ({{ PLATFORM_LABELS[platform] }})</span>
         </label>
-        <Select
+        <Select aria-label="Integration"
           v-model="form.integrationId"
           :options="integrationOptions"
           option-label="label"
@@ -285,7 +286,7 @@ onMounted(load);
         </small>
 
         <label style="font-size:0.83rem;font-weight:500;margin-top:0.25rem;">Programme handle / slug</label>
-        <InputText v-model="form.programHandle"
+        <InputText aria-label="Programme handle / slug" v-model="form.programHandle"
           :placeholder="platform === 'intigriti' ? 'companyHandle/programHandle' : 'e.g. my-program'"
           class="w-full" />
         <small v-if="platform === 'intigriti'" style="color:var(--ares-text-muted);">
@@ -300,7 +301,7 @@ onMounted(load);
         </div>
 
         <label style="font-size:0.83rem;font-weight:500;margin-top:0.25rem;">Sync interval</label>
-        <Select v-model="form.syncIntervalHours" :options="SYNC_INTERVAL_OPTIONS"
+        <Select aria-label="Sync interval" v-model="form.syncIntervalHours" :options="SYNC_INTERVAL_OPTIONS"
           option-label="label" option-value="value" class="w-full" />
       </div>
 

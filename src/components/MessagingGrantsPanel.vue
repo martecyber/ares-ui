@@ -129,7 +129,7 @@ onMounted(load);
       <div style="display:flex; flex-direction:column; gap:0.75rem;">
         <div>
           <label class="dlg-label">Organization *</label>
-          <Select v-model="newOrgId" :options="orgs" option-label="name" option-value="id"
+          <Select aria-label="Organization" v-model="newOrgId" :options="orgs" option-label="name" option-value="id"
             placeholder="Select organization…" style="width:100%;" filter @change="onOrgChange" />
         </div>
 
@@ -147,7 +147,7 @@ onMounted(load);
 
         <div v-if="!orgWide">
           <label class="dlg-label">Project</label>
-          <Select v-model="newProjectId" :options="projectOptions" option-label="label" option-value="id"
+          <Select aria-label="Project" v-model="newProjectId" :options="projectOptions" option-label="label" option-value="id"
             placeholder="Select project…" style="width:100%;" filter />
         </div>
 

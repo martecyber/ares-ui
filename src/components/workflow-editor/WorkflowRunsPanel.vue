@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDateTime } from '@/utils/date';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import AresBadge from '@/components/AresBadge.vue';
 import AppPagination from '@/components/AppPagination.vue';
@@ -20,7 +21,7 @@ const loadingDetail = ref(false);
 
 function shortDate(iso: string) {
   const d = new Date(iso);
-  return `${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} ${d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
+  return fmtDateTime(d);
 }
 
 async function loadRuns() {

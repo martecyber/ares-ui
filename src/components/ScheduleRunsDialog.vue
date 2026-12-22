@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDateTime } from '@/utils/date';
 import { ref, watch } from 'vue';
 import Dialog from 'primevue/dialog';
 import {
@@ -35,7 +36,7 @@ watch(() => props.schedule, (s) => {
 }, { immediate: true });
 
 function fmt(iso: string | null): string {
-  return iso ? new Date(iso).toLocaleString() : '—';
+  return iso ? fmtDateTime(iso) : '—';
 }
 
 function runDuration(r: AgentScheduleRun): string {

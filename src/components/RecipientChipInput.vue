@@ -83,13 +83,13 @@ async function removeChip(chip: RecipientChip) {
         v-if="chip.locked" :label="chip.email"
         :tooltip="`Added automatically by a rule${chip.ruleNote ? ': ' + chip.ruleNote : ''}`"
       >
-        <button type="button" class="recipient-chip-input__remove" title="Remove" @click="removeChip(chip)">
+        <button type="button" class="recipient-chip-input__remove" title="Remove" @click="removeChip(chip)" aria-label="Remove">
           <i class="pi pi-times" />
         </button>
       </LockedChip>
       <span v-else class="recipient-chip">
         <span>{{ chip.email }}</span>
-        <button type="button" class="recipient-chip-input__remove" title="Remove" @click="removeChip(chip)">
+        <button type="button" class="recipient-chip-input__remove" title="Remove" @click="removeChip(chip)" aria-label="Remove">
           <i class="pi pi-times" />
         </button>
       </span>

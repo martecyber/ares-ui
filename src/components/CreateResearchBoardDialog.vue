@@ -30,7 +30,7 @@ async function create() {
 </script>
 
 <template>
-  <Dialog :visible="visible" @update:visible="emit('update:visible', $event)" header="New Research Board" modal style="width:26rem;">
+  <Dialog :visible="visible" @update:visible="emit('update:visible', $event)" header="New research board" modal style="width:26rem;">
     <div style="display:flex; flex-direction:column; gap:0.85rem;">
       <InputText v-model="title" placeholder="Board title…" autofocus @keyup.enter="create" />
       <div style="display:flex; gap:0.5rem; justify-content:flex-end;">

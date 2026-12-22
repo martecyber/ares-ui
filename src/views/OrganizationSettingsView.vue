@@ -304,7 +304,7 @@ onMounted(() => {
               <label style="display:block; font-size:0.8rem; font-weight:600; color:var(--ares-text-muted); margin-bottom:0.4rem;">Logo</label>
               <div style="display:flex; align-items:center; gap:0.75rem;">
                 <div style="position:relative; flex-shrink:0;">
-                  <div
+                  <div v-press
                     style="width:52px; height:52px; border-radius: var(--ares-radius); overflow:hidden; background:var(--ares-surface-2); display:flex; align-items:center; justify-content:center; cursor:pointer;"
                     title="Change logo"
                     @click="logoInput?.click()"

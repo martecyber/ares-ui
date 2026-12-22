@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import AresEmptyState from '@/components/AresEmptyState.vue';
 import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
 import { useRowLink } from '@/composables/useRowLink';
@@ -211,7 +212,7 @@ onMounted(load);
     </template>
     <template v-else>
       <div class="ares-table-wrap">
-        <table class="ares-table ares-table--clickable">
+        <table class="ares-table ares-table--rows ares-table--clickable">
           <thead>
             <tr>
               <th class="check-cell">
@@ -227,22 +228,22 @@ onMounted(load);
             <tr v-for="p in procedures" :key="p.id"
               :class="{ 'row--selected': selected.has(p.id) }"
               @click="rowClick($event, detailRoute(p))">
-              <td class="check-cell" @click.stop>
+              <td data-cell="select" class="check-cell" @click.stop>
                 <input type="checkbox" class="row-check" :checked="selected.has(p.id)" :aria-label="`Select ${p.title}`"
                   @change="toggleOne(p.id)" />
               </td>
-              <td data-label="Title" style="font-weight:500;"><RouterLink class="row-link" :to="detailRoute(p)">{{ p.title }}</RouterLink></td>
-              <td data-label="Tags">
+              <td data-cell="title" style="font-weight:500;"><RouterLink class="row-link" :to="detailRoute(p)">{{ p.title }}</RouterLink></td>
+              <td data-cell="meta" data-label="Tags">
                 <div style="display:flex; flex-wrap:wrap; gap:0.25rem;">
                   <AresBadge v-for="t in (p.tags ?? [])" :key="t" :value="t" severity="secondary"
                     style="font-size:max(var(--ares-min-text), 0.68rem);" />
                   <span v-if="!p.tags?.length" style="color:var(--ares-text-muted); font-size:0.8rem;">—</span>
                 </div>
               </td>
-              <td data-label="Updated" style="color:var(--ares-text-muted); font-size:0.8rem; white-space:nowrap;">
-                {{ new Date(p.updatedAt).toLocaleDateString() }}
+              <td data-cell="meta" data-label="Updated" style="color:var(--ares-text-muted); font-size:0.8rem; white-space:nowrap;">
+                {{ fmtDate(p.updatedAt) }}
               </td>
-              <td data-actions @click.stop style="text-align:right; white-space:nowrap; padding-right:0.5rem;">
+              <td data-cell="actions" @click.stop style="text-align:right; white-space:nowrap; padding-right:0.5rem;">
                 <Button icon="pi pi-download" text size="small" severity="secondary" title="Export"
                   :loading="exportingId === p.id" @click="exportOne(p, $event)" aria-label="Export" />
                 <Button icon="pi pi-trash" text severity="danger" size="small"

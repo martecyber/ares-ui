@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate, fmtDateTime } from '@/utils/date';
 import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
 import { useRowLink } from '@/composables/useRowLink';
 import AppPagination from '@/components/AppPagination.vue';
@@ -155,7 +156,7 @@ onMounted(() => { load(); loadStats(); });
         <span class="label">High</span><span class="value" style="color:var(--ares-tone-orange);">{{ stats.high.toLocaleString() }}</span>
       </div>
       <div v-if="stats.lastSync" class="ares-stat-chip">
-        <span class="label">Last sync</span><span class="value">{{ new Date(stats.lastSync).toLocaleString() }}</span>
+        <span class="label">Last sync</span><span class="value">{{ fmtDateTime(stats.lastSync) }}</span>
       </div>
       <div v-if="stats.lastCommit" class="ares-stat-chip">
         <span class="label">Commit</span><span class="value" style="font-family:monospace; font-size:max(var(--ares-min-text), 0.7rem);">{{ stats.lastCommit.slice(0, 8) }}</span>
@@ -265,10 +266,10 @@ onMounted(() => { load(); loadStats(); });
               <span v-if="!exploitStatus.get(e.cveId)" style="color:var(--ares-text-muted); font-size:0.75rem;">—</span>
             </td>
             <td data-cell="meta" data-label="Published" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">
-              {{ e.publishedAt ? new Date(e.publishedAt).toLocaleDateString() : '—' }}
+              {{ e.publishedAt ? fmtDate(e.publishedAt) : '—' }}
             </td>
             <td data-cell="meta" data-label="Updated" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">
-              {{ e.lastModifiedAt ? new Date(e.lastModifiedAt).toLocaleDateString() : '—' }}
+              {{ e.lastModifiedAt ? fmtDate(e.lastModifiedAt) : '—' }}
             </td>
             <td data-cell="extra">
               <i class="pi pi-chevron-right" style="color:var(--ares-text-muted); font-size:0.75rem;" />

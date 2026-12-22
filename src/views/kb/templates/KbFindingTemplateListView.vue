@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
 import { useRowLink } from '@/composables/useRowLink';
 import { ref, computed, onMounted } from 'vue';
@@ -199,7 +200,7 @@ onMounted(load);
     </template>
     <template v-else>
       <div class="ares-table-wrap">
-        <table class="ares-table ares-table--clickable">
+        <table class="ares-table ares-table--rows ares-table--clickable">
           <thead>
             <tr>
               <th style="width:36px;">
@@ -215,15 +216,15 @@ onMounted(load);
             <tr v-for="t in templates" :key="t.id"
               :class="{ 'row--selected': selectedIds.has(t.id) }"
               @click="rowClick($event, detailRoute(t))">
-              <td style="padding-right:0;" @click.stop>
+              <td data-cell="select" style="padding-right:0;" @click.stop>
                 <input type="checkbox" class="row-check" :checked="selectedIds.has(t.id)" :aria-label="`Select ${t.title}`" @change="toggleSelect(t.id, $event)" />
               </td>
-              <td><RouterLink class="row-link" :to="detailRoute(t)">{{ t.title || '—' }}</RouterLink></td>
-              <td><SeverityTag :level="t.severity" scale="priority" /></td>
-              <td style="color:var(--ares-text-muted); font-size:0.8rem; white-space:nowrap;">
-                {{ new Date(t.createdAt).toLocaleDateString() }}
+              <td data-cell="title"><RouterLink class="row-link" :to="detailRoute(t)">{{ t.title || '—' }}</RouterLink></td>
+              <td data-cell="priority"><SeverityTag :level="t.severity" scale="priority" /></td>
+              <td data-cell="meta" data-label="Created" style="color:var(--ares-text-muted); font-size:0.8rem; white-space:nowrap;">
+                {{ fmtDate(t.createdAt) }}
               </td>
-              <td @click.stop style="text-align:right; padding-right:0.5rem;">
+              <td data-cell="actions" @click.stop style="text-align:right; padding-right:0.5rem;">
                 <div style="display:flex; gap:0.2rem; justify-content:flex-end;">
                   <Button icon="pi pi-download" text size="small" title="Export"
                     :loading="exportingId === t.id" @click="exportOne($event, t)" aria-label="Export" />

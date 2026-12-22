@@ -917,13 +917,15 @@ function showAll()     { hiddenTypes.value = new Set(); applyVisibility(); cy?.l
           ? 'Auto-grouping ON: large sibling clusters are folded into a single N× node. Click to show every node individually.'
           : 'Auto-grouping OFF: every node is shown. Click to fold large sibling clusters (faster on huge graphs).'"
         @click="setAutoCollapse(!autoCollapse)"
-      >
+       :aria-label="autoCollapse
+          ? 'Auto-grouping ON: large sibling clusters are folded into a single N× node. Click to show every node individually.'
+          : 'Auto-grouping OFF: every node is shown. Click to fold large sibling clusters (faster on huge graphs).'">
         <i class="pi pi-sitemap" style="font-size:0.75rem;" />
       </button>
-      <button v-if="autoCollapse" class="graph-ctrl-btn graph-ctrl-btn--sm" title="Collapse all groups" @click="collapseAll">
+      <button v-if="autoCollapse" class="graph-ctrl-btn graph-ctrl-btn--sm" title="Collapse all groups" @click="collapseAll" aria-label="Collapse all groups">
         <i class="pi pi-minus-circle" style="font-size:0.75rem;" />
       </button>
-      <button v-if="autoCollapse" class="graph-ctrl-btn graph-ctrl-btn--sm" title="Expand all groups" @click="expandAll">
+      <button v-if="autoCollapse" class="graph-ctrl-btn graph-ctrl-btn--sm" title="Expand all groups" @click="expandAll" aria-label="Expand all groups">
         <i class="pi pi-plus-circle" style="font-size:0.75rem;" />
       </button>
       <button
@@ -934,7 +936,9 @@ function showAll()     { hiddenTypes.value = new Set(); applyVisibility(); cy?.l
           ? `Show ${isolatedCount} isolated nodes (no relationships)`
           : `Hide ${isolatedCount} isolated nodes (no relationships)`"
         @click="hideIsolated = !hideIsolated; incrementalRebuild()"
-      >
+       :aria-label="hideIsolated
+          ? `Show ${isolatedCount} isolated nodes (no relationships)`
+          : `Hide ${isolatedCount} isolated nodes (no relationships)`">
         <i class="pi pi-eye-slash" style="font-size:0.75rem;" />
       </button>
     </div>
@@ -1015,10 +1019,10 @@ function showAll()     { hiddenTypes.value = new Set(); applyVisibility(); cy?.l
 
     <!-- Top-right: zoom controls -->
     <div style="position:absolute; top:12px; right:12px; z-index:10; display:flex; flex-direction:column; gap:5px;">
-      <button class="graph-ctrl-btn" title="Fit to screen" @click="fitGraph"><i class="pi pi-expand" /></button>
-      <button class="graph-ctrl-btn" title="Zoom in"       @click="zoomIn"><i class="pi pi-plus" /></button>
-      <button class="graph-ctrl-btn" title="Zoom out"      @click="zoomOut"><i class="pi pi-minus" /></button>
-      <button class="graph-ctrl-btn" title="Re-layout" @click="reLayout"><i class="pi pi-refresh" /></button>
+      <button class="graph-ctrl-btn" title="Fit to screen" @click="fitGraph" aria-label="Fit to screen"><i class="pi pi-expand" /></button>
+      <button class="graph-ctrl-btn" title="Zoom in"       @click="zoomIn" aria-label="Zoom in"><i class="pi pi-plus" /></button>
+      <button class="graph-ctrl-btn" title="Zoom out"      @click="zoomOut" aria-label="Zoom out"><i class="pi pi-minus" /></button>
+      <button class="graph-ctrl-btn" title="Re-layout" @click="reLayout" aria-label="Re-layout"><i class="pi pi-refresh" /></button>
     </div>
 
     <!-- Bottom-left: interactive legend -->
@@ -1029,7 +1033,7 @@ function showAll()     { hiddenTypes.value = new Set(); applyVisibility(); cy?.l
             class="graph-legend-collapse-btn"
             :title="legendCollapsed ? 'Expand legend' : 'Collapse legend'"
             @click="setLegendCollapsed(!legendCollapsed)"
-          ><i :class="legendCollapsed ? 'pi pi-chevron-up' : 'pi pi-chevron-down'" /></button>
+           :aria-label="legendCollapsed ? 'Expand legend' : 'Collapse legend'"><i :class="legendCollapsed ? 'pi pi-chevron-up' : 'pi pi-chevron-down'" /></button>
           <span class="graph-legend-title">Asset types</span>
         </div>
         <button

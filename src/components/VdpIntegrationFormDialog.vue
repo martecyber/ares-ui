@@ -99,7 +99,7 @@ async function save() {
       <!-- Name -->
       <div>
         <label class="dlg-label">Name *</label>
-        <InputText v-model="name" style="width:100%;" placeholder="e.g. Acme Bugcrowd" required />
+        <InputText aria-label="Name" v-model="name" style="width:100%;" placeholder="e.g. Acme Bugcrowd" required />
       </div>
 
       <!-- Credential fields, entirely driven by the platform's own declared list -->

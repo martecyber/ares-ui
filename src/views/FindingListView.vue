@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
 import { useRowLink } from '@/composables/useRowLink';
 import FindingStatusBadges from '@/components/FindingStatusBadges.vue';
@@ -245,7 +246,7 @@ onMounted(async () => {
               </td>
               <td data-cell="meta" data-label="Due" style="font-size:0.8rem;"
                 :style="{ color: f.dueDate && new Date(f.dueDate) < new Date() ? 'var(--ares-error)' : 'var(--ares-text-muted)' }">
-                {{ f.dueDate ? new Date(f.dueDate).toLocaleDateString() : '—' }}
+                {{ f.dueDate ? fmtDate(f.dueDate) : '—' }}
               </td>
             </tr>
             <tr v-if="!items.length">

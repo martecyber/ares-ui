@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import AresEmptyState from '@/components/AresEmptyState.vue';
 import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
 import { useRowLink } from '@/composables/useRowLink';
@@ -117,7 +118,7 @@ onMounted(load);
     </template>
     <template v-else>
       <div class="ares-table-wrap">
-        <table class="ares-table ares-table--clickable">
+        <table class="ares-table ares-table--rows ares-table--clickable">
           <thead>
             <tr>
               <th>Name</th>
@@ -129,12 +130,12 @@ onMounted(load);
           <tbody>
             <tr v-for="t in templates" :key="t.id"
               @click="rowClick($event, detailRoute(t))">
-              <td style="font-weight:500;"><RouterLink class="row-link" :to="detailRoute(t)">{{ t.name }}</RouterLink></td>
-              <td style="color:var(--ares-text-muted); font-size:0.85rem;">{{ t.subjectTemplate || '—' }}</td>
-              <td style="color:var(--ares-text-muted); font-size:0.8rem; white-space:nowrap;">
-                {{ new Date(t.updatedAt).toLocaleDateString() }}
+              <td data-cell="title" style="font-weight:500;"><RouterLink class="row-link" :to="detailRoute(t)">{{ t.name }}</RouterLink></td>
+              <td data-cell="meta" data-label="Subject" style="color:var(--ares-text-muted); font-size:0.85rem;">{{ t.subjectTemplate || '—' }}</td>
+              <td data-cell="meta" data-label="Updated" style="color:var(--ares-text-muted); font-size:0.8rem; white-space:nowrap;">
+                {{ fmtDate(t.updatedAt) }}
               </td>
-              <td @click.stop style="text-align:right; padding-right:0.5rem;">
+              <td data-cell="actions" @click.stop style="text-align:right; padding-right:0.5rem;">
                 <Button icon="pi pi-trash" text severity="danger" size="small"
                   :loading="deleting === t.id" @click="remove($event, t.id)" aria-label="Delete" />
               </td>

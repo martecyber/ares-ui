@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
 import { useRowLink } from '@/composables/useRowLink';
 import AresErrorState from '@/components/AresErrorState.vue';
@@ -173,7 +174,7 @@ async function archive(org: Organization) {
               </td>
               <td data-cell="meta" data-label="Slug"><code style="font-size:0.78rem;">{{ org.slug.toUpperCase() }}</code></td>
               <td data-cell="status"><AresBadge :value="org.status" :severity="severity(org.status)" /></td>
-              <td data-cell="meta" data-label="Created">{{ new Date(org.createdAt).toLocaleDateString() }}</td>
+              <td data-cell="meta" data-label="Created">{{ fmtDate(org.createdAt) }}</td>
               <td data-cell="actions" v-if="auth.isAdmin" @click.stop>
                 <Button v-if="org.status === 'active'" icon="pi pi-archive" text size="small" severity="danger"
                   style="padding:0.25rem;" v-tooltip.left="'Archive'" @click="archive(org)" aria-label="Archive" />

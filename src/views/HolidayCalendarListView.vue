@@ -144,7 +144,7 @@ onMounted(load);
           No calendars yet — create the first one above.
         </div>
         <div v-else class="cal-list">
-          <div v-for="c in calendars" :key="c.id" class="cal-row"
+          <div v-press v-for="c in calendars" :key="c.id" class="cal-row"
             :class="{ 'cal-row--active': c.id === selectedId }"
             @click="selectCalendar(c)">
             <div class="cal-row__main">

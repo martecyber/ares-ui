@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import { ref, watch, computed } from 'vue';
 import Dialog from 'primevue/dialog';
 import Button from 'primevue/button';
@@ -491,11 +492,11 @@ async function save() {
       <div v-if="activeDetection" class="aff-side">
         <!-- Batch navigation -->
         <div v-if="isBatch" class="aff-nav">
-          <button class="aff-nav-btn" :disabled="detIdx === 0" @click="detIdx--">
+          <button class="aff-nav-btn" :disabled="detIdx === 0" @click="detIdx--" aria-label="Previous">
             <i class="pi pi-chevron-left" style="font-size:max(var(--ares-min-text), 0.7rem);" />
           </button>
           <span class="aff-nav-label">{{ detIdx + 1 }} / {{ detections!.length }}</span>
-          <button class="aff-nav-btn" :disabled="detIdx >= detections!.length - 1" @click="detIdx++">
+          <button class="aff-nav-btn" :disabled="detIdx >= detections!.length - 1" @click="detIdx++" aria-label="Next">
             <i class="pi pi-chevron-right" style="font-size:max(var(--ares-min-text), 0.7rem);" />
           </button>
         </div>
@@ -520,7 +521,7 @@ async function save() {
         <!-- Title -->
         <div>
           <label class="dlg-label">Title <span class="dlg-opt">(optional)</span></label>
-          <InputText v-model="title" style="width:100%;" placeholder="e.g. Authentication bypass on admin panel" />
+          <InputText aria-label="Title" v-model="title" style="width:100%;" placeholder="e.g. Authentication bypass on admin panel" />
         </div>
 
         <!-- Description -->
@@ -547,7 +548,7 @@ async function save() {
                   <span class="asset-type-badge">{{ assetTypeLabel(id) }}</span>
                   <span class="asset-rel-ident">{{ assetIdentifierOnly(id) }}</span>
                   <span class="asset-rel-date">
-                    {{ detectedAtObservedAt(id) ? new Date(detectedAtObservedAt(id)!).toLocaleDateString() : 'now' }}
+                    {{ detectedAtObservedAt(id) ? fmtDate(detectedAtObservedAt(id)) : 'now' }}
                   </span>
                   <Button type="button" icon="pi pi-trash" text size="small" severity="danger"
                     @click="requestRemoveDetected(id)" aria-label="Delete" />
@@ -599,11 +600,11 @@ async function save() {
       <div v-if="sideContext" class="aff-context">
         <template v-if="sideContext.kind === 'detections'">
           <div v-if="sideContext.detections.length > 1" class="aff-nav" style="margin-bottom:0.5rem; padding-bottom:0.5rem;">
-            <button class="aff-nav-btn" :disabled="sideCtxIdx === 0" @click="sideCtxIdx--">
+            <button class="aff-nav-btn" :disabled="sideCtxIdx === 0" @click="sideCtxIdx--" aria-label="Previous">
               <i class="pi pi-chevron-left" style="font-size:max(var(--ares-min-text), 0.7rem);" />
             </button>
             <span class="aff-nav-label">{{ sideCtxIdx + 1 }} / {{ sideContext.detections.length }}</span>
-            <button class="aff-nav-btn" :disabled="sideCtxIdx >= sideContext.detections.length - 1" @click="sideCtxIdx++">
+            <button class="aff-nav-btn" :disabled="sideCtxIdx >= sideContext.detections.length - 1" @click="sideCtxIdx++" aria-label="Next">
               <i class="pi pi-chevron-right" style="font-size:max(var(--ares-min-text), 0.7rem);" />
             </button>
           </div>

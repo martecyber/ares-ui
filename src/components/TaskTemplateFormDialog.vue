@@ -296,12 +296,12 @@ async function submit() {
 
       <div>
         <label class="ares-field-label">Name</label>
-        <InputText v-model="name" placeholder="e.g. Daily nmap of corp range" style="width:100%;" />
+        <InputText aria-label="Name" v-model="name" placeholder="e.g. Daily nmap of corp range" style="width:100%;" />
       </div>
 
       <div>
         <label class="ares-field-label">Description <span style="opacity:0.6;">(optional)</span></label>
-        <Textarea v-model="description" rows="2" auto-resize class="w-full"
+        <Textarea aria-label="Description" v-model="description" rows="2" auto-resize class="w-full"
           placeholder="What is this configuration for? When should it be applied?" />
       </div>
 
@@ -364,7 +364,7 @@ example.com"
 
       <div>
         <label class="ares-field-label">NAC profile <span style="opacity:0.6;">(optional)</span></label>
-        <InputText v-model="nacProfile" style="width:100%;" placeholder="e.g. mssp-guest" />
+        <InputText aria-label="NAC profile" v-model="nacProfile" style="width:100%;" placeholder="e.g. mssp-guest" />
       </div>
 
       <div>

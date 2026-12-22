@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate, fmtDateTime } from '@/utils/date';
 import FindingStatusBadges from '@/components/FindingStatusBadges.vue';
 import { entityIdFromRoute } from '@/api/entity-refs';
 import { byId } from '@/api/entity-refs';
@@ -693,7 +694,7 @@ onMounted(async () => {
             <div v-if="!editingTitle || coreReadonly" class="title-row">
               <h1 class="ares-page-title" style="margin:0;">{{ finding.title }}</h1>
               <button v-if="!coreReadonly" class="title-edit-btn"
-                v-tooltip.right="'Edit title'" @click="openTitleEditor">
+                v-tooltip.right="'Edit title'" @click="openTitleEditor" aria-label="Edit title">
                 <i class="pi pi-pencil" />
               </button>
             </div>
@@ -789,11 +790,51 @@ onMounted(async () => {
       <div :class="['detail-grid', { 'detail-grid--stacked': isMobile }]" style="margin-bottom:1.25rem;">
         <div class="detail-grid__data" style="display:flex; flex-direction:column; gap:1.25rem;">
 
+        <!-- ── Fields ──────────────────────────────────────────────── -->
+        <div class="ares-card" style="padding:0; overflow:hidden;">
+          <div class="ares-card-section-header">
+            <span class="section-header-label">
+              Fields
+              <span v-if="sortedFields.length" class="section-badge">{{ sortedFields.length }}</span>
+            </span>
+            <Button v-if="!coreReadonly" icon="pi pi-plus" size="small" severity="secondary" text v-tooltip.left="'Add field'" @click="openAddField" aria-label="Add field" />
+          </div>
+          <div class="detail-grid__body">
+            <div v-if="sortedFields.length" class="field-list">
+              <div v-for="field in sortedFields" :key="field.id" class="field-block" :class="{ 'field-block--editing': editingFieldId === field.id }">
+                <div class="field-block__header">
+                  <p class="field-label">{{ field.typeTitle }}</p>
+                  <div v-if="!coreReadonly">
+                    <span v-if="editingFieldId !== field.id" class="field-block__edit-btn" style="display:flex; gap:0.15rem;">
+                      <Button icon="pi pi-pencil" text size="small" severity="secondary" @click="startEditField(field)" aria-label="Edit" />
+                      <Button v-if="!isFieldRequired(field.typeId)" icon="pi pi-trash" text size="small" severity="danger" @click="deleteField(field)" aria-label="Delete" />
+                    </span>
+                    <span v-else style="display:flex; gap:0.25rem;">
+                      <Button icon="pi pi-check" size="small" severity="success" text @click="saveField(finding.id, field.id)" aria-label="Confirm" />
+                      <Button icon="pi pi-times" size="small" severity="secondary" text @click="editingFieldId = null" aria-label="Remove" />
+                    </span>
+                  </div>
+                </div>
+                <!-- Editing mode -->
+                <MarkdownEditor v-if="!coreReadonly && editingFieldId === field.id"
+                  v-model="editingFieldText"
+                  :organization-id="orgIdFromSlug(route.params.orgSlug)!"
+                  :project-id="finding?.projectId"
+                  editor-style="min-height:120px; max-height:400px; overflow-y:auto;"
+                />
+                <!-- Read mode -->
+                <MarkdownView v-else :source="field.fieldText" />
+              </div>
+            </div>
+            <p v-else class="empty-hint">No fields defined yet.</p>
+          </div>
+        </div>
+
           <!-- Scores -->
           <div class="ares-card" style="padding:0;">
             <div class="ares-card-section-header">
               <span class="section-header-label">
-                Priorization
+                Prioritization
                 <span v-if="finding.scores.length" class="section-badge">{{ finding.scores.length }}</span>
               </span>
               <Button v-if="!coreReadonly" icon="pi pi-plus" size="small" severity="secondary" text v-tooltip.left="'Add score'" @click="openAddScore" aria-label="Add score" />
@@ -886,17 +927,17 @@ onMounted(async () => {
               </dd>
 
               <dt>Created</dt>
-              <dd>{{ finding.createdAt.slice(0, 10) }}</dd>
+              <dd>{{ fmtDate(finding.createdAt) }}</dd>
 
               <dt>Published</dt>
-              <dd>{{ finding.reportedAt ? finding.reportedAt.slice(0, 10) : '—' }}</dd>
+              <dd>{{ finding.reportedAt ? fmtDate(finding.reportedAt) : '—' }}</dd>
 
               <template v-if="!finding.isDraft">
                 <dt>Due date</dt>
                 <dd style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
                   <template v-if="!editingDue">
                     <span :style="{ color: finding.dueDate && new Date(finding.dueDate) < new Date() ? 'var(--ares-error)' : 'inherit' }">
-                      {{ finding.dueDate ? new Date(finding.dueDate).toLocaleDateString() : '—' }}
+                      {{ finding.dueDate ? fmtDate(finding.dueDate) : '—' }}
                     </span>
                     <Button v-if="!coreReadonly" icon="pi pi-pencil" text size="small" severity="secondary"
                       v-tooltip.top="'Edit deadline'" @click="openDuePicker" aria-label="Edit deadline" />
@@ -911,56 +952,16 @@ onMounted(async () => {
 
               <template v-if="finding.resolvedAt">
                 <dt>Resolved</dt>
-                <dd>{{ new Date(finding.resolvedAt).toLocaleString() }}</dd>
+                <dd>{{ fmtDateTime(finding.resolvedAt) }}</dd>
               </template>
 
               <dt>Affections</dt>
               <dd>{{ finding.affections.length }}</dd>
 
               <dt>Last modified</dt>
-              <dd>{{ finding.updatedAt ? finding.updatedAt.slice(0, 10) : '—' }}</dd>
+              <dd>{{ finding.updatedAt ? fmtDate(finding.updatedAt) : '—' }}</dd>
             </dl>
           </div>
-        </div>
-      </div>
-
-      <!-- ── Fields ──────────────────────────────────────────────── -->
-      <div class="ares-card" style="padding:0; margin-bottom:1.25rem; overflow:hidden;">
-        <div class="ares-card-section-header">
-          <span class="section-header-label">
-            Fields
-            <span v-if="sortedFields.length" class="section-badge">{{ sortedFields.length }}</span>
-          </span>
-          <Button v-if="!coreReadonly" icon="pi pi-plus" size="small" severity="secondary" text v-tooltip.left="'Add field'" @click="openAddField" aria-label="Add field" />
-        </div>
-        <div class="detail-grid__body">
-          <div v-if="sortedFields.length" class="field-list">
-            <div v-for="field in sortedFields" :key="field.id" class="field-block" :class="{ 'field-block--editing': editingFieldId === field.id }">
-              <div class="field-block__header">
-                <p class="field-label">{{ field.typeTitle }}</p>
-                <div v-if="!coreReadonly">
-                  <span v-if="editingFieldId !== field.id" class="field-block__edit-btn" style="display:flex; gap:0.15rem;">
-                    <Button icon="pi pi-pencil" text size="small" severity="secondary" @click="startEditField(field)" aria-label="Edit" />
-                    <Button v-if="!isFieldRequired(field.typeId)" icon="pi pi-trash" text size="small" severity="danger" @click="deleteField(field)" aria-label="Delete" />
-                  </span>
-                  <span v-else style="display:flex; gap:0.25rem;">
-                    <Button icon="pi pi-check" size="small" severity="success" text @click="saveField(finding.id, field.id)" aria-label="Confirm" />
-                    <Button icon="pi pi-times" size="small" severity="secondary" text @click="editingFieldId = null" aria-label="Remove" />
-                  </span>
-                </div>
-              </div>
-              <!-- Editing mode -->
-              <MarkdownEditor v-if="!coreReadonly && editingFieldId === field.id"
-                v-model="editingFieldText"
-                :organization-id="orgIdFromSlug(route.params.orgSlug)!"
-                :project-id="finding?.projectId"
-                editor-style="min-height:120px; max-height:400px; overflow-y:auto;"
-              />
-              <!-- Read mode -->
-              <MarkdownView v-else :source="field.fieldText" />
-            </div>
-          </div>
-          <p v-else class="empty-hint">No fields defined yet.</p>
         </div>
       </div>
 
@@ -985,7 +986,7 @@ onMounted(async () => {
               :severity="aff.status === 'closed' ? 'success' : 'danger'"
               style="font-size:max(var(--ares-min-text), 0.65rem); padding:0.1rem 0.4rem;"
             />
-            <span class="aff-card__date">{{ aff.createdAt.slice(0, 10) }}</span>
+            <span class="aff-card__date">{{ fmtDate(aff.createdAt) }}</span>
             <div v-if="!coreReadonly" style="display:flex; gap:0.15rem; margin-left:auto; flex-shrink:0;">
               <Button v-if="aff.status === 'open'" icon="pi pi-check-circle" text size="small" severity="success"
                 v-tooltip.top="aff.affects.some(a => a.status === 'open') ? 'Close affection' : 'No affected assets to resolve — add one first'"
@@ -1010,11 +1011,11 @@ onMounted(async () => {
                   <span class="asset-rel-ident">{{ d.identifier }}</span>
                   <span v-if="d.observedAt" class="asset-rel-date">
                     <i class="pi pi-calendar" style="font-size:max(var(--ares-min-text), 0.65rem);" />
-                    {{ new Date(d.observedAt).toLocaleDateString() }}
+                    {{ fmtDate(d.observedAt) }}
                   </span>
                 </div>
                 <div v-if="!readonly && d.detections?.length" class="det-rows">
-                  <div
+                  <div v-press
                     v-for="det in d.detections"
                     :key="det.id"
                     class="det-row"
@@ -1033,7 +1034,7 @@ onMounted(async () => {
               <!-- Affects side — assets consequently affected via this detected asset -->
               <div class="asset-rel-col asset-rel-col--affects">
                 <template v-if="d.affects.length">
-                  <div
+                  <div v-press
                     v-for="af in d.affects"
                     :key="af.id"
                     class="asset-rel-asset asset-rel-asset--link"
@@ -1098,7 +1099,7 @@ onMounted(async () => {
         </div>
         <div>
           <label class="occ-dlg-label">Title</label>
-          <InputText v-model="templateTitleOverride" class="ares-input" style="width:100%;" />
+          <InputText aria-label="Title" v-model="templateTitleOverride" class="ares-input" style="width:100%;" />
         </div>
         <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:0.25rem;">
           <Button label="Cancel" severity="secondary" size="small" @click="showSaveTemplate = false" />
@@ -1117,13 +1118,13 @@ onMounted(async () => {
         <div style="font-size:0.85rem; color:var(--ares-text-2);">{{ statusPending.label }}</div>
         <div>
           <label class="occ-dlg-label">New status</label>
-          <Select v-model="newAffectStatus"
+          <Select aria-label="New status" v-model="newAffectStatus"
             :options="AFFECT_STATUSES.map(s => ({ label: affectStatusLabel(s), value: s }))"
             option-label="label" option-value="value" style="width:100%;" />
         </div>
         <div>
           <label class="occ-dlg-label">Note <span style="font-weight:400; color:var(--ares-text-muted);">(optional)</span></label>
-          <Textarea v-model="affectNote" class="ares-textarea" style="width:100%;" rows="3"
+          <Textarea aria-label="Note" v-model="affectNote" class="ares-textarea" style="width:100%;" rows="3"
             placeholder="Justification, evidence link, ticket reference…" />
         </div>
         <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
@@ -1158,7 +1159,7 @@ onMounted(async () => {
         </p>
         <div v-if="closeAffectionRows.length">
           <label class="occ-dlg-label">Note <span style="font-weight:400; color:var(--ares-text-muted);">(optional, applied to all)</span></label>
-          <Textarea v-model="closeAffectionNote" class="ares-textarea" style="width:100%;" rows="2"
+          <Textarea aria-label="Note" v-model="closeAffectionNote" class="ares-textarea" style="width:100%;" rows="2"
             placeholder="Justification, evidence link, ticket reference…" />
         </div>
         <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
@@ -1188,7 +1189,7 @@ onMounted(async () => {
         </div>
         <div>
           <label class="occ-dlg-label">Close as</label>
-          <Select v-model="closeFindingTargetStatus"
+          <Select aria-label="Close as" v-model="closeFindingTargetStatus"
             :options="(['resolved', 'accepted_risk', 'false_positive'] as const).map(s => ({ label: statusLabel(s), value: s }))"
             option-label="label" option-value="value" style="width:100%;" />
           <p v-if="closeFindingTargetStatus === 'false_positive'" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin:0.35rem 0 0;">
@@ -1197,7 +1198,7 @@ onMounted(async () => {
         </div>
         <div v-if="closeFindingRows.length">
           <label class="occ-dlg-label">Note <span style="font-weight:400; color:var(--ares-text-muted);">(optional, applied to all)</span></label>
-          <Textarea v-model="closeFindingNote" class="ares-textarea" style="width:100%;" rows="2"
+          <Textarea aria-label="Note" v-model="closeFindingNote" class="ares-textarea" style="width:100%;" rows="2"
             placeholder="Justification, evidence link, ticket reference…" />
         </div>
         <div style="display:flex; justify-content:flex-end; gap:0.5rem;">

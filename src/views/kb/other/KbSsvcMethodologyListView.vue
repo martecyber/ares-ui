@@ -176,15 +176,15 @@ onMounted(load);
       <div style="display:flex; flex-direction:column; gap:0.75rem;">
         <div>
           <label class="ares-field-label">Code</label>
-          <InputText v-model="newCode" placeholder="e.g. my_methodology" style="width:100%;" />
+          <InputText aria-label="Code" v-model="newCode" placeholder="e.g. my_methodology" style="width:100%;" />
         </div>
         <div>
           <label class="ares-field-label">Name</label>
-          <InputText v-model="newName" placeholder="e.g. My Methodology" style="width:100%;" />
+          <InputText aria-label="Name" v-model="newName" placeholder="e.g. My Methodology" style="width:100%;" />
         </div>
         <div>
           <label class="ares-field-label">Description</label>
-          <Textarea v-model="newDescription" rows="3" style="width:100%;" />
+          <Textarea aria-label="Description" v-model="newDescription" rows="3" style="width:100%;" />
         </div>
         <div v-if="createError" class="ares-alert ares-alert--error">{{ createError }}</div>
       </div>
@@ -201,7 +201,7 @@ onMounted(load);
     </template>
     <template v-else>
       <div class="ares-table-wrap">
-        <table class="ares-table ares-table--clickable">
+        <table class="ares-table ares-table--rows ares-table--clickable">
           <thead>
             <tr>
               <th style="width:36px;">
@@ -217,19 +217,19 @@ onMounted(load);
             <tr v-for="m in methodologies" :key="m.id"
               :class="{ 'row--selected': selectedIds.has(m.id) }"
               @click="router.push({ name: 'kb-ssvc-methodology-detail', params: { methodologyId: m.id } })">
-              <td style="padding-right:0;" @click.stop>
+              <td data-cell="select" style="padding-right:0;" @click.stop>
                 <input type="checkbox" class="row-check" :checked="selectedIds.has(m.id)" :aria-label="`Select ${m.name}`" @change="toggleSelect(m.id, $event)" />
               </td>
-              <td>
+              <td data-cell="title">
                 {{ m.name }}
                 <div v-if="m.description" style="font-size:0.75rem; color:var(--ares-text-muted); margin-top:0.15rem;">{{ m.description }}</div>
               </td>
-              <td style="text-align:center; color:var(--ares-text-muted);">{{ m.roles.length }}</td>
-              <td>
+              <td data-cell="meta" data-label="Roles" style="text-align:center; color:var(--ares-text-muted);">{{ m.roles.length }}</td>
+              <td data-cell="meta" data-label="Type">
                 <span v-if="m.isSystem" class="ares-badge-system">System</span>
                 <span v-else style="color:var(--ares-text-muted); font-size:0.78rem;">Custom</span>
               </td>
-              <td @click.stop style="text-align:right; padding-right:0.5rem;">
+              <td data-cell="actions" @click.stop style="text-align:right; padding-right:0.5rem;">
                 <div style="display:flex; gap:0.2rem; justify-content:flex-end;">
                   <Button icon="pi pi-download" text size="small" title="Export"
                     :loading="exportingId === m.id" @click="exportOne($event, m)" aria-label="Export" />

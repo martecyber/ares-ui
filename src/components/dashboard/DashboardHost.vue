@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useMediaQuery } from '@/composables/useMediaQuery';
 import AresEmptyState from '@/components/AresEmptyState.vue';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { GridLayout } from 'grid-layout-plus';
@@ -9,7 +10,6 @@ import Select from 'primevue/select';
 import { useToast } from 'primevue/usetoast';
 import { useAuthStore } from '@/stores/auth';
 import { confirmDialog } from '@/composables/useConfirmDialog';
-import { useBreakpoint } from '@/composables/useBreakpoint';
 import { saveAsTemplate as saveAsTemplateFlow } from '@/composables/useSaveAsTemplate';
 import {
   dashboardsApi, type DashboardLevel, type DashboardSummary, type DashboardDto,
@@ -133,8 +133,9 @@ function applyLayoutChanges(items: { i: string | number; x: number; y: number; w
 }
 
 // Phones read the dashboard as one column in reading order; arranging widgets stays on the grid.
-const { isMobile } = useBreakpoint();
-const stacked = computed(() => isMobile.value && !editMode.value);
+// a 12-column grid turns into slivers well before phone width
+const narrow = useMediaQuery('(max-width: 1099px)');
+const stacked = computed(() => narrow.value && !editMode.value);
 const stackItems = computed(() => [...widgets.value]
   .sort((a, b) => a.posY - b.posY || a.posX - b.posX)
   .map((w) => ({ i: w.tempKey })));
@@ -537,7 +538,7 @@ defineExpose({
           <label style="display:block; font-size:0.78rem; color:var(--ares-text-muted); margin-bottom:0.3rem;">
             Start from template (optional)
           </label>
-          <Select
+          <Select aria-label="Start from template (optional)"
             v-model="templateIdDraft" :options="templateOptions" option-label="name" option-value="id"
             filter show-clear placeholder="Blank dashboard" style="width:100%;"
           >
@@ -563,11 +564,11 @@ defineExpose({
         </p>
         <div>
           <label style="display:block; font-size:0.78rem; color:var(--ares-text-muted); margin-bottom:0.3rem;">Name</label>
-          <InputText v-model="templateNameDraft" style="width:100%;" placeholder="Template name" @keyup.enter="confirmSaveAsTemplate" />
+          <InputText aria-label="Name" v-model="templateNameDraft" style="width:100%;" placeholder="Template name" @keyup.enter="confirmSaveAsTemplate" />
         </div>
         <div>
           <label style="display:block; font-size:0.78rem; color:var(--ares-text-muted); margin-bottom:0.3rem;">Description (optional)</label>
-          <InputText v-model="templateDescDraft" style="width:100%;" placeholder="What this template is for" />
+          <InputText aria-label="Description (optional)" v-model="templateDescDraft" style="width:100%;" placeholder="What this template is for" />
         </div>
       </div>
       <template #footer>
@@ -595,7 +596,7 @@ defineExpose({
 .widget-shell {
   height: 100%; box-sizing: border-box; display: flex; flex-direction: column;
 }
-.widget-content { flex: 1; min-height: 0; overflow: hidden; }
+.widget-content { flex: 1; min-height: 0; overflow: auto; }
 .widget-shell.editing {
   outline: 1px dashed var(--ares-border);
   border-radius: var(--ares-radius);

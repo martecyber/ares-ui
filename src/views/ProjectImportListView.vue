@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDateTime } from '@/utils/date';
 import AresEmptyState from '@/components/AresEmptyState.vue';
 import { useUrlState, useScrollMemory } from '@/composables/useUrlState';
 import AresErrorState from '@/components/AresErrorState.vue';
@@ -379,7 +380,7 @@ function statusSeverity(status: string) {
 
 function formatDate(d: string | null) {
   if (!d) return '—';
-  return new Date(d).toLocaleString();
+  return fmtDateTime(d);
 }
 
 onMounted(load);
@@ -407,10 +408,10 @@ onMounted(load);
             {{ page * PAGE_SIZE + 1 }}–{{ Math.min((page + 1) * PAGE_SIZE, processedImports.length) }}
             of {{ processedImports.length }}
           </span>
-          <button class="imp-pager-btn" :disabled="page === 0" @click="page--">
+          <button class="imp-pager-btn" :disabled="page === 0" @click="page--" aria-label="Previous">
             <i class="pi pi-chevron-left" />
           </button>
-          <button class="imp-pager-btn" :disabled="page >= pageCount - 1" @click="page++">
+          <button class="imp-pager-btn" :disabled="page >= pageCount - 1" @click="page++" aria-label="Next">
             <i class="pi pi-chevron-right" />
           </button>
         </div>
@@ -488,7 +489,7 @@ onMounted(load);
         action-label="Clear filters" action-icon="pi-filter-slash" @action="filterTool = []; filterStatus = []" />
       <!-- Footer pagination (when many rows) -->
       <div v-if="pageCount > 1" class="imp-pager-footer">
-        <button class="imp-pager-btn" :disabled="page === 0" @click="page--">
+        <button class="imp-pager-btn" :disabled="page === 0" @click="page--" aria-label="Previous">
           <i class="pi pi-chevron-left" />
         </button>
         <span class="imp-pager-pages">
@@ -499,7 +500,7 @@ onMounted(load);
             @click="page = p - 1"
           >{{ p }}</button>
         </span>
-        <button class="imp-pager-btn" :disabled="page >= pageCount - 1" @click="page++">
+        <button class="imp-pager-btn" :disabled="page >= pageCount - 1" @click="page++" aria-label="Next">
           <i class="pi pi-chevron-right" />
         </button>
       </div>
@@ -556,7 +557,7 @@ onMounted(load);
             Files
             <span style="font-weight:400; opacity:0.6; margin-left:0.25rem;">{{ selectedFormat.extensions.join(', ') }}</span>
           </label>
-          <div
+          <div v-press
             class="ares-file-drop"
             :class="{ 'ares-file-drop--has-files': fileEntries.length }"
             @click="fileInputRef?.click()"
@@ -582,7 +583,7 @@ onMounted(load);
                     <span class="file-size">{{ (entry.file.size / 1024).toFixed(0) }} KB</span>
                     <button v-if="entry.status === 'pending' && !importing"
                       type="button" class="file-remove" title="Remove"
-                      @click.stop="removeFile(i)">
+                      @click.stop="removeFile(i)" aria-label="Remove">
                       <i class="pi pi-times" />
                     </button>
                   </div>
@@ -613,7 +614,7 @@ onMounted(load);
               Scanner source IP
               <span style="font-weight:400; opacity:0.6; margin-left:0.25rem;">(optional)</span>
             </label>
-            <InputText
+            <InputText aria-label="Scanner source IP"
               v-model="sourceIp"
               placeholder="e.g. 10.0.0.50"
               style="width:100%;"
@@ -632,7 +633,7 @@ onMounted(load);
               NAC profile
               <span style="font-weight:400; opacity:0.6; margin-left:0.25rem;">(optional)</span>
             </label>
-            <InputText
+            <InputText aria-label="NAC profile"
               v-model="nacProfile"
               placeholder="e.g. corp-laptops, guest-vlan"
               style="width:100%;"

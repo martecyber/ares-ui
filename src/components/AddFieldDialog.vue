@@ -40,7 +40,7 @@ function confirm() {
   <Dialog :visible="visible" @update:visible="(v) => emit('update:visible', v)" modal header="Add field" style="width: 420px;">
     <div v-if="availableTypes.length" style="display:flex; flex-direction:column; gap:0.5rem;">
       <label style="font-size:0.8rem; color:var(--ares-text-muted);">Field type</label>
-      <Select v-model="selectedTypeId" :options="availableTypes" option-label="title" option-value="id"
+      <Select aria-label="Field type" v-model="selectedTypeId" :options="availableTypes" option-label="title" option-value="id"
         placeholder="Select a field type" style="width:100%;" />
     </div>
     <p v-else style="margin:0; font-size:0.85rem; color:var(--ares-text-muted);">All available field types are already present here.</p>

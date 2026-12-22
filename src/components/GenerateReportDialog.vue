@@ -279,18 +279,18 @@ async function submit() {
     <!-- Title -->
     <div>
       <label class="dlg-label">Report title</label>
-      <InputText v-model="reportTitle" style="width:100%;" placeholder="Leave empty for auto-generated title" />
+      <InputText aria-label="Report title" v-model="reportTitle" style="width:100%;" placeholder="Leave empty for auto-generated title" />
     </div>
 
     <!-- MONITOR: iteration range filter (replaces / supplements manual finding selection) -->
     <div v-if="isMonitor" style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
       <div>
         <label class="dlg-label">Iteration from</label>
-        <InputText v-model="iterationFrom" placeholder="e.g. 26-W01" style="width:100%;" />
+        <InputText aria-label="Iteration from" v-model="iterationFrom" placeholder="e.g. 26-W01" style="width:100%;" />
       </div>
       <div>
         <label class="dlg-label">Iteration to</label>
-        <InputText v-model="iterationTo" placeholder="e.g. 26-W04" style="width:100%;" />
+        <InputText aria-label="Iteration to" v-model="iterationTo" placeholder="e.g. 26-W04" style="width:100%;" />
       </div>
       <p style="grid-column:1/-1; font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin:0;">
         Leave blank to use the manual finding selection below instead.
@@ -312,10 +312,10 @@ async function submit() {
           @click="activeSection = 'default'">
           Default <code>findings</code> · {{ defaultIds.size }}
         </button>
-        <span v-for="s in extraSections" :key="s.variable" class="section-chip"
+        <span v-press v-for="s in extraSections" :key="s.variable" class="section-chip"
           :class="{ active: activeSection === s.variable }" @click="activeSection = s.variable">
           {{ s.label }} <code>{{ s.variable }}</code> · {{ s.ids.size }}
-          <i class="pi pi-times" style="font-size:max(var(--ares-min-text), 0.65rem); margin-left:0.35rem;" @click.stop="removeSection(s.variable)" />
+          <i v-press class="pi pi-times" style="font-size:max(var(--ares-min-text), 0.65rem); margin-left:0.35rem;" @click.stop="removeSection(s.variable)" />
         </span>
       </div>
       <div class="section-add">

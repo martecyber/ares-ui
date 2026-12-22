@@ -287,12 +287,12 @@ async function submit() {
 
       <div class="form-field">
         <label>Name *</label>
-        <InputText v-model="form.name" placeholder="e.g. Web Pentest Q2 2026" class="w-full" />
+        <InputText aria-label="Name" v-model="form.name" placeholder="e.g. Web Pentest Q2 2026" class="w-full" />
       </div>
 
       <div class="form-field">
         <label>Type *</label>
-        <Select
+        <Select aria-label="Type"
           v-model="form.typeId"
           :options="typeOptions"
           option-label="label"
@@ -313,7 +313,7 @@ async function submit() {
       <template v-if="isBhPlatformSubtype">
         <div class="form-field">
           <label>Integration <span style="color:var(--ares-text-muted);font-weight:400;">(optional — can be set later)</span></label>
-          <Select
+          <Select aria-label="Integration"
             v-model="form.bhIntegrationId"
             :options="bhIntegrationOptions"
             option-label="label"
@@ -327,14 +327,14 @@ async function submit() {
         </div>
         <div class="form-field">
           <label>Programme handle / slug <span style="color:var(--ares-text-muted);font-weight:400;">(optional)</span></label>
-          <InputText v-model="form.bhProgramHandle" placeholder="e.g. my-program" class="w-full" />
+          <InputText aria-label="Programme handle / slug" v-model="form.bhProgramHandle" placeholder="e.g. my-program" class="w-full" />
         </div>
       </template>
 
       <!-- Generic BH: no platform API, but a manual programme link can still be set -->
       <div v-if="isGenericBhType" class="form-field">
         <label>Programme URL <span style="color:var(--ares-text-muted);font-weight:400;">(optional — can be set later)</span></label>
-        <InputText v-model="form.bhProgramHandle" placeholder="https://…" class="w-full" />
+        <InputText aria-label="Programme URL" v-model="form.bhProgramHandle" placeholder="https://…" class="w-full" />
       </div>
 
       <div class="form-field">
@@ -379,7 +379,7 @@ async function submit() {
         </div>
         <div v-if="isMonitorType" class="form-field">
           <label>Iteration cadence</label>
-          <Select
+          <Select aria-label="Iteration cadence"
             v-model="form.iterationCadence"
             :options="[...ITERATION_CADENCES]"
             option-label="label"
@@ -402,7 +402,7 @@ async function submit() {
           Testing guide
           <span style="font-weight:400; color:var(--ares-text-muted); font-size:max(var(--ares-min-text), 0.72rem);">(optional)</span>
         </label>
-        <Select
+        <Select aria-label="Testing guide"
           v-model="form_guideId"
           :options="availGuides"
           option-label="name"

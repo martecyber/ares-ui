@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useNamedFlowControls } from '@/composables/useNamedFlowControls';
 import { computed } from 'vue';
 import { VueFlow, type Edge as VFEdge, type Node as VFNode } from '@vue-flow/core';
 import { Background } from '@vue-flow/background';
@@ -82,6 +83,7 @@ const vfEdges = computed<VFEdge[]>(() =>
     };
   }) as unknown as VFEdge[],
 );
+useNamedFlowControls();
 </script>
 
 <template>

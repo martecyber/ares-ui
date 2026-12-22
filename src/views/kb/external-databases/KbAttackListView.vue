@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate, fmtDateTime } from '@/utils/date';
 import { ref, computed, reactive, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import {
@@ -167,7 +168,7 @@ const statsText = computed(() => {
     `${stats.value.techniques.toLocaleString()} techniques`,
     `${stats.value.mitigations.toLocaleString()} mitigations`,
   ];
-  if (stats.value.lastSync) parts.push(`Last sync ${new Date(stats.value.lastSync).toLocaleString()}`);
+  if (stats.value.lastSync) parts.push(`Last sync ${fmtDateTime(stats.value.lastSync)}`);
   return parts.join(' · ');
 });
 
@@ -240,7 +241,7 @@ onMounted(() => {
       <div class="stat-chip"><span class="lbl">Mitigations</span><span class="val">{{ stats.mitigations.toLocaleString() }}</span></div>
       <div v-if="stats.lastSync" class="stat-chip">
         <span class="lbl">Last sync</span>
-        <span class="val">{{ new Date(stats.lastSync).toLocaleDateString() }}</span>
+        <span class="val">{{ fmtDate(stats.lastSync) }}</span>
       </div>
     </div>
 
@@ -302,7 +303,7 @@ onMounted(() => {
 
             <template v-for="grp in col.groups" :key="grp.parent.attackId">
               <!-- Parent technique cell -->
-              <div
+              <div v-press
                 class="tech-cell"
                 :class="{ 'has-subs': grp.subs.length > 0, 'is-expanded': grp.expanded }"
                 @click="handleParentClick(grp)"
@@ -317,7 +318,7 @@ onMounted(() => {
                     class="act-btn nav-btn"
                     title="Open technique detail"
                     @click.stop="goTechnique(grp.parent)"
-                  ><i class="pi pi-arrow-right" /></button>
+                   aria-label="Open technique detail"><i class="pi pi-arrow-right" /></button>
                   <button
                     v-if="grp.subs.length > 0"
                     type="button"
@@ -332,7 +333,7 @@ onMounted(() => {
 
               <!-- Subtechniques (expand/collapse) -->
               <template v-if="grp.expanded">
-                <div
+                <div v-press
                   v-for="sub in grp.subs"
                   :key="sub.attackId"
                   class="tech-cell sub-cell"
@@ -348,7 +349,7 @@ onMounted(() => {
                       class="act-btn nav-btn"
                       title="Open subtechnique detail"
                       @click.stop="goTechnique(sub)"
-                    ><i class="pi pi-arrow-right" /></button>
+                     aria-label="Open subtechnique detail"><i class="pi pi-arrow-right" /></button>
                   </div>
                 </div>
               </template>
@@ -369,7 +370,7 @@ onMounted(() => {
     :synced="stats?.synced ?? false"
     :syncing="syncing"
     :message="syncMsg"
-    sync-label="Sync All Matrices"
+    sync-label="Sync all matrices"
     @sync="triggerSync"
   />
 </template>

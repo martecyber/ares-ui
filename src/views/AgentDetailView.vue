@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDateTime } from '@/utils/date';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useToast } from 'primevue/usetoast';
@@ -178,8 +179,8 @@ onMounted(load);
             <div class="kv-row"><div class="kv-k">Enabled</div>        <div class="kv-v">{{ agent.enabled ? 'Yes' : 'No' }}</div></div>
             <div class="kv-row"><div class="kv-k">Concurrency</div>    <div class="kv-v">{{ agent.maxConcurrentTasks ?? 1 }} slot{{ (agent.maxConcurrentTasks ?? 1) !== 1 ? 's' : '' }}</div></div>
             <div class="kv-row"><div class="kv-k">Enrolled</div>       <div class="kv-v">{{ agent.enrolled ? 'Yes' : 'No (pending)' }}</div></div>
-            <div class="kv-row"><div class="kv-k">Registered</div>     <div class="kv-v">{{ new Date(agent.registeredAt).toLocaleString() }}</div></div>
-            <div class="kv-row"><div class="kv-k">Last seen</div>      <div class="kv-v">{{ ageLabel(agent.lastSeenAt) }}<span v-if="agent.lastSeenAt" style="color:var(--ares-text-muted); margin-left:0.5rem;">({{ new Date(agent.lastSeenAt).toLocaleString() }})</span></div></div>
+            <div class="kv-row"><div class="kv-k">Registered</div>     <div class="kv-v">{{ fmtDateTime(agent.registeredAt) }}</div></div>
+            <div class="kv-row"><div class="kv-k">Last seen</div>      <div class="kv-v">{{ ageLabel(agent.lastSeenAt) }}<span v-if="agent.lastSeenAt" style="color:var(--ares-text-muted); margin-left:0.5rem;">({{ fmtDateTime(agent.lastSeenAt) }})</span></div></div>
           </div>
         </template>
 
@@ -187,15 +188,15 @@ onMounted(load);
           <div style="display:flex; flex-direction:column; gap:0.7rem;">
             <div>
               <label class="ares-field-label">Name</label>
-              <InputText v-model="editName" style="width:100%;" />
+              <InputText aria-label="Name" v-model="editName" style="width:100%;" />
             </div>
             <div>
               <label class="ares-field-label">Description</label>
-              <Textarea v-model="editDesc" rows="3" style="width:100%;" auto-resize />
+              <Textarea aria-label="Description" v-model="editDesc" rows="3" style="width:100%;" auto-resize />
             </div>
             <div>
               <label class="ares-field-label">Concurrency (slots)</label>
-              <InputNumber v-model="editConcurrency" :min="1" :max="16"
+              <InputNumber aria-label="Concurrency (slots)" v-model="editConcurrency" :min="1" :max="16"
                 show-buttons :input-style="{ width: '70px' }" />
               <p style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin-top:0.25rem;">
                 How many tasks this agent is allowed to run in parallel. Default 1.

@@ -138,7 +138,7 @@ onMounted(async () => {
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
         <div class="form-field">
           <label>Name *</label>
-          <InputText v-model="form.name" class="w-full" />
+          <InputText aria-label="Name" v-model="form.name" class="w-full" />
         </div>
         <div style="display:flex; align-items:flex-end; gap:1.5rem; padding-bottom:0.1rem;">
           <div style="display:flex; align-items:center; gap:0.5rem;">
@@ -154,7 +154,7 @@ onMounted(async () => {
 
       <div class="form-field">
         <label>Description</label>
-        <Textarea v-model="form.description" class="w-full" rows="2" />
+        <Textarea aria-label="Description" v-model="form.description" class="w-full" rows="2" />
       </div>
 
       <div v-if="!form.isGeneric" class="form-field">
@@ -198,11 +198,11 @@ onMounted(async () => {
         >
           <div class="form-field" style="margin:0;">
             <label style="font-size:0.75rem;">Variable name</label>
-            <InputText v-model="v.variableName" placeholder="e.g. description" style="width:100%;" />
+            <InputText aria-label="Variable name" v-model="v.variableName" placeholder="e.g. description" style="width:100%;" />
           </div>
           <div class="form-field" style="margin:0;">
             <label style="font-size:0.75rem;">Source</label>
-            <Select
+            <Select aria-label="Source"
               v-model="v.sourceType"
               :options="[{ label: 'System field', value: 'system' }, { label: 'Custom field', value: 'field_type' }]"
               option-label="label"
@@ -213,7 +213,7 @@ onMounted(async () => {
           </div>
           <div class="form-field" style="margin:0;">
             <label style="font-size:0.75rem;">Field</label>
-            <Select
+            <Select aria-label="Field"
               v-if="v.sourceType === 'system'"
               v-model="v.systemField"
               :options="SYSTEM_FIELDS"

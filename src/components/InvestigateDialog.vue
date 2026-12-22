@@ -64,7 +64,7 @@ async function confirm() {
 
       <div>
         <label style="font-size:max(var(--ares-min-text), 0.72rem); font-weight:600; color:var(--ares-text-muted); text-transform:uppercase; letter-spacing:0.05em;">Existing board</label>
-        <Select
+        <Select aria-label="Existing board"
           v-model="targetBoardId" :options="boards" option-label="title" option-value="id"
           placeholder="Pick a board…" show-clear style="width:100%; margin-top:0.3rem;"
           @update:model-value="newTitle = ''"
@@ -73,7 +73,7 @@ async function confirm() {
       <span style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); text-align:center;">or</span>
       <div>
         <label style="font-size:max(var(--ares-min-text), 0.72rem); font-weight:600; color:var(--ares-text-muted); text-transform:uppercase; letter-spacing:0.05em;">New board title</label>
-        <InputText v-model="newTitle" placeholder="Board title…" style="width:100%; margin-top:0.3rem;" @update:model-value="targetBoardId = null" />
+        <InputText aria-label="New board title" v-model="newTitle" placeholder="Board title…" style="width:100%; margin-top:0.3rem;" @update:model-value="targetBoardId = null" />
       </div>
 
       <p v-if="error" style="margin:0; font-size:0.8rem; color:var(--ares-danger, #ef4444);">{{ error }}</p>

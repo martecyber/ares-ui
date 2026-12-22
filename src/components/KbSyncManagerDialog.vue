@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDateTime } from '@/utils/date';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import Dialog from 'primevue/dialog';
 import Button from 'primevue/button';
@@ -249,7 +250,7 @@ async function vcFull() {
           <div class="sync-row-title">CVE <span class="sync-row-sub">NVD / MITRE</span></div>
           <div v-if="cveStats" class="sync-row-stats">
             {{ cveStats.total.toLocaleString() }} entries
-            <span v-if="cveStats.lastSync"> · Last sync {{ new Date(cveStats.lastSync).toLocaleString() }}</span>
+            <span v-if="cveStats.lastSync"> · Last sync {{ fmtDateTime(cveStats.lastSync) }}</span>
             <span v-if="!cveStats.synced" class="sync-row-warn"> · Not synced yet</span>
           </div>
         </div>
@@ -296,7 +297,7 @@ async function vcFull() {
           <div class="sync-row-title">CISA KEV</div>
           <div v-if="kevStats" class="sync-row-stats">
             {{ kevStats.total.toLocaleString() }} entries
-            <span v-if="kevStats.lastSync"> · Last sync {{ new Date(kevStats.lastSync).toLocaleString() }}</span>
+            <span v-if="kevStats.lastSync"> · Last sync {{ fmtDateTime(kevStats.lastSync) }}</span>
             <span v-if="!kevStats.synced" class="sync-row-warn"> · Not synced yet</span>
           </div>
         </div>
@@ -343,7 +344,7 @@ async function vcFull() {
           <div class="sync-row-title">VulnCheck KEV <span class="sync-row-sub">extended, community tier</span></div>
           <div v-if="vcStats" class="sync-row-stats">
             {{ vcStats.total.toLocaleString() }} entries
-            <span v-if="vcStats.lastSync"> · Last sync {{ new Date(vcStats.lastSync).toLocaleString() }}</span>
+            <span v-if="vcStats.lastSync"> · Last sync {{ fmtDateTime(vcStats.lastSync) }}</span>
             <span v-if="!vcStats.synced" class="sync-row-warn"> · Not synced yet</span>
           </div>
         </div>

@@ -133,7 +133,7 @@ onMounted(load);
           <div style="flex:1; min-width:0;">
             <div v-if="!editingTitle" class="title-row">
               <h1 class="ares-page-title" style="margin:0;">{{ title }}</h1>
-              <button class="title-edit-btn" v-tooltip.right="'Edit title'" @click="openTitleEdit">
+              <button class="title-edit-btn" v-tooltip.right="'Edit title'" @click="openTitleEdit" aria-label="Edit title">
                 <i class="pi pi-pencil" />
               </button>
             </div>

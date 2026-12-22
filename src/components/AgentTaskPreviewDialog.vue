@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDateTime } from '@/utils/date';
 import { computed, ref, watch } from 'vue';
 import Dialog from 'primevue/dialog';
 import Button from 'primevue/button';
@@ -49,7 +50,7 @@ const STATUS_CLASSES: Record<string, string> = {
 const statusClass = computed(() => STATUS_CLASSES[task.value?.status ?? ''] ?? 'task-badge task-badge--pending');
 
 function fmt(iso: string | null): string {
-  return iso ? new Date(iso).toLocaleString() : '—';
+  return iso ? fmtDateTime(iso) : '—';
 }
 
 const durationLabel = computed(() => {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useNamedFlowControls } from '@/composables/useNamedFlowControls';
 import { computed } from 'vue';
 import { VueFlow, type Connection, type Edge as VFEdge, type Node as VFNode } from '@vue-flow/core';
 import { Background } from '@vue-flow/background';
@@ -129,6 +130,7 @@ let flowInstance: { fitView: (options: { padding: number }) => unknown } | null 
 function fitOnPhone() {
   if (window.matchMedia('(max-width: 767px)').matches) requestAnimationFrame(() => flowInstance?.fitView({ padding: 0.45 }));
 }
+useNamedFlowControls();
 </script>
 
 <template>

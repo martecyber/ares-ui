@@ -272,19 +272,19 @@ async function testAndSave() {
       <!-- Name -->
       <div>
         <label class="dlg-label">Name *</label>
-        <InputText v-model="name" style="width:100%;" placeholder="e.g. Tenable MSSP" required />
+        <InputText aria-label="Name" v-model="name" style="width:100%;" placeholder="e.g. Tenable MSSP" required />
       </div>
 
       <!-- Tenable-specific fields -->
       <template v-if="type === 'tenable' || type === 'tenable-mssp'">
         <div>
           <label class="dlg-label">Access Key *</label>
-          <Password v-model="accessKey" style="width:100%;" :feedback="false"
+          <Password aria-label="Access key" v-model="accessKey" style="width:100%;" :feedback="false"
             :placeholder="isEdit ? '(unchanged — enter to update)' : 'Tenable access key'" />
         </div>
         <div>
           <label class="dlg-label">Secret Key *</label>
-          <Password v-model="secretKey" style="width:100%;" :feedback="false"
+          <Password aria-label="Secret key" v-model="secretKey" style="width:100%;" :feedback="false"
             :placeholder="isEdit ? '(unchanged — enter to update)' : 'Tenable secret key'" />
         </div>
         <div>
@@ -292,7 +292,7 @@ async function testAndSave() {
             Platform URL
             <span style="font-weight:400; color:var(--ares-text-muted);">(default: cloud.tenable.com)</span>
           </label>
-          <InputText v-model="baseUrl" style="width:100%;" placeholder="https://cloud.tenable.com" />
+          <InputText aria-label="Platform URL" v-model="baseUrl" style="width:100%;" placeholder="https://cloud.tenable.com" />
         </div>
       </template>
 
@@ -302,17 +302,17 @@ async function testAndSave() {
       <template v-if="type === 'qualys'">
         <div>
           <label class="dlg-label">Username *</label>
-          <InputText v-model="qualysUsername" style="width:100%;"
+          <InputText aria-label="Username" v-model="qualysUsername" style="width:100%;"
             :placeholder="isEdit ? '(unchanged — enter to update)' : 'Qualys username'" />
         </div>
         <div>
           <label class="dlg-label">Password *</label>
-          <Password v-model="qualysPassword" style="width:100%;" :feedback="false"
+          <Password aria-label="Password" v-model="qualysPassword" style="width:100%;" :feedback="false"
             :placeholder="isEdit ? '(unchanged — enter to update)' : 'Qualys password'" />
         </div>
         <div>
           <label class="dlg-label">Platform / region *</label>
-          <Select v-model="qualysPlatform" :options="QUALYS_PLATFORMS" optionLabel="label" optionValue="value"
+          <Select aria-label="Platform / region" v-model="qualysPlatform" :options="QUALYS_PLATFORMS" optionLabel="label" optionValue="value"
             style="width:100%;" />
         </div>
         <div>
@@ -320,7 +320,7 @@ async function testAndSave() {
             Asset inventory module *
             <span style="font-weight:400; color:var(--ares-text-muted);">(the tenant usually has only one active)</span>
           </label>
-          <Select v-model="qualysInventoryModule" :options="QUALYS_INVENTORY_MODULES" optionLabel="label" optionValue="value"
+          <Select aria-label="Asset inventory module" v-model="qualysInventoryModule" :options="QUALYS_INVENTORY_MODULES" optionLabel="label" optionValue="value"
             style="width:100%;" />
         </div>
       </template>
@@ -331,17 +331,17 @@ async function testAndSave() {
       <template v-if="type === 'action1'">
         <div>
           <label class="dlg-label">Client ID *</label>
-          <InputText v-model="action1ClientId" style="width:100%;"
+          <InputText aria-label="Client ID" v-model="action1ClientId" style="width:100%;"
             :placeholder="isEdit ? '(unchanged — enter to update)' : 'e.g. you@action1.com'" />
         </div>
         <div>
           <label class="dlg-label">Client Secret *</label>
-          <Password v-model="action1ClientSecret" style="width:100%;" :feedback="false"
+          <Password aria-label="Client secret" v-model="action1ClientSecret" style="width:100%;" :feedback="false"
             :placeholder="isEdit ? '(unchanged — enter to update)' : 'Action1 client secret'" />
         </div>
         <div>
           <label class="dlg-label">Region *</label>
-          <Select v-model="action1Region" :options="ACTION1_REGIONS" optionLabel="label" optionValue="value"
+          <Select aria-label="Region" v-model="action1Region" :options="ACTION1_REGIONS" optionLabel="label" optionValue="value"
             style="width:100%;" />
         </div>
         <div>
@@ -349,7 +349,7 @@ async function testAndSave() {
             Organization ID *
             <span style="font-weight:400; color:var(--ares-text-muted);">(from Action1 → Organizations)</span>
           </label>
-          <InputText v-model="action1OrgId" style="width:100%;" placeholder="Action1 organization id" />
+          <InputText aria-label="Organization ID" v-model="action1OrgId" style="width:100%;" placeholder="Action1 organization id" />
         </div>
       </template>
 
@@ -358,17 +358,17 @@ async function testAndSave() {
       <template v-if="type === 'crowdstrike'">
         <div>
           <label class="dlg-label">Client ID *</label>
-          <Password v-model="crowdstrikeClientId" style="width:100%;" :feedback="false"
+          <Password aria-label="Client ID" v-model="crowdstrikeClientId" style="width:100%;" :feedback="false"
             :placeholder="isEdit ? '(unchanged — enter to update)' : 'Falcon API client ID'" />
         </div>
         <div>
           <label class="dlg-label">Client Secret *</label>
-          <Password v-model="crowdstrikeClientSecret" style="width:100%;" :feedback="false"
+          <Password aria-label="Client secret" v-model="crowdstrikeClientSecret" style="width:100%;" :feedback="false"
             :placeholder="isEdit ? '(unchanged — enter to update)' : 'Falcon API client secret'" />
         </div>
         <div>
           <label class="dlg-label">Cloud region *</label>
-          <Select v-model="crowdstrikeRegion" :options="CROWDSTRIKE_REGIONS" optionLabel="label" optionValue="value"
+          <Select aria-label="Cloud region" v-model="crowdstrikeRegion" :options="CROWDSTRIKE_REGIONS" optionLabel="label" optionValue="value"
             style="width:100%;" />
         </div>
       </template>
@@ -379,7 +379,7 @@ async function testAndSave() {
       <template v-if="type === 'fortirecon'">
         <div>
           <label class="dlg-label">API Key *</label>
-          <Password v-model="fortireconApiKey" style="width:100%;" :feedback="false"
+          <Password aria-label="API Key" v-model="fortireconApiKey" style="width:100%;" :feedback="false"
             :placeholder="isEdit ? '(unchanged — enter to update)' : 'FortiRecon API key'" />
         </div>
         <div>
@@ -387,7 +387,7 @@ async function testAndSave() {
             Organization ID *
             <span style="font-weight:400; color:var(--ares-text-muted);">(FortiRecon → Profile Settings)</span>
           </label>
-          <InputText v-model="fortireconOrgId" style="width:100%;" placeholder="FortiRecon organization id" />
+          <InputText aria-label="Organization ID" v-model="fortireconOrgId" style="width:100%;" placeholder="FortiRecon organization id" />
         </div>
       </template>
 
@@ -395,7 +395,7 @@ async function testAndSave() {
       <template v-if="type === 'shodan'">
         <div>
           <label class="dlg-label">API Key *</label>
-          <Password v-model="apiKey" style="width:100%;" :feedback="false"
+          <Password aria-label="API Key" v-model="apiKey" style="width:100%;" :feedback="false"
             :placeholder="isEdit ? '(unchanged — enter to update)' : 'Shodan API key'" />
         </div>
       </template>
@@ -405,21 +405,21 @@ async function testAndSave() {
         <div style="display:flex; gap:0.75rem;">
           <div style="flex:1; min-width:0;">
             <label class="dlg-label">Host *</label>
-            <InputText v-model="gmpHost" style="width:100%;" placeholder="gvm.example.com" />
+            <InputText aria-label="Host" v-model="gmpHost" style="width:100%;" placeholder="gvm.example.com" />
           </div>
           <div style="flex:0 0 100px;">
             <label class="dlg-label">Port</label>
-            <InputNumber v-model="gmpPort" fluid :use-grouping="false" placeholder="9390" />
+            <InputNumber aria-label="Port" v-model="gmpPort" fluid :use-grouping="false" placeholder="9390" />
           </div>
         </div>
         <div>
           <label class="dlg-label">Username *</label>
-          <InputText v-model="gmpUsername" style="width:100%;"
+          <InputText aria-label="Username" v-model="gmpUsername" style="width:100%;"
             :placeholder="isEdit ? '(unchanged — enter to update)' : 'GMP username'" />
         </div>
         <div>
           <label class="dlg-label">Password *</label>
-          <Password v-model="gmpPassword" style="width:100%;" :feedback="false"
+          <Password aria-label="Password" v-model="gmpPassword" style="width:100%;" :feedback="false"
             :placeholder="isEdit ? '(unchanged — enter to update)' : 'GMP password'" />
         </div>
         <div style="display:flex; align-items:center; gap:0.6rem;">
@@ -439,7 +439,7 @@ async function testAndSave() {
             Web UI URL
             <span style="font-weight:400; color:var(--ares-text-muted);">(optional — links detections to their NVT page)</span>
           </label>
-          <InputText v-model="gmpWebUrl" style="width:100%;" placeholder="https://gvm.example.com" />
+          <InputText aria-label="Web UI URL" v-model="gmpWebUrl" style="width:100%;" placeholder="https://gvm.example.com" />
         </div>
       </template>
 
@@ -447,12 +447,12 @@ async function testAndSave() {
       <template v-if="type === 'bugcrowd' || type === 'yeswehack'">
         <div v-if="needsVdpUsername">
           <label class="dlg-label">API Username *</label>
-          <InputText v-model="vdpApiUsername" style="width:100%;"
+          <InputText aria-label="API Username" v-model="vdpApiUsername" style="width:100%;"
             :placeholder="isEdit ? '(unchanged)' : 'your@email.com'" />
         </div>
         <div>
           <label class="dlg-label">API Token *</label>
-          <Password v-model="vdpApiToken" style="width:100%;" :feedback="false"
+          <Password aria-label="API Token" v-model="vdpApiToken" style="width:100%;" :feedback="false"
             :placeholder="isEdit ? '(unchanged — enter to update)' : 'API token'" />
         </div>
         <p v-if="vdpPlatformHint" style="font-size:0.77rem; color:var(--ares-text-muted); margin:0;">

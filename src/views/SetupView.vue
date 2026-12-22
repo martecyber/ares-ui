@@ -185,7 +185,7 @@ async function finish() {
             <form class="setup-form" @submit.prevent="step = '4'">
               <div class="form-field">
                 <label>Timezone</label>
-                <Select v-model="timezone" :options="TIMEZONES" filter filterPlaceholder="Search timezone…" class="w-full" />
+                <Select aria-label="Timezone" v-model="timezone" :options="TIMEZONES" filter filterPlaceholder="Search timezone…" class="w-full" />
                 <small class="setup-note">Used for scheduled task windows and cron expressions.</small>
               </div>
               <div class="form-field">

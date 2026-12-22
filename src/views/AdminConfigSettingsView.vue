@@ -64,7 +64,7 @@ onMounted(load);
         <label style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:0.4rem; color:var(--ares-text-muted);">
           Platform Timezone
         </label>
-        <Select
+        <Select aria-label="Platform timezone"
           v-model="timezone"
           :options="TIMEZONES"
           filter
@@ -81,7 +81,7 @@ onMounted(load);
         <label style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:0.4rem; color:var(--ares-text-muted);">
           Public URL
         </label>
-        <InputText v-model="publicUrl" placeholder="https://ares.example.com" style="width:100%;" />
+        <InputText aria-label="Public URL" v-model="publicUrl" placeholder="https://ares.example.com" style="width:100%;" />
         <p style="font-size:0.75rem; color:var(--ares-text-muted); margin-top:0.35rem;">
           Address users reach Ares at. Used to build links to findings, detections, assets, etc. in
           workflow notifications (<code v-pre>{{trigger.url}}</code>) and in agent installers. Leave empty to

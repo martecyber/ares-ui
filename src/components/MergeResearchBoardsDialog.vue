@@ -53,7 +53,7 @@ async function doMerge() {
 </script>
 
 <template>
-  <Dialog :visible="visible" @update:visible="emit('update:visible', $event)" header="Merge Research Boards" modal :style="{ width: 'min(560px, 96vw)' }">
+  <Dialog :visible="visible" @update:visible="emit('update:visible', $event)" header="Merge research boards" modal :style="{ width: 'min(560px, 96vw)' }">
     <div class="merge-dialog">
       <div class="merge-strip">
         <div class="merge-strip-side merge-strip-source">
@@ -75,7 +75,7 @@ async function doMerge() {
 
       <div style="padding:0 1.25rem;">
         <label style="font-size:max(var(--ares-min-text), 0.72rem); font-weight:600; color:var(--ares-text-muted); text-transform:uppercase; letter-spacing:0.05em;">New title</label>
-        <InputText v-model="title" style="width:100%; margin-top:0.3rem;" @input="titleTouched = true" />
+        <InputText aria-label="New title" v-model="title" style="width:100%; margin-top:0.3rem;" @input="titleTouched = true" />
       </div>
 
       <div v-if="target" class="merge-warning">

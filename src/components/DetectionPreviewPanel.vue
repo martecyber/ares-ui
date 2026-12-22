@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDateTime } from '@/utils/date';
 // Extracted from ProjectResearchBoardView's side panel so the same rich detection rendering
 // (tabbed Info/Description/References/Raw data) is available wherever a detection needs to be
 // previewed read-only — originally just the board workspace, now also the escalation wizard's
@@ -60,9 +61,9 @@ const rawDataObj = computed<unknown>(() => {
             <dt>Occurrences</dt>
             <dd>{{ detection.occurrenceCount }}</dd>
             <dt>Last seen</dt>
-            <dd>{{ detection.lastSeen ? new Date(detection.lastSeen).toLocaleString() : '—' }}</dd>
+            <dd>{{ detection.lastSeen ? fmtDateTime(detection.lastSeen) : '—' }}</dd>
             <dt>First seen</dt>
-            <dd>{{ detection.createdAt ? new Date(detection.createdAt).toLocaleString() : '—' }}</dd>
+            <dd>{{ detection.createdAt ? fmtDateTime(detection.createdAt) : '—' }}</dd>
             <dt>Source</dt>
             <dd>{{ detection.sourceType ?? '—' }}</dd>
             <dt v-if="detection.sourceTemplateId">Template ID</dt>

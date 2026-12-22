@@ -75,16 +75,16 @@ function remove() { emit('delete'); }
       <div style="display:flex; gap:0.5rem;">
         <div style="flex:0 0 120px;">
           <label class="field-label">Key</label>
-          <input v-model="draft.decisionPointCode" class="mini-input mini-input--code" placeholder="e.g. E" />
+          <input aria-label="Key" v-model="draft.decisionPointCode" class="mini-input mini-input--code" placeholder="e.g. E" />
         </div>
         <div style="flex:1;">
           <label class="field-label">Value</label>
-          <input v-model="draft.decisionPointName" class="mini-input" placeholder="e.g. Exploitation" />
+          <input aria-label="Value" v-model="draft.decisionPointName" class="mini-input" placeholder="e.g. Exploitation" />
         </div>
       </div>
       <div>
         <label class="field-label">Description</label>
-        <textarea v-model="draft.decisionPointHelp" class="mini-textarea" rows="2" placeholder="Shown on hover" />
+        <textarea aria-label="Description" v-model="draft.decisionPointHelp" class="mini-textarea" rows="2" placeholder="Shown on hover" />
       </div>
 
       <label class="field-label" style="margin-top:0.25rem;">Answers</label>

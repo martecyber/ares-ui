@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDate } from '@/utils/date';
 import { useToast } from 'primevue/usetoast';
 import { confirmDialog } from '@/composables/useConfirmDialog';
 import { projectIdFromRef } from '@/api/project-refs';
@@ -316,21 +317,21 @@ onMounted(load);
           <div style="display:flex; flex-direction:column; gap:0.9rem; max-width:560px;">
             <div class="form-field">
               <label>Name *</label>
-              <InputText v-model="form.name" class="w-full" />
+              <InputText aria-label="Name" v-model="form.name" class="w-full" />
             </div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
               <div class="form-field">
                 <label>Start date</label>
-                <DatePicker v-model="form.startDate" date-format="yy-mm-dd" placeholder="yyyy-mm-dd" :first-day-of-week="1" append-to="body" class="w-full" />
+                <DatePicker aria-label="Start date" v-model="form.startDate" date-format="yy-mm-dd" placeholder="yyyy-mm-dd" :first-day-of-week="1" append-to="body" class="w-full" />
               </div>
               <div v-if="!isMonitor" class="form-field">
                 <label>End date</label>
-                <DatePicker v-model="form.endDate" date-format="yy-mm-dd" placeholder="yyyy-mm-dd" :first-day-of-week="1" append-to="body" class="w-full" :invalid="datesInverted" />
+                <DatePicker aria-label="End date" v-model="form.endDate" date-format="yy-mm-dd" placeholder="yyyy-mm-dd" :first-day-of-week="1" append-to="body" class="w-full" :invalid="datesInverted" />
                 <small v-if="datesInverted" role="alert" style="color:var(--ares-error);">The end date is before the start date.</small>
               </div>
               <div v-if="isMonitor" class="form-field">
                 <label>Iteration cadence</label>
-                <Select v-model="form.iterationCadence" :options="[...ITERATION_CADENCES]" option-label="label" option-value="value" placeholder="No cadence" show-clear class="w-full" />
+                <Select aria-label="Iteration cadence" v-model="form.iterationCadence" :options="[...ITERATION_CADENCES]" option-label="label" option-value="value" placeholder="No cadence" show-clear class="w-full" />
               </div>
               <div v-if="isMonitor" class="form-field" style="flex-direction:row; align-items:center; gap:0.5rem;">
                 <Checkbox v-model="form.autoAdvanceIterations" input-id="autoAdvanceIterationsSettings" binary />
@@ -487,7 +488,7 @@ onMounted(load);
                 <div style="font-weight:600; font-size:0.9rem;">{{ currentLead.userDisplayName }}</div>
                 <div style="font-size:0.75rem; color:var(--ares-text-muted);">{{ currentLead.userEmail }}</div>
               </div>
-              <span style="font-size:max(var(--ares-min-text), 0.67rem); color:var(--ares-text-muted);">since {{ currentLead.addedAt.slice(0, 10) }}</span>
+              <span style="font-size:max(var(--ares-min-text), 0.67rem); color:var(--ares-text-muted);">since {{ fmtDate(currentLead.addedAt) }}</span>
               <Button v-if="auth.isAdmin" label="Change" icon="pi pi-refresh" text size="small" :loading="leadSaving" @click="showLeaderPicker = true" />
             </div>
 
@@ -515,7 +516,7 @@ onMounted(load);
                   <div style="font-weight:500; font-size:0.875rem;">{{ m.userDisplayName }}</div>
                   <div style="font-size:0.75rem; color:var(--ares-text-muted);">{{ m.userEmail }}</div>
                 </div>
-                <span style="font-size:max(var(--ares-min-text), 0.67rem); color:var(--ares-text-muted);">since {{ m.addedAt.slice(0, 10) }}</span>
+                <span style="font-size:max(var(--ares-min-text), 0.67rem); color:var(--ares-text-muted);">since {{ fmtDate(m.addedAt) }}</span>
                 <Button v-if="auth.isAdmin" icon="pi pi-times" text severity="danger" size="small" @click="removeOperator(m.userId)" aria-label="Remove" />
               </div>
               <div v-if="!operators.length" class="team-empty-slot">No operators assigned.</div>

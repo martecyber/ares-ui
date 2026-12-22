@@ -150,16 +150,15 @@ function projectColor(status: string): string {
   cursor: pointer;
 }
 .agenda-pill--ooo {
-  background: color-mix(in srgb, var(--ares-warning) 55%, var(--ares-bg));
-  color: rgba(255, 255, 255, 0.85);
+  background: color-mix(in srgb, var(--ares-warning) 18%, var(--ares-surface));
+  color: var(--ares-tone-amber);
 }
 .agenda-pill--holiday {
-  background: color-mix(in srgb, var(--ares-info) 50%, var(--ares-bg));
-  color: rgba(255, 255, 255, 0.9);
+  background: color-mix(in srgb, var(--ares-info) 18%, var(--ares-surface));
+  color: var(--ares-tone-blue);
 }
 .agenda-empty {
   font-size: max(var(--ares-min-text), 0.7rem);
   color: var(--ares-text-muted);
-  opacity: 0.6;
 }
 </style>

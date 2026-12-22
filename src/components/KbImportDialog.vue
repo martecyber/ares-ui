@@ -67,7 +67,7 @@ async function submit() {
         <slot />
       </p>
 
-      <div
+      <div v-press
         class="ares-file-drop"
         :class="{ 'ares-file-drop--has-files': files.length }"
         @click="fileInputRef?.click()"
@@ -87,7 +87,7 @@ async function submit() {
                 <i class="pi pi-file" />
                 <span class="file-name">{{ f.name }}</span>
                 <span class="file-size">{{ (f.size / 1024).toFixed(0) }} KB</span>
-                <button v-if="!importing" type="button" class="file-remove" title="Remove" @click.stop="removeFile(i)">
+                <button v-if="!importing" type="button" class="file-remove" title="Remove" @click.stop="removeFile(i)" aria-label="Remove">
                   <i class="pi pi-times" />
                 </button>
               </div>

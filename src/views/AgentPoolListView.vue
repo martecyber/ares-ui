@@ -131,7 +131,7 @@ onMounted(load);
     <div v-if="loading" style="color:var(--ares-text-muted);">Loading…</div>
     <AresErrorState v-else-if="loadError" :error="loadError" what="agent pools" @retry="load" />
     <div v-else class="ares-card" style="padding:0;">
-      <table class="ares-table">
+      <table class="ares-table ares-table--rows">
         <thead>
           <tr>
             <th>
@@ -147,13 +147,13 @@ onMounted(load);
         </thead>
         <tbody>
           <tr v-for="p in processed" :key="p.id">
-            <td>
+            <td data-cell="title">
               <div style="font-weight:600;">{{ p.name }}</div>
               <div v-if="p.description" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin-top:0.15rem;">{{ p.description }}</div>
             </td>
-            <td style="text-align:right; font-family:monospace; font-size:0.85rem;">{{ p.memberCount }}</td>
-            <td><AresBadge :value="p.enabled ? 'enabled' : 'disabled'" :severity="p.enabled ? 'success' : 'secondary'" /></td>
-            <td style="text-align:right;">
+            <td data-cell="meta" data-label="Members" style="text-align:right; font-family:monospace; font-size:0.85rem;">{{ p.memberCount }}</td>
+            <td data-cell="status"><AresBadge :value="p.enabled ? 'enabled' : 'disabled'" :severity="p.enabled ? 'success' : 'secondary'" /></td>
+            <td data-cell="actions" style="text-align:right;">
               <Button icon="pi pi-chart-bar" text size="small" v-tooltip.left="'Timeline (last 24h)'"
                 @click="router.push({ name: 'agent-pool-timeline-detail', params: { agentPoolId: p.id } })" aria-label="Timeline (last 24h)" />
               <Button icon="pi pi-users" text size="small" v-tooltip.left="'Members'"
@@ -179,11 +179,11 @@ onMounted(load);
       <div style="display:flex; flex-direction:column; gap:1rem;">
         <div>
           <label class="ares-field-label">Name</label>
-          <InputText v-model="form.name" placeholder="e.g. corp-vpn-pool" style="width:100%;" />
+          <InputText aria-label="Name" v-model="form.name" placeholder="e.g. corp-vpn-pool" style="width:100%;" />
         </div>
         <div>
           <label class="ares-field-label">Description (optional)</label>
-          <Textarea v-model="form.description" rows="2" class="w-full" auto-resize />
+          <Textarea aria-label="Description (optional)" v-model="form.description" rows="2" class="w-full" auto-resize />
         </div>
         <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
           <Button label="Cancel" severity="secondary" size="small" @click="showForm = false" />

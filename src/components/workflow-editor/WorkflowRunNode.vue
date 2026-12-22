@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fmtDateTime } from '@/utils/date';
 import { computed, ref } from 'vue';
 import { Handle, Position } from '@vue-flow/core';
 import type { WorkflowNodeType, WorkflowStepRun } from '@/api/workflows';
@@ -64,8 +65,8 @@ function fmtJson(raw: string | null | undefined) {
     <div v-if="hovering" class="run-node__popover">
       <template v-if="step">
         <div class="run-node__popover-row"><strong>status</strong> {{ step.status }}</div>
-        <div v-if="step.startedAt" class="run-node__popover-row"><strong>started</strong> {{ new Date(step.startedAt).toLocaleString() }}</div>
-        <div v-if="step.completedAt" class="run-node__popover-row"><strong>completed</strong> {{ new Date(step.completedAt).toLocaleString() }}</div>
+        <div v-if="step.startedAt" class="run-node__popover-row"><strong>started</strong> {{ fmtDateTime(step.startedAt) }}</div>
+        <div v-if="step.completedAt" class="run-node__popover-row"><strong>completed</strong> {{ fmtDateTime(step.completedAt) }}</div>
         <div v-if="step.refType" class="run-node__popover-row"><strong>ref</strong> {{ step.refType }} #{{ step.refId }}</div>
         <div v-if="step.error" class="run-node__popover-error">{{ step.error }}</div>
         <pre v-if="fmtJson(step.output)" class="run-node__popover-json">{{ fmtJson(step.output) }}</pre>
