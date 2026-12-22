@@ -173,18 +173,18 @@ function close() {
         <div class="cmd-header">
           <span>{{ selected.shell || selected.label }}</span>
           <Button icon="pi pi-copy" text size="small" style="color:var(--ares-text-muted);"
-            v-tooltip.left="'Copy'" @click="copy(installCommand)" />
+            v-tooltip.left="'Copy'" @click="copy(installCommand)" aria-label="Copy" />
         </div>
         <pre>{{ installCommand }}</pre>
       </div>
 
       <p v-if="scriptDownload" style="font-size:0.78rem; color:var(--ares-text-muted); margin:0.5rem 0 0;">
         Prefer to review before running?
-        <a :href="scriptDownload.url" :download="scriptDownload.filename" style="color:var(--p-primary-color);">
+        <a :href="scriptDownload.url" :download="scriptDownload.filename" style="color:var(--ares-link);">
           Download {{ scriptDownload.filename }}
         </a>
         or
-        <a :href="`${base}/api/v1/cli/ares_cli.py`" download style="color:var(--p-primary-color);">download ares_cli.py directly</a>.
+        <a :href="`${base}/api/v1/cli/ares_cli.py`" download style="color:var(--ares-link);">download ares_cli.py directly</a>.
       </p>
 
       <p class="section-label">Next</p>
@@ -195,7 +195,7 @@ function close() {
         <div class="cmd-header">
           <span>{{ nextShellLabel }}</span>
           <Button icon="pi pi-copy" text size="small" style="color:var(--ares-text-muted);"
-            v-tooltip.left="'Copy'" @click="copy('ares configure')" />
+            v-tooltip.left="'Copy'" @click="copy('ares configure')" aria-label="Copy" />
         </div>
         <pre>ares configure</pre>
       </div>
@@ -267,7 +267,7 @@ function close() {
 }
 
 .section-label {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -292,7 +292,7 @@ function close() {
 }
 .variant-btn {
   font-family: inherit;
-  font-size: 0.74rem;
+  font-size: max(var(--ares-min-text), 0.74rem);
   font-weight: 600;
   padding: 0.3rem 0.65rem;
   border-radius: var(--ares-radius);
@@ -308,7 +308,7 @@ function close() {
 }
 
 .cmd-block {
-  background: var(--p-surface-800);
+  background: var(--ares-surface-sunken);
   border: 1px solid var(--ares-border);
   border-radius: var(--ares-radius);
   overflow: hidden;
@@ -319,8 +319,8 @@ function close() {
   justify-content: space-between;
   padding: 0.4rem 0.65rem;
   border-bottom: 1px solid var(--ares-border);
-  background: var(--p-surface-700);
-  font-size: 0.72rem;
+  background: var(--ares-surface-2);
+  font-size: max(var(--ares-min-text), 0.72rem);
   color: var(--ares-text-muted);
 }
 .cmd-block pre {

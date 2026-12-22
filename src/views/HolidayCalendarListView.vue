@@ -115,7 +115,7 @@ onMounted(load);
   <div>
     <div class="ares-page-header" style="margin-bottom:1.5rem;">
       <div>
-        <h2 class="ares-page-title">Holiday Calendars</h2>
+        <h1 class="ares-page-title">Holiday Calendars</h1>
         <p class="ares-page-subtitle">
           Admin-curated holiday day lists. Each user can opt into one calendar from their profile;
           their dashboard will then highlight those days alongside Out-of-Office bars.
@@ -150,7 +150,7 @@ onMounted(load);
             <span class="cal-row__count">{{ c.dayCount }} day{{ c.dayCount === 1 ? '' : 's' }}</span>
             <Button icon="pi pi-trash" text severity="danger" size="small"
               v-tooltip.left="'Delete calendar'"
-              @click.stop="deleteCalendar(c)" />
+              @click.stop="deleteCalendar(c)" aria-label="Delete calendar" />
           </div>
         </div>
       </section>
@@ -178,7 +178,7 @@ onMounted(load);
               <code class="day-row__date">{{ d.day }}</code>
               <span class="day-row__label">{{ d.label || '—' }}</span>
               <Button icon="pi pi-times" text severity="danger" size="small"
-                v-tooltip.left="'Remove'" @click="deleteDay(d)" />
+                v-tooltip.left="'Remove'" @click="deleteDay(d)" aria-label="Remove" />
             </div>
           </div>
         </template>
@@ -228,9 +228,9 @@ onMounted(load);
 .cal-row--active { background: color-mix(in srgb, var(--p-primary-color) 12%, transparent); }
 .cal-row__main { flex: 1; min-width: 0; }
 .cal-row__name { font-size: 0.88rem; font-weight: 600; color: var(--ares-text-1); }
-.cal-row__desc { font-size: 0.72rem; color: var(--ares-text-muted); margin-top: 0.1rem; }
+.cal-row__desc { font-size: max(var(--ares-min-text), 0.72rem); color: var(--ares-text-muted); margin-top: 0.1rem; }
 .cal-row__count {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   color: var(--ares-text-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

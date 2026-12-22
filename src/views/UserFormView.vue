@@ -43,10 +43,10 @@ async function submit() {
 
 <template>
   <div class="max-w-2xl">
-    <h2 class="text-2xl font-semibold mb-1">New user</h2>
-    <p class="text-sm text-zinc-500 mb-6">Create a system access account.</p>
+    <h1 class="ares-page-title">New user</h1>
+    <p class="ares-page-subtitle mb-6">Create a system access account.</p>
 
-    <form @submit.prevent="submit" class="space-y-4 bg-white dark:bg-zinc-900 p-6 rounded-lg border border-zinc-200 dark:border-zinc-800">
+    <form @submit.prevent="submit" class="ares-card space-y-4" style="padding:1.5rem;">
       <div>
         <label class="block text-sm mb-1" for="email">Email *</label>
         <InputText id="email" v-model="email" type="email" class="w-full" required />
@@ -58,7 +58,7 @@ async function submit() {
       <div>
         <label class="block text-sm mb-1" for="password">Initial password *</label>
         <Password id="password" v-model="password" class="w-full" input-class="w-full" :feedback="false" toggle-mask required />
-        <p class="text-xs text-zinc-500 mt-1">Minimum 8 characters. The user should change it on first login.</p>
+        <p class="ares-page-subtitle text-xs mt-1">Minimum 8 characters. The user should change it on first login.</p>
       </div>
 
       <Message v-if="err" severity="error" :closable="false">{{ err }}</Message>

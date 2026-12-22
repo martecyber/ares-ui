@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { aqlPlaceholderFor } from '@/utils/aqlExamples';
 import { nextTick, ref, watch } from 'vue';
 import { aqlApi, type AqlFieldInfo } from '@/api/aql';
-import { computeAqlSuggestions, applyAqlSuggestion, type AqlSuggestion, type AqlVariableRef } from '@/utils/aqlAutocomplete';
+import { computeAqlSuggestions, applyAqlSuggestion, tabAcceptsSuggestion, type AqlSuggestion, type AqlVariableRef } from '@/utils/aqlAutocomplete';
 
 /**
  * A bare AQL text field with the same cursor-aware field/operator/value autocomplete as
@@ -20,7 +21,6 @@ const props = withDefaults(defineProps<{
   projectId?: number | null;
   organizationId?: number | null;
 }>(), {
-  placeholder: 'priority == "P0" AND isOpen == true',
 });
 
 const emit = defineEmits<{
@@ -36,6 +36,7 @@ const variables = ref<AqlVariableRef[]>([]);
 const inputRef = ref<HTMLInputElement | null>(null);
 const suggestions = ref<AqlSuggestion[]>([]);
 const activeIndex = ref(0);
+let arrowed = false; // did the user choose a suggestion with the arrow keys?
 const showSuggestions = ref(false);
 const suggestionsStyle = ref<Record<string, string>>({});
 
@@ -53,6 +54,7 @@ function refreshSuggestions() {
   const cursor = inputRef.value.selectionStart ?? text.value.length;
   suggestions.value = computeAqlSuggestions(text.value, cursor, fields.value, variables.value);
   activeIndex.value = 0;
+  arrowed = false;
   showSuggestions.value = suggestions.value.length > 0;
   if (showSuggestions.value) positionSuggestions();
 }
@@ -76,8 +78,10 @@ function onInput() {
 
 function onKeydown(e: KeyboardEvent) {
   if (showSuggestions.value && suggestions.value.length > 0) {
-    if (e.key === 'ArrowDown') { e.preventDefault(); activeIndex.value = (activeIndex.value + 1) % suggestions.value.length; return; }
-    if (e.key === 'ArrowUp') { e.preventDefault(); activeIndex.value = (activeIndex.value - 1 + suggestions.value.length) % suggestions.value.length; return; }
+    if (e.key === 'ArrowDown') { e.preventDefault(); arrowed = true; activeIndex.value = (activeIndex.value + 1) % suggestions.value.length; return; }
+    if (e.key === 'ArrowUp') { e.preventDefault(); arrowed = true; activeIndex.value = (activeIndex.value - 1 + suggestions.value.length) % suggestions.value.length; return; }
+    const before = text.value.slice(0, inputRef.value?.selectionStart ?? text.value.length);
+    if (e.key === 'Tab' && !tabAcceptsSuggestion(before, e.shiftKey, arrowed)) { showSuggestions.value = false; return; }
     if (e.key === 'Enter' || e.key === 'Tab') {
       e.preventDefault();
       selectSuggestion(suggestions.value[activeIndex.value]);
@@ -121,7 +125,7 @@ const kindIcon: Record<string, string> = {
       v-model="text"
       type="text"
       class="aql-filter-input__field"
-      :placeholder="placeholder"
+      :placeholder="placeholder ?? aqlPlaceholderFor(entity)"
       spellcheck="false"
       autocomplete="off"
       @input="onInput"
@@ -199,7 +203,7 @@ const kindIcon: Record<string, string> = {
 }
 
 .aql-filter-input__suggestion-icon {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   color: var(--ares-text-muted);
   width: 1rem;
   text-align: center;
@@ -213,7 +217,7 @@ const kindIcon: Record<string, string> = {
 
 .aql-filter-input__suggestion-detail {
   margin-left: auto;
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   color: var(--ares-text-muted);
   white-space: nowrap;
 }

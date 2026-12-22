@@ -138,10 +138,9 @@ onMounted(async () => {
             severity="secondary"
             text
             @click="router.push({ name: 'kb-cve-list' })"
-            style="flex-shrink:0;"
-          />
+            style="flex-shrink:0;" aria-label="Back" />
           <div style="min-width:0;">
-            <h2 class="ares-page-title" style="margin:0;">{{ entry.cveId }}</h2>
+            <h1 class="ares-page-title" style="margin:0;">{{ entry.cveId }}</h1>
           </div>
         </div>
 
@@ -236,7 +235,7 @@ onMounted(async () => {
 
                 <div v-if="entry.cwes?.length" class="ref-group">
                   <div class="ref-group-header" style="background:#8b5cf618; border-color:#8b5cf640;">
-                    <span class="ref-group-title" style="color:#8b5cf6;">CWE Weaknesses</span>
+                    <span class="ref-group-title" style="color:var(--ares-tone-purple);">CWE Weaknesses</span>
                     <span class="ref-group-count">{{ entry.cwes.length }}</span>
                   </div>
                   <div class="ref-group-items">
@@ -392,7 +391,7 @@ onMounted(async () => {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--ares-radius);
   background: var(--ares-surface-raised); border: 1px solid var(--ares-border);
-  font-size: 0.68rem; font-weight: 600; color: var(--ares-text-muted); line-height: 1;
+  font-size: max(var(--ares-min-text), 0.68rem); font-weight: 600; color: var(--ares-text-muted); line-height: 1;
 }
 
 .ares-dl { display: grid; grid-template-columns: 110px 1fr; gap: 0.4rem 1rem; font-size: 0.85rem; }
@@ -401,15 +400,15 @@ onMounted(async () => {
 
 /* ── State chip ──────────────────────────────────────────────────── */
 .state-chip {
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   font-weight: 700;
   padding: 0.15rem 0.5rem;
   border-radius: var(--ares-radius);
   border: 1px solid;
   letter-spacing: 0.04em;
 }
-.state-chip--rejected { color: #ef4444; border-color: #ef4444; background: #ef444418; }
-.state-chip--other    { color: #f59e0b; border-color: #f59e0b; background: #f59e0b18; }
+.state-chip--rejected { color: var(--ares-tone-red); border-color: #ef4444; background: #ef444418; }
+.state-chip--other    { color: var(--ares-tone-amber); border-color: #f59e0b; background: #f59e0b18; }
 
 /* ── Inline score ──────────────────────────────────────────────────── */
 .score-inline {
@@ -421,7 +420,7 @@ onMounted(async () => {
   gap: 0.3rem;
 }
 .score-inline-ver {
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   font-weight: 400;
   color: var(--ares-text-muted);
   font-family: monospace;
@@ -441,12 +440,12 @@ onMounted(async () => {
 .score-list > .score-row:first-child { padding-top: 0; }
 .score-list > .score-row:last-child { padding-bottom: 0; border-bottom: none; }
 .score-type   { font-size: 0.8rem; font-weight: 600; color: var(--ares-text-2); display: flex; align-items: center; gap: 0.4rem; }
-.score-source { font-size: 0.72rem; color: var(--ares-text-muted); margin-top: 0.1rem; }
-.score-vector { font-family: monospace; font-size: 0.62rem; color: var(--ares-text-muted); margin-top: 0.1rem; overflow-wrap: break-word; word-break: break-all; }
+.score-source { font-size: max(var(--ares-min-text), 0.72rem); color: var(--ares-text-muted); margin-top: 0.1rem; }
+.score-vector { font-family: monospace; font-size: max(var(--ares-min-text), 0.62rem); color: var(--ares-text-muted); margin-top: 0.1rem; overflow-wrap: break-word; word-break: break-all; }
 .default-badge {
-  font-size: 0.65rem;
+  font-size: max(var(--ares-min-text), 0.65rem);
   font-weight: 700;
-  color: var(--p-primary-400);
+  color: var(--ares-link);
   border: 1px solid color-mix(in srgb, var(--p-primary-500) 35%, transparent);
   border-radius: var(--ares-radius);
   padding: 0.1em 0.4em;
@@ -455,15 +454,15 @@ onMounted(async () => {
 
 /* ── Role chip ───────────────────────────────────────────────────── */
 .role-chip {
-  font-size: 0.6rem;
+  font-size: max(var(--ares-min-text), 0.6rem);
   font-weight: 700;
   font-family: monospace;
   padding: 0.1rem 0.35rem;
   border-radius: var(--ares-radius);
   border: 1px solid;
 }
-.role-adp { color: #3b82f6; border-color: #3b82f6; }
-.role-cna { color: #8b5cf6; border-color: #8b5cf6; }
+.role-adp { color: var(--ares-tone-blue); border-color: #3b82f6; }
+.role-cna { color: var(--ares-tone-purple); border-color: #8b5cf6; }
 
 /* ── SSVC (CISA's own assessment) ───────────────────────────────────── */
 .ssvc-block {
@@ -472,7 +471,7 @@ onMounted(async () => {
   border-top: 1px solid var(--ares-border);
 }
 .ssvc-block-header {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -517,13 +516,13 @@ onMounted(async () => {
 .ref-group-title {
   display: inline-flex;
   align-items: center;
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--ares-text-muted);
 }
-.ref-group-count { font-size: 0.68rem; font-weight: 600; color: var(--ares-text-muted); }
+.ref-group-count { font-size: max(var(--ares-min-text), 0.68rem); font-weight: 600; color: var(--ares-text-muted); }
 
 .ref-group-items { display: flex; flex-direction: column; }
 
@@ -542,7 +541,7 @@ onMounted(async () => {
 .ref-group-items .ref-item:first-child { border-top: none; }
 .ref-item--nav, .ref-item--link { cursor: pointer; }
 .ref-item:hover { background: color-mix(in srgb, var(--ares-text) 4%, transparent); }
-.ref-item:hover .ref-item-name { color: var(--p-primary-400); }
+.ref-item:hover .ref-item-name { color: var(--ares-link); }
 
 .ref-item-main {
   display: flex;
@@ -581,7 +580,7 @@ onMounted(async () => {
 }
 .ref-item-url {
   font-family: monospace;
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   color: var(--ares-text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -589,13 +588,13 @@ onMounted(async () => {
   max-width: 100%;
 }
 .ref-item-arrow {
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   color: var(--ares-text-muted);
   flex-shrink: 0;
   margin-left: auto;
 }
 .ref-tags { display: flex; gap: 0.3rem; flex-wrap: wrap; align-items: center; flex-shrink: 0; margin-right: 0.6rem; }
-.ref-tag { font-size: 0.62rem; font-family: monospace; padding: 0.1rem 0.4rem; border: 1px solid var(--ares-border); border-radius: var(--ares-radius); color: var(--ares-text-muted); white-space: nowrap; }
+.ref-tag { font-size: max(var(--ares-min-text), 0.62rem); font-family: monospace; padding: 0.1rem 0.4rem; border: 1px solid var(--ares-border); border-radius: var(--ares-radius); color: var(--ares-text-muted); white-space: nowrap; }
 
 /* ── Affected products (one block per product, edge-to-edge) ──────── */
 .product-block {
@@ -611,7 +610,7 @@ onMounted(async () => {
 
 .version-group { margin-top: 0.5rem; }
 .version-group-label {
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -625,7 +624,7 @@ onMounted(async () => {
   padding-left: 1.1rem;
   list-style: disc;
   font-family: monospace;
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   color: var(--ares-text-2);
   line-height: 1.6;
   overflow-wrap: anywhere;

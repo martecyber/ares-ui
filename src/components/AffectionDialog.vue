@@ -492,11 +492,11 @@ async function save() {
         <!-- Batch navigation -->
         <div v-if="isBatch" class="aff-nav">
           <button class="aff-nav-btn" :disabled="detIdx === 0" @click="detIdx--">
-            <i class="pi pi-chevron-left" style="font-size:0.7rem;" />
+            <i class="pi pi-chevron-left" style="font-size:max(var(--ares-min-text), 0.7rem);" />
           </button>
           <span class="aff-nav-label">{{ detIdx + 1 }} / {{ detections!.length }}</span>
           <button class="aff-nav-btn" :disabled="detIdx >= detections!.length - 1" @click="detIdx++">
-            <i class="pi pi-chevron-right" style="font-size:0.7rem;" />
+            <i class="pi pi-chevron-right" style="font-size:max(var(--ares-min-text), 0.7rem);" />
           </button>
         </div>
 
@@ -534,7 +534,7 @@ async function save() {
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.45rem;">
             <label class="dlg-label" style="margin:0;">Assets</label>
             <Button type="button" icon="pi pi-plus" text size="small" severity="secondary"
-              v-tooltip.left="'Add detected asset'" @click="openDetectedAtPicker" />
+              v-tooltip.left="'Add detected asset'" @click="openDetectedAtPicker" aria-label="Add detected asset" />
           </div>
           <p v-if="!detectedAtIds.length" class="empty-hint">
             No detected assets yet. Add one first; affected assets are linked to each one.
@@ -550,7 +550,7 @@ async function save() {
                     {{ detectedAtObservedAt(id) ? new Date(detectedAtObservedAt(id)!).toLocaleDateString() : 'now' }}
                   </span>
                   <Button type="button" icon="pi pi-trash" text size="small" severity="danger"
-                    @click="requestRemoveDetected(id)" />
+                    @click="requestRemoveDetected(id)" aria-label="Delete" />
                 </div>
                 <div v-if="detectionsFor(id).length" class="det-rows">
                   <div v-for="det in detectionsFor(id)" :key="det.id" class="det-row">
@@ -569,16 +569,16 @@ async function save() {
                     <span class="asset-type-badge">{{ assetTypeLabel(affId) }}</span>
                     <span class="asset-rel-ident">{{ assetIdentifierOnly(affId) }}</span>
                     <Button type="button" icon="pi pi-times" text size="small" severity="danger"
-                      @click="removeAffectFromDetected(id, affId)" />
+                      @click="removeAffectFromDetected(id, affId)" aria-label="Remove" />
                   </div>
                 </template>
                 <span v-else class="asset-rel-empty">No assets affected</span>
                 <div style="display:flex; align-self:flex-start;">
                   <Button type="button" icon="pi pi-plus" text size="small" severity="secondary"
                     :loading="loadingReachable" :disabled="loadingReachable"
-                    v-tooltip.top="'Add affect'" @click="openAffectsPicker(id)" />
+                    v-tooltip.top="'Add affect'" @click="openAffectsPicker(id)" aria-label="Add affect" />
                   <Button v-if="!isDetectedAlsoAffected(id)" type="button" icon="pi pi-clone" text size="small" severity="secondary"
-                    v-tooltip.top="'Add this same asset as affected'" @click="addDetectedAssetAsAffected(id)" />
+                    v-tooltip.top="'Add this same asset as affected'" @click="addDetectedAssetAsAffected(id)" aria-label="Add this same asset as affected" />
                 </div>
               </div>
             </div>
@@ -600,11 +600,11 @@ async function save() {
         <template v-if="sideContext.kind === 'detections'">
           <div v-if="sideContext.detections.length > 1" class="aff-nav" style="margin-bottom:0.5rem; padding-bottom:0.5rem;">
             <button class="aff-nav-btn" :disabled="sideCtxIdx === 0" @click="sideCtxIdx--">
-              <i class="pi pi-chevron-left" style="font-size:0.7rem;" />
+              <i class="pi pi-chevron-left" style="font-size:max(var(--ares-min-text), 0.7rem);" />
             </button>
             <span class="aff-nav-label">{{ sideCtxIdx + 1 }} / {{ sideContext.detections.length }}</span>
             <button class="aff-nav-btn" :disabled="sideCtxIdx >= sideContext.detections.length - 1" @click="sideCtxIdx++">
-              <i class="pi pi-chevron-right" style="font-size:0.7rem;" />
+              <i class="pi pi-chevron-right" style="font-size:max(var(--ares-min-text), 0.7rem);" />
             </button>
           </div>
           <DetectionPreviewPanel v-if="sideCtxDetection" :detection="sideCtxDetection" style="padding:0;" />
@@ -724,19 +724,19 @@ async function save() {
   gap: 0.45rem;
 }
 .aff-det-sev {
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   font-weight: 700;
   padding: 2px 6px;
   border-radius: var(--ares-radius);
   letter-spacing: 0.04em;
 }
-.aff-det-sev[data-sev="critical"] { background:#7f1d1d; color:#fca5a5; }
+.aff-det-sev[data-sev="critical"] { background:#7f1d1d; color:var(--ares-tone-red); }
 .aff-det-sev[data-sev="high"]     { background:#7c2d12; color:#fdba74; }
 .aff-det-sev[data-sev="medium"]   { background:#78350f; color:#fcd34d; }
 .aff-det-sev[data-sev="low"]      { background:#14532d; color:#86efac; }
-.aff-det-sev[data-sev="info"]     { background:#1e3a5f; color:#93c5fd; }
+.aff-det-sev[data-sev="info"]     { background:#1e3a5f; color:var(--ares-tone-blue); }
 .aff-det-status {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   color: var(--ares-text-muted);
   text-transform: capitalize;
 }
@@ -784,7 +784,7 @@ async function save() {
   overflow-y: auto;
 }
 .aff-context-notes-header {
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -815,7 +815,7 @@ async function save() {
 .asset-rel { display: flex; flex-direction: column; }
 .asset-rel-head {
   display: flex;
-  font-size: 0.62rem;
+  font-size: max(var(--ares-min-text), 0.62rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -844,11 +844,11 @@ async function save() {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.asset-rel-date { font-size: 0.68rem; color: var(--ares-text-muted); flex-shrink: 0; }
+.asset-rel-date { font-size: max(var(--ares-min-text), 0.68rem); color: var(--ares-text-muted); flex-shrink: 0; }
 .asset-rel-empty { font-size: 0.76rem; color: var(--ares-text-muted); font-style: italic; }
 
 .asset-type-badge {
-  font-size: 0.58rem;
+  font-size: max(var(--ares-min-text), 0.58rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -864,10 +864,10 @@ async function save() {
 /* ── Detection sub-rows (below a detected asset) ──────────────────────── */
 .det-rows { display: flex; flex-direction: column; padding-left: 1rem; }
 .det-row { display: flex; align-items: center; gap: 0.4rem; padding: 0.15rem 0; }
-.det-row-icon { font-size: 0.58rem; color: var(--ares-text-muted); flex-shrink: 0; }
-.det-row-code { font-size: 0.66rem; font-weight: 700; font-family: monospace; color: var(--ares-accent); flex-shrink: 0; }
+.det-row-icon { font-size: max(var(--ares-min-text), 0.58rem); color: var(--ares-text-muted); flex-shrink: 0; }
+.det-row-code { font-size: max(var(--ares-min-text), 0.66rem); font-weight: 700; font-family: monospace; color: var(--ares-accent); flex-shrink: 0; }
 .det-row-title {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   color: var(--ares-text-2);
   flex: 1;
   min-width: 0;
@@ -876,7 +876,7 @@ async function save() {
   white-space: nowrap;
 }
 .det-row-status {
-  font-size: 0.6rem;
+  font-size: max(var(--ares-min-text), 0.6rem);
   font-weight: 600;
   padding: 0.1rem 0.35rem;
   border-radius: var(--ares-radius);
@@ -884,11 +884,11 @@ async function save() {
   white-space: nowrap;
   flex-shrink: 0;
 }
-.det-status--new                 { background: color-mix(in srgb, #3b82f6 12%, transparent); color: #3b82f6; border-color: color-mix(in srgb, #3b82f6 30%, transparent); }
-.det-status--under_investigation { background: color-mix(in srgb, #a855f7 12%, transparent); color: #a855f7; border-color: color-mix(in srgb, #a855f7 30%, transparent); }
-.det-status--affected            { background: color-mix(in srgb, #f97316 12%, transparent); color: #f97316; border-color: color-mix(in srgb, #f97316 30%, transparent); }
-.det-status--reopened            { background: color-mix(in srgb, #ef4444 12%, transparent); color: #ef4444; border-color: color-mix(in srgb, #ef4444 30%, transparent); }
-.det-status--fixed               { background: color-mix(in srgb, #22c55e 12%, transparent); color: #22c55e; border-color: color-mix(in srgb, #22c55e 30%, transparent); }
+.det-status--new                 { background: color-mix(in srgb, #3b82f6 12%, transparent); color: var(--ares-tone-blue); border-color: color-mix(in srgb, #3b82f6 30%, transparent); }
+.det-status--under_investigation { background: color-mix(in srgb, #a855f7 12%, transparent); color: var(--ares-tone-purple); border-color: color-mix(in srgb, #a855f7 30%, transparent); }
+.det-status--affected            { background: color-mix(in srgb, #f97316 12%, transparent); color: var(--ares-tone-orange); border-color: color-mix(in srgb, #f97316 30%, transparent); }
+.det-status--reopened            { background: color-mix(in srgb, #ef4444 12%, transparent); color: var(--ares-tone-red); border-color: color-mix(in srgb, #ef4444 30%, transparent); }
+.det-status--fixed               { background: color-mix(in srgb, #22c55e 12%, transparent); color: var(--ares-tone-green); border-color: color-mix(in srgb, #22c55e 30%, transparent); }
 .det-status--not_affected,
 .det-status--ignored             { background: color-mix(in srgb, var(--ares-text-muted) 10%, transparent); color: var(--ares-text-muted); border-color: color-mix(in srgb, var(--ares-text-muted) 20%, transparent); }
 

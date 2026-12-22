@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
+import { useRowLink } from '@/composables/useRowLink';
+import AresErrorState from '@/components/AresErrorState.vue';
+import { toLoadError, type LoadError } from '@/utils/loadError';
 import { projectRef, projectIdFromRef } from '@/api/project-refs';
 import { orgIdFromSlug, orgSlug } from '@/api/org-refs';
 import { computed, onMounted, ref, watch } from 'vue';
@@ -30,7 +34,7 @@ const auth = useAuthStore();
 const projectId = computed(() => projectIdFromRef(route.params.orgSlug, route.params.projectRef)!);
 const orgId = computed(() => orgIdFromSlug(route.params.orgSlug)!);
 
-const PAGE_SIZE = 50;
+const pageSize = usePageSize();
 const detections = ref<Detection[]>([]);
 
 // A detection can carry many CVE references: show one KEV badge and one PoC badge
@@ -46,6 +50,7 @@ function pocSummary(d: Detection): { count: number; cves: string[] } {
   };
 }
 const loading = ref(true);
+const loadError = ref<LoadError | null>(null);
 const total = ref(0);
 const totalPages = ref(0);
 const page = ref(0);
@@ -147,6 +152,7 @@ function onEscalationDone() {
 
 async function load() {
   loading.value = true;
+  loadError.value = null;
   try {
     const res = await detectionsApi.list({
       projectId: projectId.value,
@@ -159,15 +165,31 @@ async function load() {
       sortBy: sortCol.value ?? undefined,
       sortDir: sortDir.value ?? undefined,
       page: page.value,
-      size: PAGE_SIZE,
+      size: pageSize.value,
     });
     detections.value = res.items;
     total.value = res.total;
     totalPages.value = res.totalPages;
-  } catch { /* silent */ } finally {
+    // a shared or restored link can point past the end
+    if (!res.items.length && page.value > 0) page.value = Math.max(0, res.totalPages - 1);
+  } catch (e) {
+    loadError.value = toLoadError(e);
+    selected.value = [];
+  } finally {
     loading.value = false;
   }
 }
+
+useUrlState({
+  search: searchState, priority: severityFilter, status: statusFilter, source: sourceFilter, asset: assetFilter,
+  sort: sortCol, dir: sortDir, page, size: pageSize,
+});
+useScrollMemory(loading);
+const rowClick = useRowLink();
+function detectionRoute(detectionId: number) {
+  return { name: 'organization-project-detection-detail', params: { orgSlug: orgSlug(orgId.value), projectRef: projectRef(projectId.value), detectionId } };
+}
+watch(pageSize, () => { if (page.value === 0) load(); else page.value = 0; });
 
 function onFilter() { page.value = 0; selected.value = []; load(); }
 
@@ -218,29 +240,30 @@ onMounted(async () => {
   <div>
     <div class="ares-page-header" style="margin-bottom:1.5rem;">
       <div>
-        <h2 class="ares-page-title">Detections</h2>
+        <h1 class="ares-page-title">Detections</h1>
         <p class="ares-page-subtitle">Scanner detections associated with this project.</p>
       </div>
       <Button v-if="!auth.isClient" icon="pi pi-upload" text size="small"
-        v-tooltip.top="'Import'" @click="router.push({ name: 'organization-project-import-list', params: { orgSlug: orgSlug(orgId), projectRef: projectRef(projectId) } })" />
+        v-tooltip.top="'Import'" @click="router.push({ name: 'organization-project-import-list', params: { orgSlug: orgSlug(orgId), projectRef: projectRef(projectId) } })" aria-label="Import" />
     </div>
 
     <div style="display:flex; gap:0.6rem; margin-bottom:1rem; flex-wrap:wrap; align-items:center;">
       <div style="flex:1; min-width:260px;">
-        <QueryBar ref="queryBarRef" entity="detection" placeholder="Search title, description, template ID…" :project-id="projectId" :organization-id="orgId" :initial-aql="typeof route.query.aql === 'string' ? route.query.aql : undefined" @search="onSearch" />
+        <QueryBar ref="queryBarRef" entity="detection" placeholder="Search title, description, template ID…" :project-id="projectId" :organization-id="orgId" :initial-search="searchState" @search="onSearch" />
       </div>
       <Button v-if="hasActiveFilters" label="Clear filters" size="small" severity="secondary" icon="pi pi-times" @click="clearAllFilters" />
-      <span style="align-self:center; font-size:0.8rem; color:var(--ares-text-muted);">{{ total }} detection{{ total !== 1 ? 's' : '' }}</span>
+      <span v-if="!loading && !loadError" style="align-self:center; font-size:0.8rem; color:var(--ares-text-muted);">{{ total }} detection{{ total !== 1 ? 's' : '' }}</span>
     </div>
 
     <AresLoadingState v-if="loading" />
+    <AresErrorState v-else-if="loadError" :error="loadError" what="detections" @retry="load" />
     <template v-else>
       <div class="ares-card" style="padding:0;">
-        <table class="ares-table">
+        <table class="ares-table ares-table--rows">
           <thead>
             <tr>
               <th v-if="!auth.isClient" style="width:36px; padding:0 0 0 12px;">
-                <input type="checkbox" class="row-check" :checked="allOnPageSelected" @change="toggleSelectAll" />
+                <input type="checkbox" class="row-check" :checked="allOnPageSelected" aria-label="Select all detections on this page" @change="toggleSelectAll" />
               </th>
               <th style="width:80px; position:relative;">
                 <ColumnHeader
@@ -314,15 +337,15 @@ onMounted(async () => {
               :key="d.id"
               style="cursor:pointer;"
               :class="{ 'row--selected': selected.includes(d.id) }"
-              @click="router.push({ name: 'organization-project-detection-detail', params: { orgSlug: orgSlug(orgId), projectRef: projectRef(projectId), detectionId: d.id } })"
+              @click="rowClick($event, detectionRoute(d.id))"
             >
-              <td v-if="!auth.isClient" style="padding:0 0 0 12px;" @click.stop>
-                <input type="checkbox" class="row-check" :checked="selected.includes(d.id)" @change="toggleSelect(d.id, $event)" />
+              <td data-cell="select" v-if="!auth.isClient" style="padding:0 0 0 12px;" @click.stop>
+                <input type="checkbox" class="row-check" :checked="selected.includes(d.id)" :aria-label="`Select ${d.title}`" @change="toggleSelect(d.id, $event)" />
               </td>
-              <td><SeverityTag :level="d.severity" short scale="priority" /></td>
-              <td>
-                <div>{{ d.title }}</div>
-                <div v-if="d.sourceTemplateId" style="font-size:0.72rem; color:var(--ares-text-muted);">{{ d.sourceTemplateId }}</div>
+              <td data-cell="priority"><SeverityTag :level="d.severity" short scale="priority" /></td>
+              <td data-cell="title">
+                <div><RouterLink class="row-link" :to="detectionRoute(d.id)">{{ d.title }}</RouterLink></div>
+                <div v-if="d.sourceTemplateId" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">{{ d.sourceTemplateId }}</div>
                 <div
                   v-if="kevCves(d).length || pocSummary(d).count"
                   style="display:flex; flex-wrap:wrap; gap:0.3rem; margin-top:0.25rem;"
@@ -332,15 +355,15 @@ onMounted(async () => {
                   <ExploitBadge v-if="pocSummary(d).count" :cve-id="pocSummary(d).cves[0]" :count="pocSummary(d).count" :cve-ids="pocSummary(d).cves" />
                 </div>
               </td>
-              <td style="font-size:0.8rem; color:var(--ares-text-2);">
+              <td data-cell="meta" style="font-size:0.8rem; color:var(--ares-text-2);">
                 {{ d.assetIdentifier || d.assetCode || '—' }}
               </td>
-              <td><SourceBadge :source="d.sourceType" /></td>
-              <td><AresBadge :value="detectionStatusLabel(d.status)" :severity="detectionStatusSeverity(d.status)" /></td>
-              <td style="font-size:0.8rem; color:var(--ares-text-muted);">
+              <td data-cell="meta"><SourceBadge :source="d.sourceType" /></td>
+              <td data-cell="status"><AresBadge :value="detectionStatusLabel(d.status)" :severity="detectionStatusSeverity(d.status)" /></td>
+              <td data-cell="meta" data-label="Seen" style="font-size:0.8rem; color:var(--ares-text-muted);">
                 {{ d.lastSeen ? new Date(d.lastSeen).toLocaleDateString() : '—' }}
               </td>
-              <td @click.stop>
+              <td data-cell="extra" @click.stop>
                 <TagChipList :tags="d.tags" />
               </td>
             </tr>
@@ -350,7 +373,7 @@ onMounted(async () => {
           </tbody>
         </table>
       </div>
-      <AppPagination :page="page" :total-pages="totalPages" :total="total" @prev="page--" @next="page++" />
+      <AppPagination :page="page" :total-pages="totalPages" :total="total" @prev="page--" @next="page++" @go="page = $event" :page-size="pageSize" @update:page-size="pageSize = $event" />
     </template>
   </div>
 

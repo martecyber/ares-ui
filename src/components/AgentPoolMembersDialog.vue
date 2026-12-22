@@ -78,7 +78,7 @@ async function save() {
           <span v-if="a.hostname" style="font-family:monospace; font-size:0.78rem; color:var(--ares-text-muted);">
             {{ a.hostname }}
           </span>
-          <span style="margin-left:auto; font-size:0.72rem; color:var(--ares-text-muted);">{{ a.status }}</span>
+          <span style="margin-left:auto; font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">{{ a.status }}</span>
         </label>
         <div v-if="!visibleAgents.length" style="padding:1rem; text-align:center; color:var(--ares-text-muted);">
           No matching agents.

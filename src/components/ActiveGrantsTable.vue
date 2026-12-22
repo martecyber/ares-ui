@@ -76,18 +76,18 @@ const pageRows = computed(() => {
             </td>
             <td v-if="hasDetails">
               <div style="display:flex; flex-wrap:wrap; gap:0.25rem; align-items:center;">
-                <AresBadge v-for="b in r.badges" :key="b" :value="b" severity="info" style="font-size:0.62rem;" />
-                <span v-if="r.note" style="font-size:0.72rem; color:var(--ares-text-muted);">{{ r.note }}</span>
+                <AresBadge v-for="b in r.badges" :key="b" :value="b" severity="info" style="font-size:max(var(--ares-min-text), 0.62rem);" />
+                <span v-if="r.note" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">{{ r.note }}</span>
               </div>
             </td>
             <td style="text-align:right;">
-              <Button icon="pi pi-trash" size="small" severity="danger" text @click="emit('revoke', r.id)" />
+              <Button icon="pi pi-trash" size="small" severity="danger" text @click="emit('revoke', r.id)" aria-label="Delete" />
             </td>
           </tr>
         </tbody>
       </table>
       <AppPagination :page="page" :total-pages="totalPages" :total="rows.length"
-        @prev="page--" @next="page++" />
+        @prev="page--" @next="page++" @go="page = $event" />
     </template>
   </div>
 </template>
@@ -97,7 +97,7 @@ const pageRows = computed(() => {
 .grants-table { width: 100%; border-collapse: collapse; }
 .grants-table th {
   text-align: left;
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -119,14 +119,14 @@ const pageRows = computed(() => {
   flex-shrink: 0;
   border-radius: var(--ares-radius);
   object-fit: contain;
-  background: var(--p-surface-800);
+  background: var(--ares-surface-sunken);
 }
 .org-icon--placeholder {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--p-surface-700);
+  background: var(--ares-surface-2);
 }
-.org-icon--placeholder .pi { font-size: 0.7rem; color: var(--ares-text-muted); }
+.org-icon--placeholder .pi { font-size: max(var(--ares-min-text), 0.7rem); color: var(--ares-text-muted); }
 .project-all { color: var(--ares-text-muted); font-weight: 700; }
 </style>

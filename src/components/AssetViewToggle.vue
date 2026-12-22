@@ -7,10 +7,10 @@ defineEmits<{ change: [mode: AssetViewMode] }>();
 
 <template>
   <div class="view-toggle">
-    <button class="view-toggle-btn" :class="{ active: mode === 'list' }" v-tooltip.top="'List view'" @click="$emit('change', 'list')">
+    <button class="view-toggle-btn" :class="{ active: mode === 'list' }" v-tooltip.top="'List view'" aria-label="List view" :aria-pressed="mode === 'list'" @click="$emit('change', 'list')">
       <i class="pi pi-list" />
     </button>
-    <button class="view-toggle-btn" :class="{ active: mode === 'graph' }" v-tooltip.top="'Graph view'" @click="$emit('change', 'graph')">
+    <button class="view-toggle-btn" :class="{ active: mode === 'graph' }" v-tooltip.top="'Graph view'" aria-label="Graph view" :aria-pressed="mode === 'graph'" @click="$emit('change', 'graph')">
       <i class="pi pi-share-alt" />
     </button>
   </div>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AresErrorState from '@/components/AresErrorState.vue';
+import { toLoadError, type LoadError } from '@/utils/loadError';
 import { projectIdFromRef } from '@/api/project-refs';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -16,7 +18,7 @@ import {
   type BugHuntingProgram,
   type BugHuntingPlatform,
 } from '@/api/bug-hunting-programs';
-import { projectsApi, type Project } from '@/api/projects';
+import { projectsApi, isBugHunting, type Project } from '@/api/projects';
 import { vdpIntegrationsApi } from '@/api/vdp-integrations';
 import type { ToolIntegration } from '@/api/tool-integrations';
 import { useContextStore } from '@/stores/context';
@@ -45,6 +47,7 @@ const project = ref<Project | null>(null);
 const program = ref<BugHuntingProgram | null>(null);
 const availableIntegrations = ref<ToolIntegration[]>([]);
 const loading = ref(true);
+const loadError = ref<LoadError | null>(null);
 const saving = ref(false);
 const syncing = ref(false);
 const disconnecting = ref(false);
@@ -65,6 +68,7 @@ const form = ref({
 });
 
 const isGeneric = computed(() => project.value?.typeCode === 'BH');
+const notBugHunting = computed(() => !!project.value && !isBugHunting(project.value.typeCode));
 
 // Once a programme is loaded, its own `platform` field (resolved server-side, where the platform
 // plugins that actually know the BH_* -> platform mapping live) is authoritative. Before that —
@@ -103,11 +107,13 @@ const syncStatusSeverity = computed(() => {
 
 async function load() {
   loading.value = true;
+  loadError.value = null;
   try {
     project.value = await projectsApi.get(projectId.value);
     if (project.value) {
       context.setProject({ id: project.value.id, name: project.value.name, code: project.value.code, typeCode: project.value.typeCode ?? null, supertypeCode: project.value.supertypeCode ?? null, clientsCanViewDetections: project.value.clientsCanViewDetections ?? false });
     }
+    if (notBugHunting.value) return;
     // Load BH program config (may 404 if not yet configured — or, distinctly, if the Bug
     // Hunting plugin itself isn't installed/enabled, which carries a pluginId and must not be
     // silently swallowed the same way).
@@ -131,6 +137,8 @@ async function load() {
     // connections now live under Data Sources even though the platform itself is unchanged.
     const res = await vdpIntegrationsApi.bugHuntingProgramPlatformIntegrations();
     availableIntegrations.value = res.items;
+  } catch (e) {
+    loadError.value = toLoadError(e);
   } finally {
     loading.value = false;
   }
@@ -200,10 +208,10 @@ onMounted(load);
   <div>
     <div class="ares-page-header" style="margin-bottom:1.25rem;">
       <div>
-        <h2 class="ares-page-title">
+        <h1 class="ares-page-title">
           <i class="pi pi-bug" style="margin-right:0.4rem;" />Programme
-        </h2>
-        <p class="ares-page-subtitle">
+        </h1>
+        <p v-if="!notBugHunting" class="ares-page-subtitle">
           {{ isGeneric
             ? 'Generic Bug Hunting programme — scope is managed manually.'
             : `Link a ${PLATFORM_LABELS[platform]} integration to auto-sync the programme scope.` }}
@@ -216,20 +224,25 @@ onMounted(load);
           size="small"
           :loading="syncing"
           v-tooltip.top="'Sync now'"
-          @click="syncNow"
-        />
+          @click="syncNow" aria-label="Sync now" />
         <Button
           icon="pi pi-times"
           text
           size="small"
           severity="danger"
           v-tooltip.top="'Disconnect'"
-          @click="showDisconnectDialog = true"
-        />
+          @click="showDisconnectDialog = true" aria-label="Disconnect" />
       </div>
     </div>
 
     <div v-if="loading" class="ares-table-empty"><ProgressSpinner style="width:32px;height:32px;" /></div>
+
+    <AresErrorState v-else-if="loadError" :error="loadError" what="the programme" @retry="load" />
+
+    <div v-else-if="notBugHunting" class="ares-table-empty">
+      Programmes apply to Bug Hunting projects only.
+      <RouterLink :to="{ name: 'organization-project-dashboard-detail', params: route.params }" style="color:var(--ares-accent);">Back to the project dashboard</RouterLink>
+    </div>
 
     <div v-else style="display:flex;flex-direction:column;gap:1.5rem;max-width:560px;">
 

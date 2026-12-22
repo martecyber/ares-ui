@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AresEmptyState from '@/components/AresEmptyState.vue';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import Button from 'primevue/button';
@@ -96,13 +97,13 @@ async function remove(e: Event, id: number) {
   <div>
     <div class="ares-page-header">
       <div>
-        <h2 class="ares-page-title">Dashboard Templates</h2>
+        <h1 class="ares-page-title">Dashboard Templates</h1>
         <p class="ares-page-subtitle">
           Reusable widget layouts, per level — offered when creating a new project/organization/platform
           dashboard so it doesn't have to start blank.
         </p>
       </div>
-      <Button icon="pi pi-plus" text size="small" v-tooltip.top="'New template'" @click="openCreate" />
+      <Button icon="pi pi-plus" label="New template" @click="openCreate" />
     </div>
 
     <div style="display:flex; gap:0.6rem; margin-bottom:0.85rem; flex-wrap:wrap;">
@@ -130,17 +131,14 @@ async function remove(e: Event, id: number) {
               <td style="color:var(--ares-text-muted); font-size:0.85rem;">{{ t.description || '—' }}</td>
               <td @click.stop style="text-align:right; padding-right:0.5rem;">
                 <Button icon="pi pi-trash" text severity="danger" size="small"
-                  :loading="deleting === t.id" @click="remove($event, t.id)" />
-              </td>
-            </tr>
-            <tr v-if="!filtered.length">
-              <td colspan="3" class="ares-table-empty">
-                No {{ LEVEL_OPTIONS.find(o => o.value === level)?.label.toLowerCase() }} dashboard templates yet.
-                Click "New template" to create one.
+                  :loading="deleting === t.id" @click="remove($event, t.id)" aria-label="Delete" />
               </td>
             </tr>
           </tbody>
         </table>
+        <AresEmptyState v-if="!filtered.length"
+          :message="`No ${LEVEL_OPTIONS.find(o => o.value === level)?.label.toLowerCase()} dashboard templates yet.`"
+          action-label="New template" @action="openCreate" />
       </div>
     </template>
 

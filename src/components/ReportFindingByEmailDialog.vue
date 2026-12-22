@@ -140,7 +140,7 @@ async function submit() {
       </div>
       <div>
         <label style="display:block; font-size:0.8rem; font-weight:600; color:var(--ares-text-muted); margin-bottom:0.35rem;">
-          To <i v-if="loadingRecipients" class="pi pi-spin pi-spinner" style="font-size:0.7rem; margin-left:0.3rem;" />
+          To <i v-if="loadingRecipients" class="pi pi-spin pi-spinner" style="font-size:max(var(--ares-min-text), 0.7rem); margin-left:0.3rem;" />
         </label>
         <RecipientChipInput v-model="to" :suggestions="suggestions" placeholder="soc@example.com" />
       </div>

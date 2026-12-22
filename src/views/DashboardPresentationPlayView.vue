@@ -121,20 +121,20 @@ onUnmounted(() => {
       <Transition name="fade">
         <div v-if="overlayVisible" class="play-overlay">
           <div class="play-overlay__left">
-            <Button icon="pi pi-arrow-left" text rounded size="small" v-tooltip.bottom="'Back to presentations'" @click="goBack" />
+            <Button icon="pi pi-arrow-left" text rounded size="small" v-tooltip.bottom="'Back to presentations'" @click="goBack" aria-label="Back to presentations" />
             <div>
               <div class="play-overlay__title">{{ presentation?.name }}</div>
               <div class="play-overlay__subtitle">{{ current.dashboardName }} · {{ current.scopeLabel }}</div>
             </div>
           </div>
           <div class="play-overlay__center">
-            <Button icon="pi pi-angle-left" text rounded @click="prev" />
+            <Button icon="pi pi-angle-left" text rounded aria-label="Previous dashboard" @click="prev" />
             <span class="play-overlay__progress">{{ currentIndex + 1 }} / {{ total }}</span>
-            <Button :icon="paused ? 'pi pi-play' : 'pi pi-pause'" text rounded @click="togglePause" />
-            <Button icon="pi pi-angle-right" text rounded @click="next" />
+            <Button :icon="paused ? 'pi pi-play' : 'pi pi-pause'" text rounded :aria-label="paused ? 'Resume' : 'Pause'" @click="togglePause" />
+            <Button icon="pi pi-angle-right" text rounded aria-label="Next dashboard" @click="next" />
           </div>
           <div class="play-overlay__right">
-            <Button icon="pi pi-window-maximize" text rounded size="small" v-tooltip.bottom="'Fullscreen'" @click="toggleFullscreen" />
+            <Button icon="pi pi-window-maximize" text rounded size="small" v-tooltip.bottom="'Fullscreen'" @click="toggleFullscreen" aria-label="Fullscreen" />
           </div>
         </div>
       </Transition>
@@ -180,7 +180,7 @@ onUnmounted(() => {
 }
 .play-overlay__left { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
 .play-overlay__title { font-size: 0.85rem; font-weight: 600; color: var(--ares-text-1); }
-.play-overlay__subtitle { font-size: 0.72rem; color: var(--ares-text-muted); }
+.play-overlay__subtitle { font-size: max(var(--ares-min-text), 0.72rem); color: var(--ares-text-muted); }
 .play-overlay__center { display: flex; align-items: center; gap: 0.3rem; }
 .play-overlay__progress { font-size: 0.75rem; color: var(--ares-text-muted); font-variant-numeric: tabular-nums; min-width: 3.5rem; text-align: center; }
 .play-overlay__right { display: flex; align-items: center; }

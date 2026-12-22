@@ -140,18 +140,18 @@ onMounted(load);
     <div class="ares-page-header" style="margin-bottom:1.5rem;">
       <div>
         <Button icon="pi pi-arrow-left" text size="small"
-          v-tooltip.right="'Agents'" @click="$router.push({ name: 'agent-list' })" />
-        <h2 v-if="agent" class="ares-page-title" style="margin-top:0.4rem;">
+          v-tooltip.right="'Agents'" @click="$router.push({ name: 'agent-list' })" aria-label="Agents" />
+        <h1 v-if="agent" class="ares-page-title" style="margin-top:0.4rem;">
           <i class="pi pi-bolt" style="margin-right:0.4rem;" />
           {{ agent.name }}
           <AresBadge :value="agent.status" :severity="statusSeverity(agent.status)" style="margin-left:0.6rem;" />
-        </h2>
+        </h1>
       </div>
       <div v-if="agent" style="display:flex; gap:0.5rem; align-items:center;">
         <Button :icon="agent.enabled ? 'pi pi-pause' : 'pi pi-play'"
           v-tooltip.top="agent.enabled ? 'Disable' : 'Enable'"
-          text severity="secondary" size="small" @click="toggleEnabled" />
-        <Button icon="pi pi-trash" v-tooltip.top="'Delete'" text severity="danger" size="small" @click="deleteAgent" />
+          text severity="secondary" size="small" @click="toggleEnabled" :aria-label="agent.enabled ? 'Disable' : 'Enable'" />
+        <Button icon="pi pi-trash" v-tooltip.top="'Delete'" text severity="danger" size="small" @click="deleteAgent" aria-label="Delete" />
       </div>
     </div>
 
@@ -165,7 +165,7 @@ onMounted(load);
       <section class="ares-card" style="padding:1rem;">
         <div class="card-head">
           <h3>Identity</h3>
-          <Button v-if="!editing" icon="pi pi-pencil" text size="small" v-tooltip.left="'Edit'" @click="startEdit" />
+          <Button v-if="!editing" icon="pi pi-pencil" text size="small" v-tooltip.left="'Edit'" @click="startEdit" aria-label="Edit" />
         </div>
 
         <template v-if="!editing">
@@ -197,7 +197,7 @@ onMounted(load);
               <label class="ares-field-label">Concurrency (slots)</label>
               <InputNumber v-model="editConcurrency" :min="1" :max="16"
                 show-buttons :input-style="{ width: '70px' }" />
-              <p style="font-size:0.72rem; color:var(--ares-text-muted); margin-top:0.25rem;">
+              <p style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin-top:0.25rem;">
                 How many tasks this agent is allowed to run in parallel. Default 1.
               </p>
             </div>
@@ -240,9 +240,9 @@ onMounted(load);
           <router-link v-for="p in pools" :key="p.id" :to="{ name: 'agent-pool-list' }" class="pool-row">
             <div>
               <div style="font-weight:600;">{{ p.name }}</div>
-              <div v-if="p.description" style="font-size:0.72rem; color:var(--ares-text-muted);">{{ p.description }}</div>
+              <div v-if="p.description" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">{{ p.description }}</div>
             </div>
-            <i v-if="!p.enabled" class="pi pi-pause" v-tooltip.left="'Pool disabled'" style="color:var(--p-yellow-500);" />
+            <i v-if="!p.enabled" class="pi pi-pause" v-tooltip.left="'Pool disabled'" style="color:var(--ares-tone-amber);" />
           </router-link>
         </div>
         <div v-else style="color:var(--ares-text-muted); font-size:0.8rem;">
@@ -270,7 +270,7 @@ onMounted(load);
               <td><AresBadge :value="t.status" :severity="taskStatusSeverity(t.status)" /></td>
               <td>
                 <div v-if="t.name" style="font-weight:600;">{{ t.name }}</div>
-                <code style="font-family:monospace; font-size:0.72rem; color:var(--ares-text-muted);">{{ t.tool }}</code>
+                <code style="font-family:monospace; font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">{{ t.tool }}</code>
               </td>
               <td style="font-family:monospace; font-size:0.78rem; color:var(--ares-text-2);">{{ argsSummary(t.args) }}</td>
               <td style="font-size:0.78rem; color:var(--ares-text-muted);">{{ ageLabel(t.createdAt) }}</td>
@@ -314,7 +314,7 @@ onMounted(load);
   align-items: baseline;
 }
 .kv-k {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -329,12 +329,12 @@ onMounted(load);
   padding: 0.18rem 0.55rem;
   border-radius: var(--ares-radius);
   font-family: monospace;
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   background: var(--ares-surface);
   border: 1px solid var(--ares-border);
   color: var(--ares-text-2);
 }
-.cap-ver { font-size: 0.65rem; color: var(--ares-text-muted); }
+.cap-ver { font-size: max(var(--ares-min-text), 0.65rem); color: var(--ares-text-muted); }
 .cap-chip--unavailable {
   opacity: 0.65;
   border-style: dashed;
@@ -357,5 +357,10 @@ onMounted(load);
   font-weight: 600;
   color: var(--ares-text-muted);
   margin-bottom: 0.35rem;
+}
+
+@media (max-width: 900px) {
+  .agent-grid { grid-template-columns: minmax(0, 1fr); }
+  .agent-grid > * { min-width: 0; overflow-wrap: break-word; }
 }
 </style>

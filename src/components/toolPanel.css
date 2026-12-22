@@ -34,7 +34,7 @@
   flex-wrap: wrap;
   gap: 0.35rem;
 }
-.chips.compact .chip { padding: 0.2rem 0.5rem; font-size: 0.72rem; }
+.chips.compact .chip { padding: 0.2rem 0.5rem; font-size: max(var(--ares-min-text), 0.72rem); }
 .chip {
   padding: 0.3rem 0.7rem;
   border: 1px solid var(--ares-border);

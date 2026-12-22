@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { severityToPriorityLabel } from '@/utils/cvss';
+import AresEmptyState from '@/components/AresEmptyState.vue';
+import AresErrorState from '@/components/AresErrorState.vue';
+import { toLoadError, type LoadError } from '@/utils/loadError';
 import { projectIdFromRef } from '@/api/project-refs';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -30,11 +34,13 @@ const projectId   = computed(() => projectIdFromRef(route.params.orgSlug, route.
 
 const rules   = ref<ProjectRule[]>([]);
 const loading = ref(true);
+const loadError = ref<LoadError | null>(null);
 const orgContacts    = ref<OrganizationContact[]>([]);
 const projectMembers = ref<ProjectMember[]>([]);
 
 async function load() {
   loading.value = true;
+  loadError.value = null;
   try {
     const [project, r] = await Promise.all([
       projectsApi.get(projectId.value),
@@ -46,6 +52,8 @@ async function load() {
       organizationContactsApi.list(project.organizationId).then((c) => { orgContacts.value = c; }).catch(() => {});
     }
     rules.value = r;
+  } catch (e) {
+    loadError.value = toLoadError(e);
   } finally {
     loading.value = false;
   }
@@ -99,7 +107,7 @@ function ruleSummary(r: ProjectRule): string {
     case 'required_user_agent':
       return String(c.userAgent ?? '');
     case 'severity_override':
-      return `${c.vulnType} → ${c.severity}`;
+      return `${c.vulnType} → ${severityToPriorityLabel(String(c.severity ?? ''))}`;
     case 'max_concurrency':
       return `Max ${c.value} threads`;
     case 'excluded_vuln_type':
@@ -163,11 +171,11 @@ const RATE_UNIT_OPTIONS = [
 ];
 
 const SEVERITY_OPTIONS = [
-  { label: 'Info', value: 'info' },
-  { label: 'Low', value: 'low' },
-  { label: 'Medium', value: 'medium' },
-  { label: 'High', value: 'high' },
-  { label: 'Critical', value: 'critical' },
+  { label: 'P4', value: 'info' },
+  { label: 'P3', value: 'low' },
+  { label: 'P2', value: 'medium' },
+  { label: 'P1', value: 'high' },
+  { label: 'P0', value: 'critical' },
 ];
 
 const showDialog = ref(false);
@@ -356,7 +364,7 @@ const activeCount = computed(() => rules.value.filter((r) => r.enabled).length);
 
     <div class="ares-page-header" style="margin-bottom:1.25rem;">
       <div>
-        <h2 class="ares-page-title">Rules of Engagement</h2>
+        <h1 class="ares-page-title">Rules of Engagement</h1>
         <p class="ares-page-subtitle">
           Operational constraints for this project.
           <span v-if="!loading && activeCount > 0" style="color:var(--ares-warning);">
@@ -364,15 +372,15 @@ const activeCount = computed(() => rules.value.filter((r) => r.enabled).length);
           </span>
         </p>
       </div>
-      <Button icon="pi pi-plus" text size="small" v-tooltip.top="'Add rule'" @click="openCreate" />
+      <Button icon="pi pi-plus" label="Add rule" @click="openCreate" />
     </div>
 
     <div v-if="loading" class="ares-table-empty"><ProgressSpinner style="width:32px;height:32px;" /></div>
+    <AresErrorState v-else-if="loadError" :error="loadError" what="rules" @retry="load" />
 
     <template v-else>
-      <div v-if="rules.length === 0" class="ares-table-empty" style="padding:2rem 0;">
-        No rules defined. Click "Add rule" to set testing constraints.
-      </div>
+      <AresEmptyState v-if="rules.length === 0" message="No rules yet. Rules set the testing constraints for this project."
+        action-label="Add rule" @action="openCreate" />
 
       <div v-else class="ares-table-wrap">
         <table class="ares-table">
@@ -397,8 +405,8 @@ const activeCount = computed(() => rules.value.filter((r) => r.enabled).length);
               </td>
               <td data-actions style="text-align:right;">
                 <div style="display:flex; gap:0.25rem; justify-content:flex-end;">
-                  <Button icon="pi pi-pencil" size="small" text severity="secondary" @click="openEdit(r)" />
-                  <Button icon="pi pi-trash"  size="small" text severity="danger"     @click="deleteRule(r.id)" />
+                  <Button icon="pi pi-pencil" size="small" text severity="secondary" @click="openEdit(r)" aria-label="Edit" />
+                  <Button icon="pi pi-trash"  size="small" text severity="danger"     @click="deleteRule(r.id)" aria-label="Delete" />
                 </div>
               </td>
             </tr>
@@ -412,7 +420,7 @@ const activeCount = computed(() => rules.value.filter((r) => r.enabled).length);
                   background:var(--ares-surface-b); border:1px solid var(--ares-border);
                   font-size:0.82rem; color:var(--ares-text-muted); display:flex; gap:0.5rem; align-items:flex-start;">
         <i class="pi pi-info-circle" style="margin-top:0.1rem; flex-shrink:0;" />
-        Severity override and out-of-scope vulnerability type rules are stored for reference only in v1 — they are not automatically applied to findings.
+        Priority override and out-of-scope vulnerability type rules are stored for reference only in v1 — they are not automatically applied to findings.
       </div>
     </template>
 
@@ -450,7 +458,7 @@ const activeCount = computed(() => rules.value.filter((r) => r.enabled).length);
               <DatePicker v-model="twEndTime" timeOnly :showSeconds="false" hourFormat="24" fluid />
             </div>
           </div>
-          <div style="font-size:0.72rem; color:var(--ares-text-muted); margin-top:-0.25rem;">
+          <div style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin-top:-0.25rem;">
             Platform time zone: <strong>{{ platformTimezone }}</strong>
           </div>
           <div class="ares-form-field">
@@ -509,7 +517,7 @@ const activeCount = computed(() => rules.value.filter((r) => r.enabled).length);
             <InputText v-model="soVulnType" placeholder="e.g. SQLi, XSS, IDOR..." style="width:100%;" />
           </div>
           <div class="ares-form-field">
-            <label class="ares-form-label">Forced severity</label>
+            <label class="ares-form-label">Forced priority</label>
             <Select v-model="soSeverity" :options="SEVERITY_OPTIONS" option-label="label" option-value="value" style="width:100%;" />
           </div>
         </template>
@@ -544,10 +552,10 @@ const activeCount = computed(() => rules.value.filter((r) => r.enabled).length);
                 filter placeholder="Select a contact or member…" style="flex:1; min-width:0;"
               />
               <Button icon="pi pi-trash" text size="small" severity="danger"
-                :disabled="erRows.length <= 1" @click="erRows.splice(idx, 1)" />
+                :disabled="erRows.length <= 1" @click="erRows.splice(idx, 1)" aria-label="Delete" />
             </div>
             <Button icon="pi pi-plus" label="Add recipient" text size="small" @click="erRows.push(emptyRecipientRow())" />
-            <div v-if="!contactOptions.length" style="font-size:0.72rem; color:var(--ares-text-muted); margin-top:0.3rem;">
+            <div v-if="!contactOptions.length" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin-top:0.3rem;">
               No organization contacts or project members available yet — add contacts under
               Organization → Settings → Contacts, or add members to this project.
             </div>

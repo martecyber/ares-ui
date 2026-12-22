@@ -45,11 +45,13 @@ const AresPreset = definePreset(Aura, {
     },
     colorScheme: {
       dark: {
+        // Filled controls stay Ares purple; --ares-accent (lavender) is the accent for text on dark.
         primary: {
-          color:        '#b8b3d8',
-          inverseColor: '#1e1e2e',
-          hoverColor:   '#d0cce8',
-          activeColor:  '#7a75a3',
+          color:         '#4141a2',
+          contrastColor: '#ffffff',
+          inverseColor:  '#1e1e2e',
+          hoverColor:    '#4e4eba',
+          activeColor:   '#365087',
         },
         surface: {
           0:   '#ffffff',
@@ -64,6 +66,35 @@ const AresPreset = definePreset(Aura, {
           800: '#252542',
           900: '#1e1e2e',
           950: '#16162a',
+        },
+      },
+    },
+  },
+  components: {
+    checkbox: {
+      // Aura's dark border is nearly invisible on Ares surfaces.
+      colorScheme: { dark: { root: { borderColor: 'var(--ares-accent-muted)' } } },
+    },
+    button: {
+      // Aura's solid "secondary" is near-white in dark theme, which made Cancel and other
+      // supporting actions the brightest things on the page. Draw it from the app's surfaces.
+      colorScheme: {
+        dark: {
+          outlined: { secondary: { color: 'var(--ares-text-2)', borderColor: 'var(--ares-accent-muted)' } },
+          root: {
+            secondary: {
+              background:        'var(--ares-surface-2)',
+              hoverBackground:   'color-mix(in srgb, var(--ares-accent) 14%, var(--ares-surface-2))',
+              activeBackground:  'color-mix(in srgb, var(--ares-accent) 22%, var(--ares-surface-2))',
+              borderColor:       'color-mix(in srgb, var(--ares-accent-muted) 65%, var(--ares-surface-2))',
+              hoverBorderColor:  'var(--ares-accent-muted)',
+              activeBorderColor: 'var(--ares-accent-muted)',
+              color:             'var(--ares-text)',
+              hoverColor:        'var(--ares-text)',
+              activeColor:       'var(--ares-text)',
+              focusRing:         { color: 'var(--ares-accent)', shadow: 'none' },
+            },
+          },
         },
       },
     },
@@ -87,7 +118,7 @@ app.use(PrimeVue, {
   theme: {
     preset: AresPreset,
     options: {
-      darkModeSelector: 'html[data-theme="dark"]',
+      darkModeSelector: '[data-theme="dark"]',
       cssLayer: false,
     },
   },

@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
+import { useRowLink } from '@/composables/useRowLink';
+import AppPagination from '@/components/AppPagination.vue';
 import { ref, computed, onMounted, watch } from 'vue';
-import { useRouter } from 'vue-router';
 import { cveApi, cisaKevApi, vulncheckKevApi, type CveEntry, type CveSyncStats, type CisaKevStatusDto, type VulnCheckKevStatusDto } from '@/api/kb';
 import KbSyncManagerDialog from '@/components/KbSyncManagerDialog.vue';
 import ColumnHeader from '@/components/ColumnHeader.vue';
@@ -19,7 +21,6 @@ const cisaKevStatus = ref<Map<string, CisaKevStatusDto>>(new Map());
 const vulncheckKevStatus = ref<Map<string, VulnCheckKevStatusDto>>(new Map());
 const exploitStatus = ref<Map<string, number>>(new Map());
 
-const router = useRouter();
 
 const entries   = ref<CveEntry[]>([]);
 const stats     = ref<CveSyncStats | null>(null);
@@ -33,7 +34,7 @@ const filterPoc      = ref<string[]>([]);
 const page           = ref(0);
 const totalPages     = ref(0);
 const totalElements  = ref(0);
-const pageSize       = 50;
+const pageSize = usePageSize();
 
 const SEVERITY_OPTIONS = [
   { label: 'CRITICAL', value: 'CRITICAL' },
@@ -59,9 +60,15 @@ const sortDir = ref<'asc' | 'desc'>('desc');
 
 const sortedEntries = computed(() => entries.value);
 
-function goDetail(e: CveEntry) {
-  router.push({ name: 'kb-cve-detail', params: { cveId: e.cveId } });
+function detailRoute(e: CveEntry) {
+  return { name: 'kb-cve-detail', params: { cveId: e.cveId } };
 }
+
+useUrlState({ search: searchState, severity: filterSeverity, kev: filterKev, poc: filterPoc, sort: sortCol, dir: sortDir, page, size: pageSize });
+useScrollMemory(loading);
+const rowClick = useRowLink();
+function goPage(p: number) { page.value = p; load(); }
+function setPageSize(size: number) { pageSize.value = size; goPage(0); }
 
 async function load() {
   loading.value = true;
@@ -69,7 +76,7 @@ async function load() {
   try {
     const result = await cveApi.list({
       page:     page.value,
-      size:     pageSize,
+      size:     pageSize.value,
       q:        searchState.value.mode === 'basic' && searchState.value.value ? searchState.value.value : undefined,
       aql:      searchState.value.mode === 'aql' && searchState.value.value ? searchState.value.value : undefined,
       severity: filterSeverity.value.length ? filterSeverity.value : undefined,
@@ -81,6 +88,8 @@ async function load() {
     entries.value       = result.items;
     totalPages.value    = result.totalPages;
     totalElements.value = result.total;
+    // a shared or restored link can point past the end
+    if (!result.items.length && page.value > 0 && result.totalPages > 0) return goPage(result.totalPages - 1);
     loadKevStatus();
   } catch {
     err.value = 'Failed to load CVE entries.';
@@ -94,7 +103,7 @@ async function loadKevStatus() {
   const [cisaStatuses, vulncheckStatuses, exploitCounts] = await Promise.all([
     cisaKevApi.status(ids).catch(() => [] as CisaKevStatusDto[]),
     vulncheckKevApi.status(ids).catch(() => [] as VulnCheckKevStatusDto[]),
-    exploitsApi.status(ids).catch(() => [] as ExploitCountDto[]),
+    auth.isClient ? Promise.resolve([] as ExploitCountDto[]) : exploitsApi.status(ids).catch(() => [] as ExploitCountDto[]),
   ]);
   cisaKevStatus.value = new Map(cisaStatuses.map(s => [s.id, s]));
   vulncheckKevStatus.value = new Map(vulncheckStatuses.map(s => [s.id, s]));
@@ -126,11 +135,11 @@ onMounted(() => { load(); loadStats(); });
   <div>
     <div class="ares-page-header">
       <div>
-        <h2 class="ares-page-title">CVE</h2>
+        <h1 class="ares-page-title">CVE</h1>
         <p class="ares-page-subtitle">Common Vulnerabilities and Exposures — NVD/MITRE official CVE list.</p>
       </div>
       <div v-if="auth.isAdmin" style="display:flex; gap:0.5rem; align-self:center;">
-        <Button size="small" icon="pi pi-sync" text v-tooltip.top="'Sync'" @click="showSyncManager = true" />
+        <Button size="small" icon="pi pi-sync" text v-tooltip.top="'Sync'" @click="showSyncManager = true" aria-label="Sync" />
       </div>
     </div>
 
@@ -143,25 +152,25 @@ onMounted(() => { load(); loadStats(); });
         <span class="label">Critical</span><span class="value" style="color:var(--ares-error);">{{ stats.critical.toLocaleString() }}</span>
       </div>
       <div v-if="stats.high" class="ares-stat-chip" style="border-color:#f97316;">
-        <span class="label">High</span><span class="value" style="color:#f97316;">{{ stats.high.toLocaleString() }}</span>
+        <span class="label">High</span><span class="value" style="color:var(--ares-tone-orange);">{{ stats.high.toLocaleString() }}</span>
       </div>
       <div v-if="stats.lastSync" class="ares-stat-chip">
         <span class="label">Last sync</span><span class="value">{{ new Date(stats.lastSync).toLocaleString() }}</span>
       </div>
       <div v-if="stats.lastCommit" class="ares-stat-chip">
-        <span class="label">Commit</span><span class="value" style="font-family:monospace; font-size:0.7rem;">{{ stats.lastCommit.slice(0, 8) }}</span>
+        <span class="label">Commit</span><span class="value" style="font-family:monospace; font-size:max(var(--ares-min-text), 0.7rem);">{{ stats.lastCommit.slice(0, 8) }}</span>
       </div>
     </div>
     <!-- Filters -->
     <div style="margin-bottom:1rem;">
-      <QueryBar entity="cve" placeholder="Search by CVE ID, description, CWE…" @search="onQuerySearch" />
+      <QueryBar entity="cve" placeholder="Search by CVE ID, description, CWE…" :initial-search="searchState" @search="onQuerySearch" />
     </div>
 
     <p v-if="err" style="color:var(--ares-error);">{{ err }}</p>
     <AresLoadingState v-if="loading" />
 
     <div v-else class="ares-table-wrap">
-      <table class="ares-table">
+      <table class="ares-table ares-table--rows">
         <thead>
           <tr>
             <th style="width:160px;">
@@ -195,7 +204,7 @@ onMounted(() => { load(); loadStats(); });
                 @update:filter-value="(v) => { filterKev = v; onSearch(); }"
               />
             </th>
-            <th style="width:100px;">
+            <th v-if="!auth.isClient" style="width:100px;">
               <ColumnHeader
                 label="POC"
                 :sortable="true"
@@ -226,47 +235,47 @@ onMounted(() => { load(); loadStats(); });
           </tr>
         </thead>
         <tbody>
-          <tr v-for="e in sortedEntries" :key="e.id" class="clickable-row" @click="goDetail(e)">
-            <td>
-              <code style="font-size:0.72rem;">{{ e.cveId }}</code>
-              <div v-if="e.cwes?.length" style="font-size:0.65rem; color:var(--ares-text-muted); margin-top:0.1rem;">
+          <tr v-for="e in sortedEntries" :key="e.id" class="clickable-row" @click="rowClick($event, detailRoute(e))">
+            <td data-cell="meta">
+              <RouterLink class="row-link" :to="detailRoute(e)"><code style="font-size:max(var(--ares-min-text), 0.72rem);">{{ e.cveId }}</code></RouterLink>
+              <div v-if="e.cwes?.length" style="font-size:max(var(--ares-min-text), 0.65rem); color:var(--ares-text-muted); margin-top:0.1rem;">
                 {{ e.cwes.slice(0, 2).join(', ') }}<span v-if="e.cwes.length > 2"> +{{ e.cwes.length - 2 }}</span>
               </div>
             </td>
-            <td style="font-size:0.8rem; max-width:400px;">
+            <td data-cell="title" style="font-size:0.8rem; max-width:400px;">
               <span style="display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
                 {{ e.description ?? '—' }}
               </span>
             </td>
-            <td
+            <td data-cell="priority"
               v-tooltip="e.cvssScore != null ? `CVSS ${e.cvssVersion ?? ''} · ${e.cvssScore.toFixed(1)}` : undefined"
             >
               <SeverityTag v-if="e.severity" :level="e.severity" />
               <span v-else style="color:var(--ares-text-muted); font-size:0.75rem;">—</span>
             </td>
-            <td>
+            <td data-cell="status" data-label="KEV">
               <div style="display:flex; flex-direction:column; gap:0.25rem; align-items:flex-start;">
                 <KevBadge :status="cisaKevStatus.get(e.cveId)" source="cisa" />
                 <KevBadge :status="vulncheckKevStatus.get(e.cveId)" source="vulncheck" />
                 <span v-if="!cisaKevStatus.get(e.cveId) && !vulncheckKevStatus.get(e.cveId)" style="color:var(--ares-text-muted); font-size:0.75rem;">—</span>
               </div>
             </td>
-            <td>
+            <td data-cell="meta" data-label="PoC" v-if="!auth.isClient">
               <ExploitBadge :cve-id="e.cveId" :count="exploitStatus.get(e.cveId)" />
               <span v-if="!exploitStatus.get(e.cveId)" style="color:var(--ares-text-muted); font-size:0.75rem;">—</span>
             </td>
-            <td style="font-size:0.72rem; color:var(--ares-text-muted);">
+            <td data-cell="meta" data-label="Published" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">
               {{ e.publishedAt ? new Date(e.publishedAt).toLocaleDateString() : '—' }}
             </td>
-            <td style="font-size:0.72rem; color:var(--ares-text-muted);">
+            <td data-cell="meta" data-label="Updated" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">
               {{ e.lastModifiedAt ? new Date(e.lastModifiedAt).toLocaleDateString() : '—' }}
             </td>
-            <td>
+            <td data-cell="extra">
               <i class="pi pi-chevron-right" style="color:var(--ares-text-muted); font-size:0.75rem;" />
             </td>
           </tr>
           <tr v-if="!entries.length">
-            <td colspan="7" class="ares-table-empty">
+            <td :colspan="auth.isClient ? 6 : 7" class="ares-table-empty">
               {{ stats && !stats.synced ? 'Not synced. Click Sync to clone CVE data from CVEProject/cvelistV5.' : 'No entries found.' }}
             </td>
           </tr>
@@ -274,11 +283,8 @@ onMounted(() => { load(); loadStats(); });
       </table>
     </div>
 
-    <div v-if="totalPages > 1" style="display:flex; align-items:center; gap:0.75rem; margin-top:0.75rem; font-size:0.82rem;">
-      <Button text size="small" icon="pi pi-chevron-left" :disabled="page === 0" @click="prevPage" />
-      <span style="color:var(--ares-text-muted);">Page {{ page + 1 }} / {{ totalPages }} &nbsp;({{ totalElements.toLocaleString() }} total)</span>
-      <Button text size="small" icon="pi pi-chevron-right" :disabled="page >= totalPages - 1" @click="nextPage" />
-    </div>
+    <AppPagination :page="page" :total-pages="totalPages" :total="totalElements" :page-size="pageSize"
+      @prev="prevPage" @next="nextPage" @go="goPage" @update:page-size="setPageSize" />
   </div>
 
   <KbSyncManagerDialog v-model:visible="showSyncManager" />

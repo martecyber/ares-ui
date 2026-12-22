@@ -112,7 +112,7 @@ onMounted(loadRuns);
           <table class="ares-table runs-view__table">
             <tbody>
               <tr v-for="r in runs" :key="r.id" :class="{ selected: r.id === selectedRunId }" @click="openRun(r.id)">
-                <td><AresBadge :value="r.status" :severity="statusSeverity(r.status)" /></td>
+                <td><button type="button" class="row-link" :aria-label="`Open the ${r.status} run from ${shortDate(r.startedAt)}`" @click.stop="openRun(r.id)"><AresBadge :value="r.status" :severity="statusSeverity(r.status)" /></button></td>
                 <td class="runs-view__table-date">{{ shortDate(r.startedAt) }}</td>
               </tr>
               <tr v-if="!runs.length">
@@ -121,7 +121,7 @@ onMounted(loadRuns);
             </tbody>
           </table>
           <AppPagination :page="page" :total-pages="totalPages" :total="total"
-            @prev="page--; loadRuns()" @next="page++; loadRuns()" />
+            @prev="page--; loadRuns()" @next="page++; loadRuns()" @go="page = $event; loadRuns()" />
         </template>
       </div>
 
@@ -132,7 +132,7 @@ onMounted(loadRuns);
             triggered by {{ selected.triggeredBy }}
           </span>
           <div style="flex:1;"></div>
-          <span style="font-size:0.72rem; color:var(--ares-text-muted);">Hover a node for step details</span>
+          <span style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">Hover a node for step details</span>
         </div>
 
         <div v-if="selected?.error" class="runs-view__error">{{ selected.error }}</div>
@@ -173,7 +173,7 @@ onMounted(loadRuns);
   background: var(--ares-surface-raised);
 }
 .runs-view__list-header {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.03em;

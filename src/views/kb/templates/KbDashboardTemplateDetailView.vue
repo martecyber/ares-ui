@@ -82,19 +82,19 @@ async function onSaved() {
     <template v-else-if="template">
       <div class="ares-page-header" style="margin-bottom:0.75rem;">
         <div style="display:flex; align-items:center; gap:0.6rem; min-width:0;">
-          <Button icon="pi pi-arrow-left" text size="small" @click="router.push({ name: 'kb-dashboard-template-list' })" />
+          <Button icon="pi pi-arrow-left" text size="small" @click="router.push({ name: 'kb-dashboard-template-list' })" aria-label="Back" />
           <InputText v-if="host?.editMode" v-model="host.editingName" style="min-width:180px; max-width:320px;" placeholder="Template name" />
-          <h2 v-else class="ares-page-title" style="margin:0;">{{ template.name }}</h2>
+          <h1 v-else class="ares-page-title" style="margin:0;">{{ template.name }}</h1>
           <AresBadge :value="template.level" severity="secondary" />
         </div>
         <div style="display:flex; gap:0.4rem; align-items:center;">
           <template v-if="host?.canEdit">
             <template v-if="host.editMode">
-              <Button icon="pi pi-plus" text size="small" severity="secondary" v-tooltip.top="'Add widget'" @click="host.showAddDialog = true" />
-              <Button icon="pi pi-check" text size="small" :loading="host.saving" v-tooltip.top="'Save'" @click="host.saveLayout().then(onSaved)" />
-              <Button icon="pi pi-times" text size="small" severity="danger" v-tooltip.top="'Cancel'" @click="host.toggleEditMode()" />
+              <Button icon="pi pi-plus" label="Add widget" severity="secondary" @click="host.showAddDialog = true" />
+              <Button icon="pi pi-check" text size="small" :loading="host.saving" v-tooltip.top="'Save'" @click="host.saveLayout().then(onSaved)" aria-label="Save" />
+              <Button icon="pi pi-times" text size="small" severity="danger" v-tooltip.top="'Cancel'" @click="host.toggleEditMode()" aria-label="Cancel" />
             </template>
-            <Button v-else icon="pi pi-pencil" text size="small" severity="secondary" v-tooltip.top="'Edit template'" @click="host.toggleEditMode()" />
+            <Button v-else icon="pi pi-pencil" text size="small" severity="secondary" v-tooltip.top="'Edit template'" @click="host.toggleEditMode()" aria-label="Edit template" />
           </template>
         </div>
       </div>
@@ -104,7 +104,7 @@ async function onSaved() {
           <p style="margin:0; font-size:0.85rem; color:var(--ares-text-muted); flex:1;">
             {{ template.description || 'No description yet.' }}
           </p>
-          <Button icon="pi pi-pencil" text rounded size="small" v-tooltip.top="'Edit description'" @click="startEditDescription" />
+          <Button icon="pi pi-pencil" text rounded size="small" v-tooltip.top="'Edit description'" @click="startEditDescription" aria-label="Edit description" />
         </div>
         <div v-else style="display:flex; flex-direction:column; gap:0.5rem; max-width:520px;">
           <Textarea v-model="descriptionDraft" rows="2" style="width:100%;" placeholder="What this template is for…" />

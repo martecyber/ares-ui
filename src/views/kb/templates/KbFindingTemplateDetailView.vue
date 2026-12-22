@@ -321,21 +321,21 @@ onMounted(async () => {
         <div style="display:flex; align-items:center; gap:0.75rem; flex:1; min-width:0;">
           <Button icon="pi pi-arrow-left" severity="secondary" text
             @click="router.push({ name: 'kb-finding-template-list' })"
-            style="flex-shrink:0;" />
+            style="flex-shrink:0;" aria-label="Back" />
           <div style="min-width:0; flex:1;">
             <!-- Title (editable) -->
             <div v-if="!editingTitle" style="display:flex; align-items:center; gap:0.5rem;">
-              <h2 class="ares-page-title" style="margin:0;">{{ template.title }}</h2>
+              <h1 class="ares-page-title" style="margin:0;">{{ template.title }}</h1>
               <Button icon="pi pi-pencil" text size="small" severity="secondary"
-                style="margin-top:0.1rem;" @click="startEditTitle" />
+                style="margin-top:0.1rem;" @click="startEditTitle" aria-label="Edit" />
             </div>
             <div v-else style="display:flex; align-items:center; gap:0.5rem; max-width:600px;">
               <InputText v-model="editTitleVal" style="flex:1;" autofocus
                 @keyup.enter="saveTitle" @keyup.escape="editingTitle = false" />
               <Button icon="pi pi-check" size="small" severity="success" text
-                :loading="savingTitle" @click="saveTitle" />
+                :loading="savingTitle" @click="saveTitle" aria-label="Confirm" />
               <Button icon="pi pi-times" size="small" severity="secondary" text
-                @click="editingTitle = false" />
+                @click="editingTitle = false" aria-label="Remove" />
             </div>
           </div>
         </div>
@@ -353,7 +353,7 @@ onMounted(async () => {
                 <span v-if="template.scores?.length" class="section-badge">{{ template.scores.length }}</span>
               </span>
               <Button icon="pi pi-plus" size="small" severity="secondary" text v-tooltip.left="'Add score'"
-                @click="openAddScore" />
+                @click="openAddScore" aria-label="Add score" />
             </div>
             <div class="detail-grid__body">
               <div v-if="template.scores?.length" class="score-list">
@@ -367,8 +367,8 @@ onMounted(async () => {
                   </div>
                   <span v-if="s.isDefault" class="default-badge">default</span>
                   <div class="score-row__actions">
-                    <Button icon="pi pi-pencil" text size="small" severity="secondary" @click="openEditScore(s)" />
-                    <Button icon="pi pi-trash" text size="small" severity="danger" @click="deleteScore(s)" />
+                    <Button icon="pi pi-pencil" text size="small" severity="secondary" @click="openEditScore(s)" aria-label="Edit" />
+                    <Button icon="pi pi-trash" text size="small" severity="danger" @click="deleteScore(s)" aria-label="Delete" />
                   </div>
                 </div>
               </div>
@@ -384,7 +384,7 @@ onMounted(async () => {
                 <span v-if="template.references?.length" class="section-badge">{{ template.references.length }}</span>
               </span>
               <Button icon="pi pi-plus" size="small" severity="secondary" text v-tooltip.left="'Add reference'"
-                @click="openRefDialog" />
+                @click="openRefDialog" aria-label="Add reference" />
             </div>
             <div class="detail-grid__body">
               <ReferencesBlock :references="template.references ?? []" removable @remove="deleteReference" />
@@ -414,8 +414,7 @@ onMounted(async () => {
                     severity="secondary"
                     v-tooltip="'Edit tags'"
                     style="width:1.6rem; height:1.6rem; padding:0;"
-                    @click="showTagEditor = true"
-                  />
+                    @click="showTagEditor = true" aria-label="Edit tags" />
                 </div>
               </dd>
 
@@ -436,7 +435,7 @@ onMounted(async () => {
             Fields
             <span v-if="sortedFields.length" class="section-badge">{{ sortedFields.length }}</span>
           </span>
-          <Button icon="pi pi-plus" size="small" severity="secondary" text v-tooltip.left="'Add field'" @click="openAddField" />
+          <Button icon="pi pi-plus" size="small" severity="secondary" text v-tooltip.left="'Add field'" @click="openAddField" aria-label="Add field" />
         </div>
         <div class="detail-grid__body">
           <div v-if="sortedFields.length" class="field-list">
@@ -445,14 +444,14 @@ onMounted(async () => {
                 <p class="field-label">{{ fieldTypeName(f.typeId) }}</p>
                 <div>
                   <span v-if="editingFieldId !== f.id" class="field-block__edit-btn" style="display:flex; gap:0.15rem;">
-                    <Button icon="pi pi-pencil" text size="small" severity="secondary" @click="startEditField(f)" />
-                    <Button v-if="!isFieldRequired(f.typeId)" icon="pi pi-trash" text size="small" severity="danger" @click="deleteField(f)" />
+                    <Button icon="pi pi-pencil" text size="small" severity="secondary" @click="startEditField(f)" aria-label="Edit" />
+                    <Button v-if="!isFieldRequired(f.typeId)" icon="pi pi-trash" text size="small" severity="danger" @click="deleteField(f)" aria-label="Delete" />
                   </span>
                   <span v-else style="display:flex; gap:0.25rem;">
                     <Button icon="pi pi-check" size="small" severity="success" text
-                      :loading="savingField" @click="saveField(f.id)" />
+                      :loading="savingField" @click="saveField(f.id)" aria-label="Confirm" />
                     <Button icon="pi pi-times" size="small" severity="secondary" text
-                      @click="editingFieldId = null" />
+                      @click="editingFieldId = null" aria-label="Remove" />
                   </span>
                 </div>
               </div>
@@ -542,7 +541,7 @@ onMounted(async () => {
   border-radius: var(--ares-radius);
   background: var(--ares-surface-raised);
   border: 1px solid var(--ares-border);
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   font-weight: 600;
   color: var(--ares-text-muted);
   line-height: 1;
@@ -562,17 +561,17 @@ onMounted(async () => {
 .score-list > .score-row:last-child { padding-bottom:0; border-bottom:none; }
 .score-row__actions { display:flex; gap:0.15rem; flex-shrink:0; }
 .default-badge {
-  font-size: 0.65rem;
+  font-size: max(var(--ares-min-text), 0.65rem);
   font-weight: 700;
-  color: var(--p-primary-400);
+  color: var(--ares-link);
   border: 1px solid color-mix(in srgb, var(--p-primary-500) 35%, transparent);
   border-radius: var(--ares-radius);
   padding: 0.1em 0.4em;
   flex-shrink: 0;
 }
 .score-type  { font-size:0.8rem; font-weight:600; color:var(--ares-text-2); }
-.score-breakdown { font-size:0.7rem; font-weight:600; color:var(--ares-text-muted); }
-.score-vector { font-family:monospace; font-size:0.65rem; color:var(--ares-text-muted); overflow-wrap:break-word; word-break:break-all; }
+.score-breakdown { font-size:max(var(--ares-min-text), 0.7rem); font-weight:600; color:var(--ares-text-muted); }
+.score-vector { font-family:monospace; font-size:max(var(--ares-min-text), 0.65rem); color:var(--ares-text-muted); overflow-wrap:break-word; word-break:break-all; }
 
 
 /* Field block */
@@ -591,7 +590,7 @@ onMounted(async () => {
   border-bottom: 1px solid var(--ares-border);
 }
 .field-list > .field-block:first-child .field-block__header { margin-top: -1rem; }
-.field-label { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--ares-text-muted); margin:0; }
+.field-label { font-size:max(var(--ares-min-text), 0.72rem); font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--ares-text-muted); margin:0; }
 
 /* Empty hint */
 .empty-hint { font-size:0.83rem; color:var(--ares-text-muted); padding:0.75rem 0; margin:0; }

@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { aqlPlaceholderFor } from '@/utils/aqlExamples';
+import AqlHelp from '@/components/AqlHelp.vue';
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { aqlApi, type AqlFieldInfo } from '@/api/aql';
-import { computeAqlSuggestions, applyAqlSuggestion, type AqlSuggestion, type AqlVariableRef } from '@/utils/aqlAutocomplete';
+import { computeAqlSuggestions, applyAqlSuggestion, tabAcceptsSuggestion, type AqlSuggestion, type AqlVariableRef } from '@/utils/aqlAutocomplete';
 
 /**
  * Dual basic/AQL search bar (AQL implementation plan, Phase 4). Basic mode is a plain
@@ -24,6 +26,9 @@ const props = withDefaults(defineProps<{
    *  typing). Only read once at mount; changing it later has no effect (matches how every other
    *  QueryBar-hosting view already treats its own route params as mount-time-only). */
   initialAql?: string;
+  /** A search the parent has already applied (restored from the URL): fills the box and emits nothing, so the
+   *  parent's page number survives. */
+  initialSearch?: { mode: 'basic' | 'aql'; value: string };
   /** Scope for {{...}} context-variable autocomplete (AQL context-variables initiative) — which
    *  of current_iteration_start/current_iteration_end/pX_sla_period apply, if any, depends on
    *  this. `now` is always offered regardless. Omit both on a platform-wide catalog view (KB
@@ -32,7 +37,6 @@ const props = withDefaults(defineProps<{
   organizationId?: number | null;
 }>(), {
   placeholder: 'Search…',
-  aqlPlaceholder: 'priority == P0 AND status == open',
   debounceMs: 350,
 });
 
@@ -50,13 +54,14 @@ function loadStoredMode(): 'basic' | 'aql' {
   const stored = localStorage.getItem(MODE_STORAGE_KEY);
   return stored === 'aql' ? 'aql' : 'basic';
 }
-const mode = ref<'basic' | 'aql'>(loadStoredMode());
+const restored = props.initialSearch?.value ? props.initialSearch : null;
+const mode = ref<'basic' | 'aql'>(restored?.mode ?? loadStoredMode());
 function setMode(m: 'basic' | 'aql') {
   mode.value = m;
   localStorage.setItem(MODE_STORAGE_KEY, m);
 }
-const basicText = ref('');
-const aqlText = ref('');
+const basicText = ref(restored?.mode === 'basic' ? restored.value : '');
+const aqlText = ref(restored?.mode === 'aql' ? restored.value : '');
 
 const fields = ref<AqlFieldInfo[]>([]);
 const fieldsLoaded = ref(false);
@@ -68,6 +73,7 @@ const validationError = ref<string | null>(null);
 const inputRef = ref<HTMLInputElement | null>(null);
 const suggestions = ref<AqlSuggestion[]>([]);
 const activeIndex = ref(0);
+let arrowed = false; // did the user choose a suggestion with the arrow keys?
 const showSuggestions = ref(false);
 const suggestionsStyle = ref<Record<string, string>>({});
 
@@ -95,6 +101,7 @@ function refreshSuggestions() {
   const cursor = inputRef.value.selectionStart ?? aqlText.value.length;
   suggestions.value = computeAqlSuggestions(aqlText.value, cursor, fields.value, variables.value);
   activeIndex.value = 0;
+  arrowed = false;
   showSuggestions.value = suggestions.value.length > 0;
   if (showSuggestions.value) positionSuggestions();
 }
@@ -119,6 +126,13 @@ function positionSuggestions() {
 function scheduleEmit() {
   if (debounceTimer) clearTimeout(debounceTimer);
   debounceTimer = setTimeout(runEmit, props.debounceMs);
+}
+
+function useExample(query: string) {
+  setMode('aql');
+  aqlText.value = query;
+  showSuggestions.value = false;
+  scheduleEmit();
 }
 
 async function runEmit() {
@@ -157,8 +171,10 @@ function onAqlInput() {
 
 function onAqlKeydown(e: KeyboardEvent) {
   if (showSuggestions.value && suggestions.value.length > 0) {
-    if (e.key === 'ArrowDown') { e.preventDefault(); activeIndex.value = (activeIndex.value + 1) % suggestions.value.length; return; }
-    if (e.key === 'ArrowUp') { e.preventDefault(); activeIndex.value = (activeIndex.value - 1 + suggestions.value.length) % suggestions.value.length; return; }
+    if (e.key === 'ArrowDown') { e.preventDefault(); arrowed = true; activeIndex.value = (activeIndex.value + 1) % suggestions.value.length; return; }
+    if (e.key === 'ArrowUp') { e.preventDefault(); arrowed = true; activeIndex.value = (activeIndex.value - 1 + suggestions.value.length) % suggestions.value.length; return; }
+    const before = aqlText.value.slice(0, inputRef.value?.selectionStart ?? aqlText.value.length);
+    if (e.key === 'Tab' && !tabAcceptsSuggestion(before, e.shiftKey, arrowed)) { showSuggestions.value = false; return; }
     if (e.key === 'Enter' || e.key === 'Tab') {
       e.preventDefault();
       selectSuggestion(suggestions.value[activeIndex.value]);
@@ -238,6 +254,7 @@ const kindIcon: Record<string, string> = {
           type="text"
           class="query-bar__input"
           :placeholder="placeholder"
+          :aria-label="placeholder"
           @input="onBasicInput"
         />
         <input
@@ -247,7 +264,8 @@ const kindIcon: Record<string, string> = {
           type="text"
           class="query-bar__input query-bar__input--aql"
           :class="{ 'query-bar__input--error': !!validationError }"
-          :placeholder="aqlPlaceholder"
+          :placeholder="aqlPlaceholder ?? aqlPlaceholderFor(entity)"
+          aria-label="AQL query"
           spellcheck="false"
           autocomplete="off"
           @input="onAqlInput"
@@ -260,6 +278,7 @@ const kindIcon: Record<string, string> = {
           v-if="(mode === 'basic' && basicText) || (mode === 'aql' && aqlText)"
           class="query-bar__clear"
           type="button"
+          aria-label="Clear search"
           @click="mode === 'basic' ? clearBasic() : clearAql()"
         >
           <i class="pi pi-times" />
@@ -280,6 +299,7 @@ const kindIcon: Record<string, string> = {
           :class="{ 'query-bar__mode-btn--active': mode === 'aql' }"
           @click="setMode('aql')"
         >AQL</button>
+        <AqlHelp :key="entity" :entity="entity" @use="useExample" />
       </div>
     </div>
 
@@ -379,7 +399,7 @@ const kindIcon: Record<string, string> = {
   border: none;
   color: var(--ares-text-muted);
   cursor: pointer;
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   padding: 0.2rem;
   border-radius: 50%;
   transition: color 0.12s;
@@ -410,7 +430,7 @@ const kindIcon: Record<string, string> = {
   border-left: 1px solid var(--ares-border);
   background: var(--ares-surface-2);
   color: var(--ares-text-muted);
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   font-weight: 700;
   letter-spacing: 0.03em;
   padding: 0 0.75rem;
@@ -471,7 +491,7 @@ const kindIcon: Record<string, string> = {
 }
 
 .query-bar__suggestion-icon {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   color: var(--ares-text-muted);
   width: 1rem;
   text-align: center;
@@ -485,7 +505,7 @@ const kindIcon: Record<string, string> = {
 
 .query-bar__suggestion-detail {
   margin-left: auto;
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   color: var(--ares-text-muted);
   white-space: nowrap;
 }

@@ -411,7 +411,7 @@ function roleLabel(u: UserSummary): string {
                     :title="'Out of Office' + (o.reason ? ': ' + o.reason : '')"
                   >
                     <template v-if="oooBarIsStart(o, day, week[0])">
-                      <i class="pi pi-calendar-times" style="font-size:0.5rem; margin-right:0.15rem;" />OoO{{ o.reason ? ': ' + o.reason : '' }}
+                      <i class="pi pi-calendar-times" style="font-size:max(var(--ares-min-text), 0.5rem); margin-right:0.15rem;" />OoO{{ o.reason ? ': ' + o.reason : '' }}
                     </template>
                     <template v-else>&nbsp;</template>
                   </div>
@@ -500,9 +500,9 @@ function roleLabel(u: UserSummary): string {
   font-size: 0.78rem; font-weight: 700; flex-shrink: 0;
 }
 .user-name  { font-size: 0.82rem; font-weight: 600; color: var(--ares-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.user-email { font-size: 0.7rem; color: var(--ares-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-email { font-size: max(var(--ares-min-text), 0.7rem); color: var(--ares-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .user-role-tag {
-  font-size: 0.62rem; padding: 0.1rem 0.35rem; border-radius: var(--ares-radius);
+  font-size: max(var(--ares-min-text), 0.62rem); padding: 0.1rem 0.35rem; border-radius: var(--ares-radius);
   background: var(--ares-surface-2); color: var(--ares-text-muted);
   white-space: nowrap; flex-shrink: 0;
 }
@@ -534,7 +534,7 @@ function roleLabel(u: UserSummary): string {
 .cal-nav-btn:hover { background: var(--ares-surface-2); }
 .cal-month-label { font-size: 0.85rem; font-weight: 600; color: var(--ares-text); min-width: 130px; text-align: center; }
 
-.cal-legend { display: flex; gap: 0.75rem; font-size: 0.7rem; color: var(--ares-text-muted); }
+.cal-legend { display: flex; gap: 0.75rem; font-size: max(var(--ares-min-text), 0.7rem); color: var(--ares-text-muted); }
 .legend-item { display: flex; align-items: center; gap: 0.3rem; }
 .legend-dot  { width: 10px; height: 10px; border-radius: var(--ares-radius); flex-shrink: 0; }
 
@@ -543,7 +543,7 @@ function roleLabel(u: UserSummary): string {
 }
 .cal-table thead th {
   text-align: center; padding: 0.3rem 0;
-  font-size: 0.67rem; font-weight: 600; text-transform: uppercase;
+  font-size: max(var(--ares-min-text), 0.67rem); font-weight: 600; text-transform: uppercase;
   letter-spacing: 0.05em; color: var(--ares-text-muted);
   border-bottom: 1px solid var(--ares-border);
 }
@@ -561,7 +561,7 @@ function roleLabel(u: UserSummary): string {
   /* Fixed height so the "today" circle doesn't push the project bars below it
      down on its column. Matches the .cal-today width/height. */
   height: 1.35rem;
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   margin-bottom: 0.15rem;
   display: flex;
   align-items: center;
@@ -585,7 +585,7 @@ function roleLabel(u: UserSummary): string {
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  font-size: 0.67rem;
+  font-size: max(var(--ares-min-text), 0.67rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -620,7 +620,7 @@ function roleLabel(u: UserSummary): string {
   color: var(--ares-text);
 }
 .open-ended-from {
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   color: var(--ares-text-muted);
   white-space: nowrap;
   flex-shrink: 0;

@@ -57,7 +57,7 @@ const label = computed(() => {
   display: inline-block;
   padding: 0.15em 0.55em;
   border-radius: var(--ares-radius);
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -66,33 +66,33 @@ const label = computed(() => {
 }
 
 .sev-tag--critical {
-  background: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
-  border-color: rgba(239, 68, 68, 0.35);
+  background: color-mix(in srgb, var(--ares-tone-red) 14%, transparent);
+  color: var(--ares-tone-red);
+  border-color: color-mix(in srgb, var(--ares-tone-red) 40%, transparent);
 }
 .sev-tag--high {
-  background: rgba(249, 115, 22, 0.15);
-  color: #f97316;
-  border-color: rgba(249, 115, 22, 0.35);
+  background: color-mix(in srgb, var(--ares-tone-orange) 14%, transparent);
+  color: var(--ares-tone-orange);
+  border-color: color-mix(in srgb, var(--ares-tone-orange) 40%, transparent);
 }
 .sev-tag--medium {
-  background: rgba(234, 179, 8, 0.15);
-  color: #ca8a04;
-  border-color: rgba(234, 179, 8, 0.35);
+  background: color-mix(in srgb, var(--ares-tone-amber) 14%, transparent);
+  color: var(--ares-tone-amber);
+  border-color: color-mix(in srgb, var(--ares-tone-amber) 40%, transparent);
 }
 .sev-tag--low {
-  background: rgba(34, 197, 94, 0.15);
-  color: #16a34a;
-  border-color: rgba(34, 197, 94, 0.35);
+  background: color-mix(in srgb, var(--ares-tone-green) 14%, transparent);
+  color: var(--ares-tone-green);
+  border-color: color-mix(in srgb, var(--ares-tone-green) 40%, transparent);
 }
 .sev-tag--info {
-  background: rgba(59, 130, 246, 0.15);
-  color: #3b82f6;
-  border-color: rgba(59, 130, 246, 0.35);
+  background: color-mix(in srgb, var(--ares-tone-blue) 14%, transparent);
+  color: var(--ares-tone-blue);
+  border-color: color-mix(in srgb, var(--ares-tone-blue) 40%, transparent);
 }
 .sev-tag--unknown {
-  background: rgba(107, 114, 128, 0.15);
-  color: #6b7280;
-  border-color: rgba(107, 114, 128, 0.35);
+  background: color-mix(in srgb, var(--ares-text-muted) 14%, transparent);
+  color: var(--ares-text-muted);
+  border-color: color-mix(in srgb, var(--ares-text-muted) 40%, transparent);
 }
 </style>

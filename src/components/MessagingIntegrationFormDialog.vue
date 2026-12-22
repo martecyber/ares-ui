@@ -172,7 +172,7 @@ async function save() {
         <InputText v-model="name" style="width:100%;" placeholder="e.g. SOC channel — Slack" required />
       </div>
 
-      <p v-if="isEdit" style="font-size:0.72rem; color:var(--ares-text-muted); margin:0;">
+      <p v-if="isEdit" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin:0;">
         Platform: {{ messagingPlatformLabel(kind) }} — immutable, delete + recreate to switch.
       </p>
 

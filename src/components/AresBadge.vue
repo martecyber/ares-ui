@@ -24,22 +24,21 @@ defineProps<{
 .ares-badge {
   display: inline-flex;
   align-items: center;
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 600;
   padding: 2px 8px;
   border-radius: var(--ares-radius);
   letter-spacing: 0.02em;
   white-space: nowrap;
 }
-.ares-badge--success  { background: color-mix(in srgb, #4ade80 12%, transparent); color: #4ade80; }
-.ares-badge--info     { background: color-mix(in srgb, #60a5fa 12%, transparent); color: #60a5fa; }
-.ares-badge--warn     { background: color-mix(in srgb, #fb923c 12%, transparent); color: #fb923c; }
-.ares-badge--danger   { background: color-mix(in srgb, #f87171 12%, transparent); color: #f87171; }
-.ares-badge--secondary{ background: color-mix(in srgb, var(--ares-text-muted) 10%, transparent); color: var(--ares-text-muted); }
-.ares-badge--contrast { background: color-mix(in srgb, #e2e8f0 12%, transparent); color: #e2e8f0; }
-/* Finding severity scale — mirrors SeverityTag colors */
-.ares-badge--critical { background: rgba(239, 68,  68,  0.15); color: #ef4444; }
-.ares-badge--high     { background: rgba(249, 115, 22,  0.15); color: #f97316; }
-.ares-badge--medium   { background: rgba(202, 138, 4,   0.15); color: #ca8a04; }
-.ares-badge--low      { background: rgba(22,  163, 74,  0.15); color: #16a34a; }
+.ares-badge--success   { background: color-mix(in srgb, var(--ares-tone-green) 13%, transparent); color: var(--ares-tone-green); }
+.ares-badge--info      { background: color-mix(in srgb, var(--ares-tone-blue) 13%, transparent); color: var(--ares-tone-blue); }
+.ares-badge--warn      { background: color-mix(in srgb, var(--ares-tone-orange) 13%, transparent); color: var(--ares-tone-orange); }
+.ares-badge--danger    { background: color-mix(in srgb, var(--ares-tone-red) 13%, transparent); color: var(--ares-tone-red); }
+.ares-badge--secondary { background: color-mix(in srgb, var(--ares-text-muted) 13%, transparent); color: var(--ares-text-muted); }
+.ares-badge--contrast  { background: color-mix(in srgb, var(--ares-text) 13%, transparent); color: var(--ares-text); }
+.ares-badge--critical  { background: color-mix(in srgb, var(--ares-tone-red) 13%, transparent); color: var(--ares-tone-red); }
+.ares-badge--high      { background: color-mix(in srgb, var(--ares-tone-orange) 13%, transparent); color: var(--ares-tone-orange); }
+.ares-badge--medium    { background: color-mix(in srgb, var(--ares-tone-amber) 13%, transparent); color: var(--ares-tone-amber); }
+.ares-badge--low       { background: color-mix(in srgb, var(--ares-tone-green) 13%, transparent); color: var(--ares-tone-green); }
 </style>

@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AresEmptyState from '@/components/AresEmptyState.vue';
+import AresErrorState from '@/components/AresErrorState.vue';
+import { toLoadError, type LoadError } from '@/utils/loadError';
 import { computed, onMounted, ref } from 'vue';
 import { useToast } from 'primevue/usetoast';
 import { useRouter } from 'vue-router';
@@ -15,6 +18,7 @@ function openAgent(a: Agent) { router.push({ name: 'agent-detail', params: { age
 const toast = useToast();
 const items = ref<Agent[]>([]);
 const loading = ref(false);
+const loadError = ref<LoadError | null>(null);
 
 const showEnrollDialog = ref(false);
 const latestVersion = ref<string | null>(null);
@@ -74,6 +78,7 @@ function lastSeenLabel(a: Agent): string {
 
 async function load() {
   loading.value = true;
+  loadError.value = null;
   try {
     const [agentsRes, versionRes] = await Promise.all([
       agentsApi.list({ size: 200 }),
@@ -81,6 +86,8 @@ async function load() {
     ]);
     items.value = agentsRes.items ?? (agentsRes as any);
     latestVersion.value = versionRes?.latest ?? null;
+  } catch (e) {
+    loadError.value = toLoadError(e);
   } finally {
     loading.value = false;
   }
@@ -120,17 +127,18 @@ onMounted(load);
   <div>
     <div class="ares-page-header" style="margin-bottom:1.5rem;">
       <div>
-        <h2 class="ares-page-title">Agents</h2>
+        <h1 class="ares-page-title">Agents</h1>
         <p class="ares-page-subtitle">Remote scan daemons that execute tasks dispatched from projects.</p>
       </div>
       <div style="display:flex; gap:0.5rem; align-items:center;">
         <Button icon="pi pi-download" text severity="secondary" size="small"
-          v-tooltip.top="'Installer'" @click="$router.push({ name: 'agent-new' })" />
-        <Button icon="pi pi-plus" text size="small" v-tooltip.top="'Register agent'" @click="showEnrollDialog = true" />
+          v-tooltip.top="'Installer'" @click="$router.push({ name: 'agent-new' })" aria-label="Installer" />
+        <Button icon="pi pi-plus" label="Register agent" @click="showEnrollDialog = true" />
       </div>
     </div>
 
     <div v-if="loading" style="color:var(--ares-text-muted);">Loading…</div>
+    <AresErrorState v-else-if="loadError" :error="loadError" what="agents" @retry="load" />
     <div v-else class="ares-card" style="padding:0;">
       <table class="ares-table">
         <thead>
@@ -163,7 +171,7 @@ onMounted(load);
             <td data-label="Status"><AresBadge :value="a.status" :severity="statusSeverity(a.status)" /></td>
             <td data-label="Name">
               <a href="#" class="agent-name-link" @click.prevent="openAgent(a)">{{ a.name }}</a>
-              <div v-if="a.description" style="font-size:0.72rem; color:var(--ares-text-muted); margin-top:0.15rem;">{{ a.description }}</div>
+              <div v-if="a.description" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin-top:0.15rem;">{{ a.description }}</div>
             </td>
             <td data-label="Hostname / platform" style="font-size:0.78rem; color:var(--ares-text-muted);">
               <div v-if="a.hostname" style="font-family:monospace;">{{ a.hostname }}</div>
@@ -189,16 +197,17 @@ onMounted(load);
             <td data-actions style="text-align:right;">
               <Button :icon="a.enabled ? 'pi pi-pause' : 'pi pi-play'"
                 text size="small" class="row-action row-action--toggle"
-                v-tooltip.left="a.enabled ? 'Disable' : 'Enable'" @click="toggleEnabled(a)" />
+                v-tooltip.left="a.enabled ? 'Disable' : 'Enable'" @click="toggleEnabled(a)" :aria-label="a.enabled ? 'Disable' : 'Enable'" />
               <Button icon="pi pi-trash" text severity="danger" size="small" class="row-action"
-                v-tooltip.left="'Delete'" @click="deleteAgent(a)" />
+                v-tooltip.left="'Delete'" @click="deleteAgent(a)" aria-label="Delete" />
             </td>
-          </tr>
-          <tr v-if="!processedItems.length">
-            <td colspan="7" class="ares-table-empty">No agents registered yet. Click "Register agent" to begin.</td>
           </tr>
         </tbody>
       </table>
+      <AresEmptyState v-if="!items.length" message="No agents registered yet. An agent runs scans from the machine it’s installed on."
+        action-label="Register agent" @action="showEnrollDialog = true" />
+      <AresEmptyState v-else-if="!processedItems.length" message="No agents match these filters."
+        action-label="Clear filters" action-icon="pi-filter-slash" @action="filterStatus = []" />
     </div>
 
     <AgentEnrollDialog v-model:visible="showEnrollDialog" @created="onAgentCreated" />
@@ -211,13 +220,13 @@ onMounted(load);
   padding: 0.12rem 0.45rem;
   border-radius: var(--ares-radius);
   font-family: monospace;
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   background: var(--ares-surface);
   border: 1px solid var(--ares-border);
   color: var(--ares-text-2);
 }
 .version-outdated {
-  color: var(--p-yellow-500);
+  color: var(--ares-tone-amber);
   border-bottom: 1px dotted var(--p-yellow-500);
 }
 .ares-field-label {
@@ -232,12 +241,12 @@ onMounted(load);
   color: var(--ares-text-1);
   text-decoration: none;
 }
-.agent-name-link:hover { color: var(--p-primary-400); text-decoration: underline; }
+.agent-name-link:hover { color: var(--ares-link); text-decoration: underline; }
 
 /* Row-action buttons: PrimeVue's `text` variant defaults to a low-contrast muted
    tint. Bump the icon brightness so the pause/play glyph isn't ghosted on dark BGs. */
 .row-action :deep(.p-button-icon) { color: var(--ares-text-1); opacity: 0.9; }
-.row-action:hover :deep(.p-button-icon) { color: var(--p-primary-400); opacity: 1; }
-.row-action--toggle :deep(.p-button-icon) { color: var(--p-primary-400); }
-.row-action--toggle:hover :deep(.p-button-icon) { color: var(--p-primary-300); }
+.row-action:hover :deep(.p-button-icon) { color: var(--ares-link); opacity: 1; }
+.row-action--toggle :deep(.p-button-icon) { color: var(--ares-link); }
+.row-action--toggle:hover :deep(.p-button-icon) { color: var(--ares-link); }
 </style>

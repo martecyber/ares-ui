@@ -66,8 +66,8 @@ async function deny() {
 <template>
   <div style="max-width: 460px; margin: 3rem auto;">
     <div class="ares-card" style="text-align: center; padding: 2rem 1.75rem;">
-      <i class="pi pi-desktop" style="font-size: 1.8rem; color: var(--p-primary-color); margin-bottom: 0.75rem; display: block;" />
-      <h2 class="ares-page-title" style="margin-bottom: 0.25rem;">Authorize Ares CLI</h2>
+      <i class="pi pi-desktop" style="font-size: 1.8rem; color: var(--ares-link); margin-bottom: 0.75rem; display: block;" />
+      <h1 class="ares-page-title" style="margin-bottom: 0.25rem;">Authorize Ares CLI</h1>
 
       <template v-if="loading">
         <p style="color: var(--ares-text-muted); font-size: 0.85rem; margin-top: 1rem;">Loading request…</p>
@@ -94,7 +94,7 @@ async function deny() {
         </p>
 
         <div style="background: var(--ares-surface-2); border: 1px solid var(--ares-border); border-radius: var(--ares-radius); padding: 0.9rem; margin-bottom: 1.5rem;">
-          <p style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ares-text-muted); margin: 0 0 0.4rem;">Confirmation code</p>
+          <p style="font-size: max(var(--ares-min-text), 0.7rem); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ares-text-muted); margin: 0 0 0.4rem;">Confirmation code</p>
           <p style="font-size: 1.5rem; font-weight: 700; letter-spacing: 0.08em; font-family: monospace; margin: 0; color: var(--ares-text);">{{ info.userCode }}</p>
         </div>
 

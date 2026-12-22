@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AresErrorState from '@/components/AresErrorState.vue';
 import { byId } from '@/api/entity-refs';
 import { projectRef, projectIdFromRef } from '@/api/project-refs';
 import { orgIdFromSlug, orgSlug } from '@/api/org-refs';
@@ -59,12 +60,14 @@ const list = useAssetList({
   loadRelationships: () => assetsApi.listProjectRelationships(projectId.value),
   extraListParams: () => ({ scopeStatus: filterScope.value.length ? filterScope.value : undefined }),
   extraServerSortCols: ['scope'],
-  isThirdParty: (a) => scopeOf(a.id).status === 'third_party',
+  extraUrlState: { scope: filterScope },
+  // clients can't read scope statuses, but the asset itself says whether it is a third party's
+  isThirdParty: (a) => (auth.isClient ? !!a.thirdParty : scopeOf(a.id).status === 'third_party'),
 });
 const {
-  viewMode, switchMode, loading, page, totalPages, total, sortCol, sortDir, onSort,
+  viewMode, switchMode, loading, loadError, pageSize, page, totalPages, total, sortCol, sortDir, onSort,
   selectedIds, selectedAssets, canMergeSelection, clearSelection, openSelectionMerge,
-  graphAssets, graphRelationships, graphLoading, graphLoadCount, graphLoadTotal,
+  graphAssets, graphRelationships, graphLoading, graphError, graphLoadCount, graphLoadTotal,
   showMergeDialog, mergeSource, mergeTarget, openMerge, onMerged,
   showLinkDialog, linkSource, linkTarget, openLink, onLinked,
   loadList, loadTypeCounts, refreshAll, removeLocally, removeRelationshipLocally, typeCounts,
@@ -279,25 +282,29 @@ onUnmounted(stopClassifyPoll);
 
     <div class="ares-page-header" style="margin-bottom:1.25rem;">
       <div>
-        <h2 class="ares-page-title">Assets</h2>
+        <h1 class="ares-page-title">Assets</h1>
         <p class="ares-page-subtitle">Assets discovered or linked to this project's organization.</p>
       </div>
       <div style="display:flex; align-items:center; gap:0.5rem;">
         <AssetViewToggle :mode="viewMode" @change="switchMode" />
         <template v-if="!auth.isClient">
           <Button icon="pi pi-refresh" text size="small" severity="secondary"
-            :loading="reclassifying" v-tooltip.top="'Recalculate scope'" @click="reclassify" />
-          <Button icon="pi pi-tag" text size="small" severity="secondary" v-tooltip.top="'Manage tags'" @click="showTagManager = true" />
-          <Button icon="pi pi-plus" text size="small" severity="secondary" v-tooltip.top="'Add asset'" @click="showAddDialog = true" />
+            :loading="reclassifying" v-tooltip.top="'Recalculate scope'" @click="reclassify" aria-label="Recalculate scope" />
+          <Button icon="pi pi-tag" text size="small" severity="secondary" v-tooltip.top="'Manage tags'" @click="showTagManager = true" aria-label="Manage tags" />
+          <Button icon="pi pi-plus" label="Add asset" severity="secondary" @click="showAddDialog = true" />
           <Button icon="pi pi-upload" text size="small" v-tooltip.top="'Import'"
-            @click="router.push({ name: 'organization-project-import-list', params: { orgSlug: orgSlug(orgId), projectRef: projectRef(projectId) } })" />
+            @click="router.push({ name: 'organization-project-import-list', params: { orgSlug: orgSlug(orgId), projectRef: projectRef(projectId) } })" aria-label="Import" />
         </template>
       </div>
     </div>
 
     <AssetListFilters v-if="viewMode === 'list'" :list="list" :organization-id="orgId" :project-id="projectId" />
 
-    <AssetGraphLoader v-if="viewMode === 'graph'" :loading="graphLoading" :loaded="graphLoadCount" :total="graphLoadTotal">
+    <AresErrorState v-if="viewMode === 'graph' && graphError" :error="graphError" what="assets" @retry="list.loadGraph()" />
+
+    <AresErrorState v-else-if="viewMode === 'list' && loadError && !loading" :error="loadError" what="assets" @retry="list.loadList()" />
+
+    <AssetGraphLoader v-else-if="viewMode === 'graph'" :loading="graphLoading" :loaded="graphLoadCount" :total="graphLoadTotal">
       <AssetGraph
         :assets="graphAssets"
         :relationships="graphRelationships"
@@ -322,10 +329,11 @@ onUnmounted(stopClassifyPoll);
           :list="list"
           :asset-route="assetRoute"
           :editable="!auth.isClient"
-          :extra-columns="1"
+          :extra-columns="auth.isClient ? 0 : 1"
+          :show-third-party-badge="auth.isClient"
           empty-text="No assets yet. Import scan results to discover assets."
         >
-          <template #extra-header>
+          <template v-if="!auth.isClient" #extra-header>
             <th style="width:110px;">
               <ColumnHeader label="Scope" :sortable="true"
                 :sort-dir="sortCol === 'scope' ? sortDir : null"
@@ -335,34 +343,34 @@ onUnmounted(stopClassifyPoll);
                 @update:filter-value="setFilterScope" />
             </th>
           </template>
-          <template #extra-cell="{ asset }">
-            <td @click.stop>
+          <template v-if="!auth.isClient" #extra-cell="{ asset }">
+            <td data-cell="status" @click.stop>
               <div style="display:flex; align-items:center; gap:0.35rem;">
                 <span
-                  :class="['scope-badge', `scope-badge--${scopeOf(asset.id).status}`, { 'scope-badge--readonly': auth.isClient }]"
-                  v-tooltip="auth.isClient ? undefined : (scopeOf(asset.id).override ? 'Manual override — click to change' : 'Auto-classified — click to override')"
-                  @click="!auth.isClient && openOverride(asset)"
+                  :class="['scope-badge', `scope-badge--${scopeOf(asset.id).status}`]"
+                  v-tooltip="scopeOf(asset.id).override ? 'Manual override — click to change' : 'Auto-classified — click to override'"
+                  @click="openOverride(asset)"
                 >
-                  <i v-if="scopeOf(asset.id).override" class="pi pi-pencil" style="font-size:0.58rem; opacity:0.75;" />
+                  <i v-if="scopeOf(asset.id).override" class="pi pi-pencil" style="font-size:max(var(--ares-min-text), 0.58rem); opacity:0.75;" />
                   {{ scopeLabel(scopeOf(asset.id).status) }}
                 </span>
                 <button
-                  v-if="scopeOf(asset.id).override && !auth.isClient"
+                  v-if="scopeOf(asset.id).override"
                   class="scope-clear-btn"
                   v-tooltip="'Clear override — let classifier decide'"
                   @click="clearOverride(asset)"
                 >
-                  <i class="pi pi-times" style="font-size:0.6rem;" />
+                  <i class="pi pi-times" style="font-size:max(var(--ares-min-text), 0.6rem);" />
                 </button>
               </div>
             </td>
           </template>
           <template #row-action="{ asset }">
             <Button icon="pi pi-eye-slash" text severity="secondary" size="small"
-              v-tooltip.left="'Hide from project'" @click="confirmHide(asset)" />
+              v-tooltip.left="'Hide from project'" @click="confirmHide(asset)" aria-label="Hide from project" />
           </template>
         </AssetListTable>
-        <AppPagination :page="page" :total-pages="totalPages" :total="total" @prev="page--" @next="page++" />
+        <AppPagination :page="page" :total-pages="totalPages" :total="total" @prev="page--" @next="page++" @go="page = $event" :page-size="pageSize" @update:page-size="pageSize = $event" />
       </template>
     </template>
 
@@ -439,7 +447,7 @@ onUnmounted(stopClassifyPoll);
   display: inline-flex;
   align-items: center;
   gap: 0.28rem;
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   font-weight: 600;
   padding: 0.15em 0.55em;
   border-radius: var(--ares-radius);
@@ -454,22 +462,22 @@ onUnmounted(stopClassifyPoll);
 
 .scope-badge--in_scope {
   background: color-mix(in srgb, #22c55e 15%, transparent);
-  color: #4ade80;
+  color: var(--ares-tone-green);
   border-color: color-mix(in srgb, #22c55e 30%, transparent);
 }
 .scope-badge--out_of_scope {
   background: color-mix(in srgb, #ef4444 15%, transparent);
-  color: #f87171;
+  color: var(--ares-tone-red);
   border-color: color-mix(in srgb, #ef4444 30%, transparent);
 }
 .scope-badge--indeterminate {
   background: color-mix(in srgb, #6b7280 15%, transparent);
-  color: #9ca3af;
+  color: var(--ares-text-2);
   border-color: color-mix(in srgb, #6b7280 25%, transparent);
 }
 .scope-badge--third_party {
   background: color-mix(in srgb, #38bdf8 15%, transparent);
-  color: #38bdf8;
+  color: var(--ares-tone-blue);
   border-color: color-mix(in srgb, #38bdf8 35%, transparent);
 }
 
@@ -487,5 +495,5 @@ onUnmounted(stopClassifyPoll);
   padding: 0;
   transition: background 0.12s, color 0.12s;
 }
-.scope-clear-btn:hover { background: color-mix(in srgb, #ef4444 20%, transparent); color: #f87171; }
+.scope-clear-btn:hover { background: color-mix(in srgb, #ef4444 20%, transparent); color: var(--ares-tone-red); }
 </style>

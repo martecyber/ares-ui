@@ -177,7 +177,7 @@ defineExpose({ validate });
     <div v-for="field in visibleFields" :key="field.key" class="tcf-field">
       <label class="ares-field-label">
         {{ humanize(field.key) }}
-        <span v-if="isFieldRequiredNow(field)" style="color:var(--p-red-400);">*</span>
+        <span v-if="isFieldRequiredNow(field)" style="color:var(--ares-tone-red);">*</span>
         <span v-if="field.flag" style="opacity:0.55; font-weight:400;">({{ field.flag }})</span>
       </label>
 
@@ -283,7 +283,7 @@ defineExpose({ validate });
   padding: 0.5rem 0.75rem; border: 1px solid var(--ares-border); border-radius: var(--ares-radius);
   background: var(--ares-surface-2); color: var(--ares-text-2); font-size: 0.85rem;
 }
-.tcf-locked .pi { font-size: 0.72rem; color: var(--p-amber-500); }
+.tcf-locked .pi { font-size: max(var(--ares-min-text), 0.72rem); color: var(--ares-tone-amber); }
 .tcf-override { display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; color: var(--ares-text-muted); margin-top: 0.3rem; cursor: pointer; }
 .tcf-locked-headers { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.4rem; }
 .tcf-locked-header-row {
@@ -291,14 +291,14 @@ defineExpose({ validate });
   color: var(--ares-text-2); background: var(--ares-surface-2);
   border: 1px solid var(--ares-border); border-radius: var(--ares-radius); padding: 0.3rem 0.55rem;
 }
-.tcf-locked-header-row .pi { font-size: 0.68rem; color: var(--p-amber-500); }
+.tcf-locked-header-row .pi { font-size: max(var(--ares-min-text), 0.68rem); color: var(--ares-tone-amber); }
 .tcf-repeat-list { display: flex; flex-direction: column; gap: 0.4rem; }
 .tcf-repeat-row { display: flex; align-items: center; gap: 0.4rem; }
 .tcf-repeat-remove {
   background: transparent; border: 1px solid var(--ares-border); border-radius: var(--ares-radius);
   color: var(--ares-text-muted); cursor: pointer; width: 1.8rem; height: 1.8rem; font-size: 0.9rem;
 }
-.tcf-repeat-remove:hover { color: var(--p-red-400); border-color: var(--p-red-400); }
+.tcf-repeat-remove:hover { color: var(--ares-tone-red); border-color: var(--p-red-400); }
 .tcf-repeat-add {
   align-self: flex-start; padding: 0.25rem 0.65rem; border: 1px solid var(--ares-border);
   border-radius: var(--ares-radius); background: var(--ares-surface-2); color: var(--ares-text-2);

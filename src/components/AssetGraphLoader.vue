@@ -18,7 +18,7 @@ const pct = computed(() => (props.total > 0 ? Math.round((props.loaded / props.t
   </div>
   <template v-else>
     <div v-if="loaded < total" class="graph-load-more-bar">
-      <i class="pi pi-spin pi-spinner" style="font-size:0.7rem;" />
+      <i class="pi pi-spin pi-spinner" style="font-size:max(var(--ares-min-text), 0.7rem);" />
       Loading {{ loaded }} / {{ total }} assets…
       <div class="graph-load-more-bar__fill" :style="{ width: pct + '%' }" />
     </div>

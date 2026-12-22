@@ -215,7 +215,7 @@ async function submit() {
       <div v-if="!isEdit" class="form-field">
         <label>Initial password *</label>
         <Password v-model="form.password" class="w-full" input-class="w-full" :feedback="false" toggle-mask placeholder="Min. 8 characters" />
-        <span style="font-size:0.72rem; color:var(--ares-text-muted);">User should change it on first login.</span>
+        <span style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">User should change it on first login.</span>
       </div>
 
       <!-- Status + MFA (edit only) -->
@@ -245,7 +245,7 @@ async function submit() {
           :disabled="!holidayCalendars.length"
           class="w-full"
         />
-        <span style="font-size:0.72rem; color:var(--ares-text-muted);">
+        <span style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">
           Days from this calendar appear on the user's dashboard alongside Out-of-Office.
         </span>
       </div>
@@ -254,29 +254,18 @@ async function submit() {
       <div class="form-field">
         <label>Roles</label>
         <div style="display:flex; flex-direction:column; gap:0.4rem; padding:0.5rem 0.6rem; border:1px solid var(--ares-border); border-radius:var(--ares-radius); background:var(--ares-surface);">
-          <div
+          <label
             v-for="role in allRoles"
             :key="role.id"
-            style="display:flex; align-items:flex-start; gap:0.6rem; cursor:pointer; padding:0.2rem 0;"
-            @click="toggleRole(role.id)"
+            style="display:flex; align-items:flex-start; gap:0.6rem; cursor:pointer; padding:0.2rem 0; margin:0; text-transform:none; letter-spacing:normal; color:var(--ares-text);"
           >
-            <div style="margin-top:0.05rem; flex-shrink:0;">
-              <div
-                :style="{
-                  width: '1rem', height: '1rem', borderRadius: '3px',
-                  border: '1.5px solid var(--ares-border)',
-                  background: selectedRoleIds.has(role.id) ? 'var(--ares-accent-bg)' : 'transparent',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                }"
-              >
-                <i v-if="selectedRoleIds.has(role.id)" class="pi pi-check" style="font-size:0.6rem; color:#fff;" />
-              </div>
-            </div>
-            <div>
-              <div style="font-size:0.82rem; font-weight:500; line-height:1.2;">{{ role.name }}</div>
-              <div style="font-size:0.71rem; color:var(--ares-text-muted);">{{ role.description }}</div>
-            </div>
-          </div>
+            <input type="checkbox" style="width:1rem; height:1rem; margin-top:0.05rem; flex-shrink:0;"
+              :checked="selectedRoleIds.has(role.id)" @change="toggleRole(role.id)" />
+            <span style="display:block;">
+              <span style="display:block; font-size:0.82rem; font-weight:500; line-height:1.2;">{{ role.name }}</span>
+              <span style="display:block; font-size:max(var(--ares-min-text), 0.71rem); color:var(--ares-text-muted);">{{ role.description }}</span>
+            </span>
+          </label>
           <div v-if="!allRoles.length" style="font-size:0.78rem; color:var(--ares-text-muted);">Loading roles…</div>
         </div>
       </div>

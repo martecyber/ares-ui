@@ -128,7 +128,7 @@ onMounted(load);
             :href="pkg.url" :download="pkg.filename"
             style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.45rem 0.9rem;
                    border:1px solid var(--ares-border); border-radius: var(--ares-radius); font-size:0.83rem;
-                   color:var(--ares-text-1); text-decoration:none; background:var(--p-surface-700);">
+                   color:var(--ares-text-1); text-decoration:none; background:var(--ares-surface-2);">
             <i class="pi pi-download" style="font-size:0.78rem;" />
             {{ pkg.label }}
           </a>
@@ -144,7 +144,7 @@ onMounted(load);
       </div>
       <p style="font-size:0.78rem; color:var(--ares-text-muted); margin:0.6rem 0 0;">
         Just the script?
-        <a :href="`${base}/api/v1/agent/dist/ares_agent.py`" download style="color:var(--p-primary-color);">Download ares_agent.py</a>.
+        <a :href="`${base}/api/v1/agent/dist/ares_agent.py`" download style="color:var(--ares-link);">Download ares_agent.py</a>.
       </p>
     </section>
 
@@ -154,7 +154,7 @@ onMounted(load);
         2 — Register the agent in Ares
       </h3>
       <p style="font-size:0.875rem; color:var(--ares-text-1); margin:0 0 0.5rem;">
-        Go to <router-link :to="{ name: 'agent-list' }" style="color:var(--p-primary-color);">Agents</router-link>
+        Go to <router-link :to="{ name: 'agent-list' }" style="color:var(--ares-link);">Agents</router-link>
         → <strong>Register agent</strong>. Ares returns a one-time
         <em>enrollment code</em>; copy it for the next step.
       </p>
@@ -165,12 +165,12 @@ onMounted(load);
       <h3 style="font-size:0.85rem; font-weight:700; color:var(--ares-text-muted); text-transform:uppercase; letter-spacing:.05em; margin:0 0 0.75rem;">
         3 — Enroll
       </h3>
-      <div style="background:var(--p-surface-800); border:1px solid var(--ares-border); border-radius: var(--ares-radius); overflow:hidden;">
-        <div style="display:flex; align-items:center; justify-content:space-between; padding:0.5rem 0.75rem; border-bottom:1px solid var(--ares-border); background:var(--p-surface-700);">
+      <div style="background:var(--ares-surface-sunken); border:1px solid var(--ares-border); border-radius: var(--ares-radius); overflow:hidden;">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:0.5rem 0.75rem; border-bottom:1px solid var(--ares-border); background:var(--ares-surface-2);">
           <span style="font-size:0.75rem; color:var(--ares-text-muted);">{{ tab === 'windows' ? 'PowerShell / cmd' : 'bash' }}</span>
           <Button icon="pi pi-copy" text size="small"
             v-tooltip.left="'Copy'"
-            @click="copy(`ares-agent enroll --server ${base} --code <ENROLLMENT_CODE>`)" />
+            @click="copy(`ares-agent enroll --server ${base} --code <ENROLLMENT_CODE>`)" aria-label="Copy" />
         </div>
         <pre style="margin:0; padding:0.85rem 1rem; font-size:0.82rem; color:#e2e8f0; white-space:pre-wrap;">ares-agent enroll --server {{ base }} --code &lt;ENROLLMENT_CODE&gt;</pre>
       </div>
@@ -181,8 +181,8 @@ onMounted(load);
       <h3 style="font-size:0.85rem; font-weight:700; color:var(--ares-text-muted); text-transform:uppercase; letter-spacing:.05em; margin:0 0 0.75rem;">
         4 — Start the daemon
       </h3>
-      <div style="background:var(--p-surface-800); border:1px solid var(--ares-border); border-radius: var(--ares-radius); overflow:hidden;">
-        <div style="display:flex; align-items:center; justify-content:space-between; padding:0.5rem 0.75rem; border-bottom:1px solid var(--ares-border); background:var(--p-surface-700);">
+      <div style="background:var(--ares-surface-sunken); border:1px solid var(--ares-border); border-radius: var(--ares-radius); overflow:hidden;">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:0.5rem 0.75rem; border-bottom:1px solid var(--ares-border); background:var(--ares-surface-2);">
           <span style="font-size:0.75rem; color:var(--ares-text-muted);">{{ tab === 'windows' ? 'PowerShell / cmd' : 'systemd' }}</span>
         </div>
         <pre v-if="tab === 'linux'" style="margin:0; padding:0.85rem 1rem; font-size:0.82rem; color:#e2e8f0;">sudo systemctl enable --now ares-agent

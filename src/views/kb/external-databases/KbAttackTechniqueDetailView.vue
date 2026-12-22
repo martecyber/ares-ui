@@ -80,10 +80,9 @@ onMounted(async () => {
             severity="secondary"
             text
             @click="router.back()"
-            style="flex-shrink:0;"
-          />
+            style="flex-shrink:0;" aria-label="Back" />
           <div style="min-width:0;">
-            <h2 class="ares-page-title" style="margin:0;">{{ entry.name }}</h2>
+            <h1 class="ares-page-title" style="margin:0;">{{ entry.name }}</h1>
           </div>
         </div>
         <div style="display:flex; gap:0.5rem; flex-shrink:0;">
@@ -145,7 +144,7 @@ onMounted(async () => {
 
                 <dt>Status</dt>
                 <dd style="display:flex; gap:0.35rem; flex-wrap:wrap;">
-                  <span v-if="entry.revoked" class="inline-badge" style="color:#ef4444; border-color:#ef4444;">Revoked</span>
+                  <span v-if="entry.revoked" class="inline-badge" style="color:var(--ares-tone-red); border-color:#ef4444;">Revoked</span>
                   <span v-if="entry.deprecated" class="inline-badge" style="color:var(--ares-text-muted); border-color:var(--ares-border);">Deprecated</span>
                   <span v-if="!entry.revoked && !entry.deprecated" style="color:var(--ares-text-muted);">Active</span>
                 </dd>
@@ -249,20 +248,20 @@ onMounted(async () => {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--ares-radius);
   background: var(--ares-surface-raised); border: 1px solid var(--ares-border);
-  font-size: 0.68rem; font-weight: 600; color: var(--ares-text-muted); line-height: 1;
+  font-size: max(var(--ares-min-text), 0.68rem); font-weight: 600; color: var(--ares-text-muted); line-height: 1;
 }
 .entry-code { font-family:monospace; font-size:0.78rem; font-weight:700; background:var(--ares-surface-raised); border:1px solid var(--ares-border); border-radius: var(--ares-radius); padding:0.1em 0.55em; color:var(--ares-text-2); }
 .body-text { font-size:0.88rem; line-height:1.75; color:var(--ares-text-2); }
 .badge-row { display:flex; flex-wrap:wrap; gap:0.4rem; }
 .empty-hint { font-size:0.83rem; color:var(--ares-text-muted); padding:0.75rem 0; margin:0; }
-.inline-badge { font-size:0.68rem; font-weight:700; padding:0.15rem 0.5rem; border-radius: var(--ares-radius); border:1px solid; letter-spacing:0.04em; }
+.inline-badge { font-size:max(var(--ares-min-text), 0.68rem); font-weight:700; padding:0.15rem 0.5rem; border-radius: var(--ares-radius); border:1px solid; letter-spacing:0.04em; }
 
 .ares-dl { display: grid; grid-template-columns: 110px 1fr; gap: 0.4rem 1rem; font-size: 0.85rem; }
 .ares-dl dt { color: var(--ares-text-muted); font-size: 0.8rem; padding-top: 0.1rem; }
 .ares-dl dd { margin: 0; color: var(--ares-text-2); line-height: 1.5; }
 
 .ref-item-nav-inline { cursor: pointer; font-family: monospace; font-size: 0.82rem; color: var(--ares-text-2); }
-.ref-item-nav-inline:hover { color: var(--p-primary-400); }
+.ref-item-nav-inline:hover { color: var(--ares-link); }
 
 .consequence-item { border-left: 2px solid var(--ares-border); padding-left: 0.75rem; margin-bottom: 0.6rem; }
 .consequence-item:last-child { margin-bottom: 0; }
@@ -275,9 +274,9 @@ onMounted(async () => {
 .ref-group-items .ref-item:last-child { margin-bottom: -1.25rem; padding-bottom: 1.25rem; }
 .ref-item--nav { cursor: pointer; }
 .ref-item--nav:hover { background: color-mix(in srgb, var(--ares-text) 4%, transparent); }
-.ref-item--nav:hover .ref-item-code { color: var(--p-primary-400); }
+.ref-item--nav:hover .ref-item-code { color: var(--ares-link); }
 .ref-item-code { font-family: monospace; font-size: 0.78rem; font-weight: 700; color: var(--ares-text-2); flex-shrink: 0; transition: color 0.15s; }
 .ref-item-main { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; flex: 1; min-width: 0; overflow: hidden; }
 .ref-item-name { font-size: 0.8rem; font-weight: 600; color: var(--ares-text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-.ref-item-arrow { font-size: 0.68rem; color: var(--ares-text-muted); flex-shrink: 0; margin-left: auto; }
+.ref-item-arrow { font-size: max(var(--ares-min-text), 0.68rem); color: var(--ares-text-muted); flex-shrink: 0; margin-left: auto; }
 </style>

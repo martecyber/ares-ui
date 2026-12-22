@@ -38,16 +38,16 @@ function open() {
   display: inline-flex;
   align-items: center;
   gap: 0.3em;
-  font-size: 0.62rem;
+  font-size: max(var(--ares-min-text), 0.62rem);
   font-weight: 800;
   letter-spacing: 0.04em;
   padding: 0.15em 0.55em;
   border-radius: var(--ares-radius);
   border: 1px solid #ef4444;
   background: #ef444422;
-  color: #ef4444;
+  color: var(--ares-tone-red);
   white-space: nowrap;
   cursor: pointer;
 }
-.kev-badge-compact .pi { font-size: 0.65rem; }
+.kev-badge-compact .pi { font-size: max(var(--ares-min-text), 0.65rem); }
 </style>

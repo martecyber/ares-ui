@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AresEmptyState from '@/components/AresEmptyState.vue';
+import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
 import { ref, computed, onMounted } from 'vue';
 import Button from 'primevue/button';
 import AresLoadingState from '@/components/AresLoadingState.vue';
@@ -16,7 +18,7 @@ const err       = ref<string | null>(null);
 const page       = ref(0);
 const totalPages = ref(0);
 const total      = ref(0);
-const pageSize   = 50;
+const pageSize = usePageSize();
 
 const deleting   = ref<number | null>(null);
 const exportingId = ref<number | null>(null);
@@ -60,13 +62,20 @@ function triggerBlobDownload(blob: Blob, filename: string) {
   URL.revokeObjectURL(url);
 }
 
+useUrlState({ page, size: pageSize });
+useScrollMemory(loading);
+function goPage(p: number) { page.value = p; load(); }
+function setPageSize(size: number) { pageSize.value = size; goPage(0); }
+
 async function load() {
   loading.value = true;
   err.value = null;
   try {
-    const r = await agentTaskTemplatesApi.list({ page: page.value, size: pageSize });
+    const r = await agentTaskTemplatesApi.list({ page: page.value, size: pageSize.value });
     templates.value = r.items ?? [];
     totalPages.value = r.totalPages;
+    // a shared or restored link can point past the end
+    if (!r.items.length && page.value > 0 && r.totalPages > 0) return goPage(r.totalPages - 1);
     total.value = r.total;
     selectedIds.value = new Set();
   } catch {
@@ -152,15 +161,15 @@ onMounted(load);
   <div>
     <div class="ares-page-header">
       <div>
-        <h2 class="ares-page-title">Task Templates</h2>
+        <h1 class="ares-page-title">Task Templates</h1>
         <p class="ares-page-subtitle">
           Reusable agent-task configurations. Apply from any project's task creation dialog,
           or build new ones here from scratch.
         </p>
       </div>
       <div style="display:flex; gap:0.5rem;">
-        <Button icon="pi pi-upload" text severity="secondary" size="small" v-tooltip.top="'Import'" @click="showImport = true" />
-        <Button icon="pi pi-plus" text size="small" v-tooltip.top="'New template'" @click="openCreate" />
+        <Button icon="pi pi-upload" text severity="secondary" size="small" v-tooltip.top="'Import'" @click="showImport = true" aria-label="Import" />
+        <Button icon="pi pi-plus" label="New template" @click="openCreate" />
       </div>
     </div>
 
@@ -182,7 +191,7 @@ onMounted(load);
           <thead>
             <tr>
               <th style="width:36px;">
-                <input type="checkbox" class="row-check" :checked="allSelected" @change="toggleSelectAll" />
+                <input type="checkbox" class="row-check" :checked="allSelected" aria-label="Select all on this page" @change="toggleSelectAll" />
               </th>
               <th>Name</th>
               <th style="width:110px;">Tool</th>
@@ -196,9 +205,9 @@ onMounted(load);
               :class="{ 'row--selected': selectedIds.has(t.id) }"
               @click="openEdit(t)">
               <td style="padding-right:0;" @click.stop>
-                <input type="checkbox" class="row-check" :checked="selectedIds.has(t.id)" @change="toggleSelect(t.id, $event)" />
+                <input type="checkbox" class="row-check" :checked="selectedIds.has(t.id)" :aria-label="`Select ${t.name}`" @change="toggleSelect(t.id, $event)" />
               </td>
-              <td data-label="Name">{{ t.name }}</td>
+              <td data-label="Name"><button type="button" class="row-link" @click.stop="openEdit(t)">{{ t.name }}</button></td>
               <td data-label="Tool">
                 <img v-if="toolIconSrc(t.tool)" :src="toolIconSrc(t.tool)"
                      :title="t.tool"
@@ -214,22 +223,19 @@ onMounted(load);
               <td data-actions @click.stop style="text-align:right; padding-right:0.5rem;">
                 <div style="display:flex; gap:0.2rem; justify-content:flex-end;">
                   <Button icon="pi pi-download" text size="small" title="Export"
-                    :loading="exportingId === t.id" @click="exportOne($event, t)" />
+                    :loading="exportingId === t.id" @click="exportOne($event, t)" aria-label="Export" />
                   <Button icon="pi pi-trash" text severity="danger" size="small"
-                    :loading="deleting === t.id" @click="remove($event, t.id)" />
+                    :loading="deleting === t.id" @click="remove($event, t.id)" aria-label="Delete" />
                 </div>
-              </td>
-            </tr>
-            <tr v-if="!templates.length">
-              <td colspan="6" class="ares-table-empty">
-                No task templates yet. Click "New template" or use "Save as template" from the agent-task dialog.
               </td>
             </tr>
           </tbody>
         </table>
+        <AresEmptyState v-if="!templates.length" message="No task templates yet. You can also save one while creating an agent task."
+          action-label="New template" @action="openCreate" />
       </div>
       <AppPagination :page="page" :total-pages="totalPages" :total="total"
-        @prev="prevPage" @next="nextPage" />
+        @prev="prevPage" @next="nextPage" @go="goPage" :page-size="pageSize" @update:page-size="setPageSize" />
     </template>
 
     <!-- ── Bulk action bar ──────────────────────────────────────────── -->

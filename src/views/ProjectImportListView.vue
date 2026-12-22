@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import AresEmptyState from '@/components/AresEmptyState.vue';
+import { useUrlState, useScrollMemory } from '@/composables/useUrlState';
+import AresErrorState from '@/components/AresErrorState.vue';
+import { toLoadError, type LoadError } from '@/utils/loadError';
 import { projectIdFromRef } from '@/api/project-refs';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -25,6 +29,7 @@ const projectId = computed(() => projectIdFromRef(route.params.orgSlug, route.pa
 const imports = ref<ScanImport[]>([]);
 const tools = ref<ImportTool[]>([]);
 const loading = ref(true);
+const loadError = ref<LoadError | null>(null);
 const showDialog = ref(false);
 
 // Dialog state — 3 steps: tool → format → files (+ optional scanner source IP)
@@ -118,7 +123,6 @@ function onSort(col: string, dir: 'asc' | 'desc' | null) {
   page.value = 0;
 }
 
-watch([filterTool, filterStatus], () => { page.value = 0; }, { deep: true });
 
 const toolOptions = computed(() => {
   const seen = new Set<string>();
@@ -191,8 +195,13 @@ const canImport = computed(() =>
 // overwhelmingly common case (recent imports) versus fetching an unbounded response.
 const MAX_ROWS = 100;
 
+useUrlState({ tool: filterTool, status: filterStatus, sort: sortCol, dir: sortDir, page });
+watch([filterTool, filterStatus], () => { page.value = 0; }, { deep: true });
+useScrollMemory(loading);
+
 async function load() {
   loading.value = true;
+  loadError.value = null;
   try {
     const [eng, imps, tls] = await Promise.all([
       projectsApi.get(projectId.value),
@@ -202,8 +211,9 @@ async function load() {
     if (eng) context.setProject({ id: eng.id, name: eng.name, code: eng.code, typeCode: eng.typeCode ?? null, supertypeCode: eng.supertypeCode ?? null, clientsCanViewDetections: eng.clientsCanViewDetections ?? false });
     imports.value = imps.items;
     tools.value = tls;
-  } catch {
-    toast.add({ severity: 'error', summary: 'Failed to load imports', life: 4000 });
+    page.value = Math.min(page.value, pageCount.value - 1);
+  } catch (e) {
+    loadError.value = toLoadError(e);
   } finally {
     loading.value = false;
   }
@@ -380,14 +390,15 @@ onMounted(load);
     <!-- Header -->
     <div class="ares-page-header" style="margin-bottom:1.5rem;">
       <div>
-        <h2 class="ares-page-title">Scanner Imports</h2>
+        <h1 class="ares-page-title">Scanner Imports</h1>
         <p class="ares-page-subtitle">Import scan results from external security tools.</p>
       </div>
-      <Button icon="pi pi-plus" text size="small" v-tooltip.top="'New import'" @click="openDialog" />
+      <Button icon="pi pi-plus" label="New import" @click="openDialog" />
     </div>
 
     <!-- Import history -->
     <div v-if="loading" style="color:var(--ares-text-muted);">Loading…</div>
+    <AresErrorState v-else-if="loadError" :error="loadError" what="imports" @retry="load" />
     <div v-else class="ares-card" style="padding:0;">
       <div class="ares-card-section-header">
         <span><i class="pi pi-history" /> Import history</span>
@@ -407,7 +418,7 @@ onMounted(load);
           {{ processedImports.length }} import{{ processedImports.length !== 1 ? 's' : '' }}
         </span>
       </div>
-      <table class="ares-table">
+      <table class="ares-table ares-table--rows">
         <thead>
           <tr>
             <th style="width:160px;">
@@ -439,7 +450,7 @@ onMounted(load);
         </thead>
         <tbody>
           <tr v-for="imp in pagedImports" :key="imp.id">
-            <td>
+            <td data-cell="title">
               <div class="imp-tool-cell">
                 <span v-if="iconSrcFor(imp.tool)" class="imp-tool-icon-stack" v-tooltip.right="imp.tool">
                   <img v-if="whiteBackingSrc(imp.tool)" :src="whiteBackingSrc(imp.tool)" class="imp-tool-icon" alt="" aria-hidden="true" />
@@ -450,13 +461,13 @@ onMounted(load);
                 <span v-if="imp.format !== 'default'" class="imp-tool-format">({{ imp.format }})</span>
               </div>
             </td>
-            <td style="color:var(--ares-text-muted); font-size:0.8rem;">{{ imp.filename ?? '—' }}</td>
-            <td><AresBadge :value="imp.status" :severity="statusSeverity(imp.status)" /></td>
-            <td style="text-align:right;">{{ imp.assetsCreated }}</td>
-            <td style="text-align:right;">{{ imp.detectionsCreated }}</td>
-            <td style="text-align:right;">{{ imp.detectionsUpdated }}</td>
-            <td style="color:var(--ares-text-muted); font-size:0.8rem;">{{ formatDate(imp.createdAt) }}</td>
-            <td style="text-align:right;">
+            <td data-cell="meta" style="color:var(--ares-text-muted); font-size:0.8rem;">{{ imp.filename ?? '—' }}</td>
+            <td data-cell="status"><AresBadge :value="imp.status" :severity="statusSeverity(imp.status)" /></td>
+            <td data-cell="meta" data-label="Assets" style="text-align:right;">{{ imp.assetsCreated }}</td>
+            <td data-cell="meta" data-label="New detections" style="text-align:right;">{{ imp.detectionsCreated }}</td>
+            <td data-cell="meta" data-label="Updated" style="text-align:right;">{{ imp.detectionsUpdated }}</td>
+            <td data-cell="meta" style="color:var(--ares-text-muted); font-size:0.8rem;">{{ formatDate(imp.createdAt) }}</td>
+            <td data-cell="actions" style="text-align:right;">
               <Button
                 v-if="imp.hasRollbackableChanges"
                 label="Rollback"
@@ -469,11 +480,12 @@ onMounted(load);
               />
             </td>
           </tr>
-          <tr v-if="!processedImports.length">
-            <td colspan="8" class="ares-table-empty">No imports yet. Click "New import" to get started.</td>
-          </tr>
         </tbody>
       </table>
+      <AresEmptyState v-if="!imports.length" message="No imports yet. Import a scanner’s results to fill this project."
+        action-label="New import" @action="openDialog" />
+      <AresEmptyState v-else-if="!processedImports.length" message="No imports match these filters."
+        action-label="Clear filters" action-icon="pi-filter-slash" @action="filterTool = []; filterStatus = []" />
       <!-- Footer pagination (when many rows) -->
       <div v-if="pageCount > 1" class="imp-pager-footer">
         <button class="imp-pager-btn" :disabled="page === 0" @click="page--">
@@ -564,8 +576,8 @@ onMounted(load);
                     <i :class="['pi', entry.status === 'running' ? 'pi-spin pi-spinner' :
                                       entry.status === 'done'    ? 'pi-check-circle'    :
                                       entry.status === 'error'   ? 'pi-times-circle'    : 'pi-file']"
-                       :style="entry.status === 'done'  ? 'color:var(--p-green-400)' :
-                               entry.status === 'error' ? 'color:var(--p-red-400)'   : ''" />
+                       :style="entry.status === 'done'  ? 'color:var(--ares-tone-green)' :
+                               entry.status === 'error' ? 'color:var(--ares-tone-red)'   : ''" />
                     <span class="file-name">{{ entry.file.name }}</span>
                     <span class="file-size">{{ (entry.file.size / 1024).toFixed(0) }} KB</span>
                     <button v-if="entry.status === 'pending' && !importing"
@@ -611,7 +623,7 @@ onMounted(load);
               IP the scan was run from. Populates per-vantage visibility for service ports
               (open / filtered / closed).
             </div>
-            <div v-if="!sourceIpValid" style="font-size:0.75rem; color:var(--p-red-500); margin-top:0.2rem;">
+            <div v-if="!sourceIpValid" style="font-size:0.75rem; color:var(--ares-tone-red); margin-top:0.2rem;">
               Not a valid IPv4 or IPv6 address.
             </div>
 
@@ -632,7 +644,7 @@ onMounted(load);
               Free-text tag identifying the NAC profile the scanner was authenticated under.
               Lets you track different visibility from the same source IP across NAC profiles.
             </div>
-            <div v-if="nacProfile && !hasSourceIp" style="font-size:0.75rem; color:var(--p-red-500); margin-top:0.2rem;">
+            <div v-if="nacProfile && !hasSourceIp" style="font-size:0.75rem; color:var(--ares-tone-red); margin-top:0.2rem;">
               NAC profile requires a source IP.
             </div>
           </div>
@@ -746,7 +758,7 @@ onMounted(load);
   background: color-mix(in srgb, var(--p-primary-500) 10%, transparent);
 }
 .ares-format-ext {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   opacity: 0.55;
 }
 
@@ -782,7 +794,7 @@ onMounted(load);
 }
 .file-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .file-size {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   color: var(--ares-text-muted);
   white-space: nowrap;
   flex-shrink: 0;
@@ -797,16 +809,16 @@ onMounted(load);
   line-height: 1;
   flex-shrink: 0;
 }
-.file-remove:hover { color: var(--p-red-400); }
+.file-remove:hover { color: var(--ares-tone-red); }
 .file-result {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   color: var(--ares-text-muted);
   margin-top: 0.2rem;
   padding-left: 1.4rem;
 }
 .file-error {
-  font-size: 0.72rem;
-  color: var(--p-red-400);
+  font-size: max(var(--ares-min-text), 0.72rem);
+  color: var(--ares-tone-red);
   margin-top: 0.2rem;
   padding-left: 1.4rem;
 }
@@ -852,7 +864,7 @@ onMounted(load);
 .tool-icon--pi   { font-size: 1.35rem; }
 
 .tool-label {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 600;
   text-align: center;
   line-height: 1.2;
@@ -893,7 +905,7 @@ onMounted(load);
 }
 .imp-tool-format {
   color: var(--ares-text-muted);
-  font-size: 0.73rem;
+  font-size: max(var(--ares-min-text), 0.73rem);
 }
 
 /* ── Pagination ───────────────────────────────────────────────────── */
@@ -920,7 +932,7 @@ onMounted(load);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   transition: border-color 0.12s, color 0.12s;
 }
 .imp-pager-btn:hover:not(:disabled) {
@@ -952,7 +964,7 @@ onMounted(load);
   min-width: 26px;
   height: 26px;
   padding: 0 0.35rem;
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-family: inherit;
   display: flex;
   align-items: center;

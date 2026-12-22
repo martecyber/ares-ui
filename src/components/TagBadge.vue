@@ -26,7 +26,7 @@ const textColor = computed(() => contrastTextColor(props.color));
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 600;
   padding: 2px 8px;
   border-radius: var(--ares-radius);

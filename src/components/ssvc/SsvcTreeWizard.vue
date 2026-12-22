@@ -184,7 +184,7 @@ function severityClass(level: string | null): string {
 .ssvc-breadcrumb-item strong { color: var(--ares-text-2); font-weight: 600; }
 
 .ssvc-back-btn {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 500;
   color: var(--ares-text-muted);
   background: none;
@@ -195,7 +195,7 @@ function severityClass(level: string | null): string {
   white-space: nowrap;
   margin-left: auto;
 }
-.ssvc-back-btn:hover { color: var(--p-primary-400); border-color: var(--p-primary-400); }
+.ssvc-back-btn:hover { color: var(--ares-link); border-color: var(--p-primary-400); }
 
 .metric-row--wizard { align-items: flex-start; }
 .metric-label--wizard {
@@ -219,12 +219,12 @@ function severityClass(level: string | null): string {
 .score-value { font-size: 2rem; font-weight: 800; line-height: 1; min-width: 3.5rem; }
 .score-value--text { font-size: 1.3rem; min-width: 0; text-transform: none; letter-spacing: normal; }
 .score-sev { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; color: var(--ares-text-muted); }
-.score-vector { font-family: monospace; font-size: 0.68rem; color: var(--ares-text-muted); word-break: break-word; flex: 1; }
+.score-vector { font-family: monospace; font-size: max(var(--ares-min-text), 0.68rem); color: var(--ares-text-muted); word-break: break-word; flex: 1; }
 
-.sev-critical { color: #ef4444; }
-.sev-high     { color: #f97316; }
-.sev-medium   { color: #ca8a04; }
-.sev-low      { color: #16a34a; }
+.sev-critical { color: var(--ares-tone-red); }
+.sev-high     { color: var(--ares-tone-orange); }
+.sev-medium   { color: var(--ares-tone-amber); }
+.sev-low      { color: var(--ares-tone-green); }
 .sev-info     { color: #6b7280; }
 
 .metric-grid { display: flex; flex-direction: column; gap: 0.45rem; }
@@ -249,12 +249,12 @@ function severityClass(level: string | null): string {
   border-radius: 50%;
   border: 1px solid var(--ares-text-muted);
   color: var(--ares-text-muted);
-  font-size: 0.62rem;
+  font-size: max(var(--ares-min-text), 0.62rem);
   font-weight: 700;
   cursor: help;
   flex-shrink: 0;
 }
-.metric-help:hover { border-color: var(--p-primary-400); color: var(--p-primary-400); }
+.metric-help:hover { border-color: var(--p-primary-400); color: var(--ares-link); }
 .metric-btns { display: flex; gap: 0.3rem; flex-wrap: wrap; }
 .metric-btn {
   font-size: 0.75rem;
@@ -267,5 +267,5 @@ function severityClass(level: string | null): string {
   transition: border-color 0.1s, background 0.1s, color 0.1s;
   color: var(--ares-text-2);
 }
-.metric-btn:hover { border-color: var(--p-primary-400); color: var(--p-primary-400); }
+.metric-btn:hover { border-color: var(--p-primary-400); color: var(--ares-link); }
 </style>

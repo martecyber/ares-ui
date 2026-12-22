@@ -106,11 +106,11 @@ async function removeChip(chip: RecipientChip) {
         <template #option="{ option }">
           <div>
             <div style="font-size:0.83rem;">{{ option.name }}</div>
-            <div style="font-size:0.72rem; color:var(--ares-text-muted);">{{ option.email }}</div>
+            <div style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">{{ option.email }}</div>
           </div>
         </template>
       </AutoComplete>
-      <Button icon="pi pi-plus" size="small" text v-tooltip.top="'Add'" :disabled="!draft.trim()" @click="addChip(draft)" />
+      <Button icon="pi pi-plus" size="small" text v-tooltip.top="'Add'" :disabled="!draft.trim()" @click="addChip(draft)" aria-label="Add" />
     </div>
   </div>
 </template>
@@ -148,7 +148,7 @@ async function removeChip(chip: RecipientChip) {
   opacity: 0.7;
   cursor: pointer;
   padding: 0;
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
 }
 .recipient-chip-input__remove:hover {
   opacity: 1;

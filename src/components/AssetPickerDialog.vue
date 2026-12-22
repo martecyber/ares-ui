@@ -143,11 +143,11 @@ function apply() {
       <div v-if="mode === 'graph'" class="hop-stepper">
         <span class="hop-stepper-label">Hops</span>
         <button type="button" class="hop-stepper-btn" :disabled="hops <= MIN_HOPS" @click="adjustHops(-1)">
-          <i class="pi pi-minus" style="font-size:0.62rem;" />
+          <i class="pi pi-minus" style="font-size:max(var(--ares-min-text), 0.62rem);" />
         </button>
         <span class="hop-stepper-value">{{ hops }}</span>
         <button type="button" class="hop-stepper-btn" :disabled="hops >= MAX_HOPS" @click="adjustHops(1)">
-          <i class="pi pi-plus" style="font-size:0.62rem;" />
+          <i class="pi pi-plus" style="font-size:max(var(--ares-min-text), 0.62rem);" />
         </button>
       </div>
     </div>
@@ -245,7 +245,7 @@ function apply() {
   padding: 0.5rem 0.75rem;
 }
 .chips-label {
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -268,7 +268,7 @@ function apply() {
   background: none; border: none; cursor: pointer;
   color: var(--ares-text-muted); font-size: 1rem; line-height: 1; padding: 0;
 }
-.chip-x:hover { color: #ef4444; }
+.chip-x:hover { color: var(--ares-tone-red); }
 
 .type-pills {
   display: flex;
@@ -289,11 +289,11 @@ function apply() {
   cursor: pointer;
   transition: border-color 0.1s, color 0.1s, background 0.1s;
 }
-.type-pill:hover { border-color: var(--p-primary-400); color: var(--p-primary-400); }
+.type-pill:hover { border-color: var(--p-primary-400); color: var(--ares-link); }
 .type-pill--active {
   border-color: var(--p-primary-500);
   background: color-mix(in srgb, var(--p-primary-500) 14%, transparent);
-  color: var(--p-primary-300);
+  color: var(--ares-link);
   font-weight: 700;
 }
 
@@ -326,9 +326,9 @@ function apply() {
 
 .asset-row-body { display: flex; align-items: baseline; gap: 0.5rem; flex: 1; min-width: 0; }
 .asset-row-ident { font-size: 0.85rem; font-weight: 600; color: var(--ares-text-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.asset-row-type { font-size: 0.72rem; color: var(--ares-text-muted); flex-shrink: 0; }
-.asset-row-code { font-size: 0.68rem; color: var(--ares-accent); font-family: monospace; flex-shrink: 0; }
-.asset-row-check { font-size: 0.8rem; color: var(--p-primary-400); flex-shrink: 0; }
+.asset-row-type { font-size: max(var(--ares-min-text), 0.72rem); color: var(--ares-text-muted); flex-shrink: 0; }
+.asset-row-code { font-size: max(var(--ares-min-text), 0.68rem); color: var(--ares-accent); font-family: monospace; flex-shrink: 0; }
+.asset-row-check { font-size: 0.8rem; color: var(--ares-link); flex-shrink: 0; }
 
 .empty-hint { font-size: 0.8rem; color: var(--ares-text-muted); }
 .list-empty { padding: 1.25rem; text-align: center; font-size: 0.82rem; color: var(--ares-text-muted); }
@@ -343,7 +343,7 @@ function apply() {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  font-size: 0.74rem;
+  font-size: max(var(--ares-min-text), 0.74rem);
   font-weight: 600;
   padding: 0.25rem 0.7rem;
   border: none;
@@ -354,17 +354,17 @@ function apply() {
 }
 .mode-toggle-btn--active {
   background: color-mix(in srgb, var(--p-primary-500) 18%, transparent);
-  color: var(--p-primary-300);
+  color: var(--ares-link);
 }
 
 .hop-stepper {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   color: var(--ares-text-muted);
 }
-.hop-stepper-label { font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.65rem; }
+.hop-stepper-label { font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; font-size: max(var(--ares-min-text), 0.65rem); }
 .hop-stepper-btn {
   width: 22px; height: 22px;
   display: flex; align-items: center; justify-content: center;
@@ -375,7 +375,7 @@ function apply() {
   cursor: pointer;
   transition: background 0.1s, border-color 0.1s;
 }
-.hop-stepper-btn:hover:not(:disabled) { border-color: var(--p-primary-400); color: var(--p-primary-400); }
+.hop-stepper-btn:hover:not(:disabled) { border-color: var(--p-primary-400); color: var(--ares-link); }
 .hop-stepper-btn:disabled { opacity: 0.35; cursor: default; }
 .hop-stepper-value { font-family: monospace; font-weight: 700; color: var(--ares-text-1); min-width: 1.1em; text-align: center; }
 </style>

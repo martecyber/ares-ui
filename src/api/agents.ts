@@ -1,3 +1,4 @@
+import { cleanToolVersion } from '@/utils/toolVersion';
 import { apiClient } from './client';
 import type { PagedResponse } from './organizations';
 import type { AgentPool } from './agent-pools';
@@ -52,7 +53,7 @@ export function parseCapabilities(raw: string | null | undefined): AgentCapabili
   if (!raw) return [];
   try {
     const arr = JSON.parse(raw);
-    return Array.isArray(arr) ? arr : [];
+    return Array.isArray(arr) ? arr.map((c) => ({ ...c, version: cleanToolVersion(c.version) })) : [];
   } catch {
     return [];
   }

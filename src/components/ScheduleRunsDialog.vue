@@ -107,21 +107,21 @@ function runStatus(r: AgentScheduleRun): { label: string; cls: string } {
 .run-badge {
   display: inline-flex;
   align-items: center;
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   font-weight: 600;
   padding: 2px 8px;
   border-radius: var(--ares-radius);
 }
 .run-badge--ok {
   background: color-mix(in srgb, #4ade80 12%, transparent);
-  color: #4ade80;
+  color: var(--ares-tone-green);
 }
 .run-badge--running {
   background: color-mix(in srgb, #60a5fa 12%, transparent);
-  color: #60a5fa;
+  color: var(--ares-tone-blue);
 }
 .run-badge--failed {
   background: color-mix(in srgb, #f87171 12%, transparent);
-  color: #f87171;
+  color: var(--ares-tone-red);
 }
 </style>

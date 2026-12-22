@@ -69,8 +69,7 @@ watch(() => props.saving, (isSaving, wasSaving) => {
           severity="secondary"
           class="editable-field__edit-btn"
           v-tooltip.top="'Edit'"
-          @click="startEdit"
-        />
+          @click="startEdit" aria-label="Edit" />
       </div>
       <div v-else key="edit">
         <div class="editable-field__edit-row">
@@ -95,9 +94,9 @@ watch(() => props.saving, (isSaving, wasSaving) => {
             @keyup.escape="cancelEdit"
           />
           <Button icon="pi pi-check" size="small" severity="success" text
-            :loading="saving" v-tooltip.top="'Save (Enter)'" @click="commit" />
+            :loading="saving" v-tooltip.top="'Save (Enter)'" @click="commit" aria-label="Save (Enter)" />
           <Button icon="pi pi-times" size="small" severity="secondary" text
-            :disabled="saving" v-tooltip.top="'Cancel (Esc)'" @click="cancelEdit" />
+            :disabled="saving" v-tooltip.top="'Cancel (Esc)'" @click="cancelEdit" aria-label="Cancel (Esc)" />
         </div>
         <p v-if="error" class="editable-field__error">{{ error }}</p>
       </div>
@@ -139,8 +138,8 @@ dd:hover .editable-field__edit-btn,
 }
 .editable-field__error {
   margin: 0.25rem 0 0;
-  font-size: 0.72rem;
-  color: #ef4444;
+  font-size: max(var(--ares-min-text), 0.72rem);
+  color: var(--ares-tone-red);
 }
 
 /* Smooth crossfade between display and edit modes */

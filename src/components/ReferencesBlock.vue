@@ -160,6 +160,16 @@ function catalogColor(code: string) {
   return CATALOG_COLORS[code.split(' · ')[0]] ?? '#6b7280';
 }
 
+/** The hues above tint the header; its text uses the tone that stays readable in each theme. */
+const CATALOG_TEXT: Record<string, string> = {
+  'CWE': 'purple', 'CAPEC': 'pink', 'ATT&CK': 'orange', 'OWASP': 'blue', 'CVE': 'red',
+};
+
+function catalogTextColor(code: string) {
+  const tone = CATALOG_TEXT[code.split(' · ')[0]];
+  return tone ? `var(--ares-tone-${tone})` : 'var(--ares-text-muted)';
+}
+
 function truncateUrl(url: string, n = 60): string {
   if (!url) return '';
   return url.length > n ? url.slice(0, n) + '…' : url;
@@ -187,7 +197,7 @@ function cveSevColor(sev: string): string {
   <div v-if="references.length" class="ref-block">
     <div v-for="[catalog, items] in grouped" :key="catalog" class="ref-group">
       <div class="ref-group-header" :style="{ background: catalogColor(catalog) + '18', borderColor: catalogColor(catalog) + '40' }">
-        <span class="ref-group-title" :style="{ color: catalogColor(catalog) }">{{ catalog }}</span>
+        <span class="ref-group-title" :style="{ color: catalogTextColor(catalog) }">{{ catalog }}</span>
         <span class="ref-group-count">{{ items.length }}</span>
       </div>
       <div class="ref-group-items">
@@ -212,9 +222,9 @@ function cveSevColor(sev: string): string {
             </span>
           </span>
           <Button v-if="refRoute(item) || catalog === 'URL'" icon="pi pi-arrow-up-right" text size="small"
-            class="ref-item-arrow" v-tooltip.top="'Open'" @click="openRef(item)" />
+            class="ref-item-arrow" v-tooltip.top="'Open'" @click="openRef(item)" aria-label="Open" />
           <Button v-if="removable" icon="pi pi-trash" text size="small" severity="danger"
-            class="ref-item-remove" @click="emit('remove', item)" />
+            class="ref-item-remove" @click="emit('remove', item)" aria-label="Delete" />
         </div>
       </div>
     </div>
@@ -248,13 +258,13 @@ function cveSevColor(sev: string): string {
 .ref-group-title {
   display: inline-flex;
   align-items: center;
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
 .ref-group-count {
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   font-weight: 600;
   color: var(--ares-text-muted);
 }
@@ -329,7 +339,7 @@ function cveSevColor(sev: string): string {
   border-radius: var(--ares-radius);
 }
 .ref-item-sev {
-  font-size: 0.6rem;
+  font-size: max(var(--ares-min-text), 0.6rem);
   font-weight: 700;
   letter-spacing: 0.05em;
   padding: 0.15em 0.5em;
@@ -348,7 +358,7 @@ function cveSevColor(sev: string): string {
   white-space: nowrap;
 }
 .ref-item-arrow {
-  font-size: 0.65rem;
+  font-size: max(var(--ares-min-text), 0.65rem);
   color: var(--ares-text-muted);
   flex-shrink: 0;
   margin-left: auto;

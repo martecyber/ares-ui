@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AresEmptyState from '@/components/AresEmptyState.vue';
+import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
+import { useRowLink } from '@/composables/useRowLink';
 import { ref, computed, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import Button from 'primevue/button';
@@ -20,7 +23,7 @@ const q            = ref('');
 const page         = ref(0);
 const totalPages   = ref(0);
 const total        = ref(0);
-const pageSize     = 50;
+const pageSize = usePageSize();
 
 const deleting      = ref<number | null>(null);
 const bulkDeleting  = ref(false);
@@ -54,13 +57,24 @@ const hasSelection = computed(() => selected.value.size > 0);
 // ── Load ──────────────────────────────────────────────────────────────────────
 let debounce: ReturnType<typeof setTimeout> | null = null;
 
+useUrlState({ q, page, size: pageSize });
+useScrollMemory(loading);
+function goPage(p: number) { page.value = p; load(); }
+function setPageSize(size: number) { pageSize.value = size; goPage(0); }
+const rowClick = useRowLink();
+function detailRoute(p: { id: number }) {
+  return { name: 'kb-testing-procedure-detail', params: { procedureId: p.id } };
+}
+
 async function load() {
   loading.value = true;
   err.value = null;
   try {
-    const r = await kbTestingProceduresApi.list({ q: q.value.trim() || undefined, page: page.value, size: pageSize });
+    const r = await kbTestingProceduresApi.list({ q: q.value.trim() || undefined, page: page.value, size: pageSize.value });
     procedures.value = r.items ?? [];
     totalPages.value = r.totalPages;
+    // a shared or restored link can point past the end
+    if (!r.items.length && page.value > 0 && r.totalPages > 0) return goPage(r.totalPages - 1);
     total.value = r.total;
     // Clear selection of items no longer on this page
     selected.value = new Set([...selected.value].filter(id => procedures.value.some(p => p.id === id)));
@@ -161,14 +175,14 @@ onMounted(load);
   <div>
     <div class="ares-page-header">
       <div>
-        <h2 class="ares-page-title">Testing Procedures</h2>
+        <h1 class="ares-page-title">Testing Procedures</h1>
         <p class="ares-page-subtitle">
           How-to articles for security tests. Link them to testing-guide points and external databases.
         </p>
       </div>
       <div style="display:flex; gap:0.4rem;">
-        <Button icon="pi pi-upload" text size="small" severity="secondary" v-tooltip.top="'Import'" @click="showImport = true" />
-        <Button icon="pi pi-plus" text size="small" :loading="creating" v-tooltip.top="'New procedure'" @click="createNew" />
+        <Button icon="pi pi-upload" text size="small" severity="secondary" v-tooltip.top="'Import'" @click="showImport = true" aria-label="Import" />
+        <Button icon="pi pi-plus" label="New procedure" :loading="creating" @click="createNew" />
       </div>
     </div>
 
@@ -201,7 +215,7 @@ onMounted(load);
           <thead>
             <tr>
               <th class="check-cell">
-                <input type="checkbox" class="row-check" :checked="allChecked" @change="toggleAll" />
+                <input type="checkbox" class="row-check" :checked="allChecked" aria-label="Select all on this page" @change="toggleAll" />
               </th>
               <th>Title</th>
               <th style="min-width:160px;">Tags</th>
@@ -212,16 +226,16 @@ onMounted(load);
           <tbody>
             <tr v-for="p in procedures" :key="p.id"
               :class="{ 'row--selected': selected.has(p.id) }"
-              @click="router.push({ name: 'kb-testing-procedure-detail', params: { procedureId: p.id } })">
+              @click="rowClick($event, detailRoute(p))">
               <td class="check-cell" @click.stop>
-                <input type="checkbox" class="row-check" :checked="selected.has(p.id)"
+                <input type="checkbox" class="row-check" :checked="selected.has(p.id)" :aria-label="`Select ${p.title}`"
                   @change="toggleOne(p.id)" />
               </td>
-              <td data-label="Title" style="font-weight:500;">{{ p.title }}</td>
+              <td data-label="Title" style="font-weight:500;"><RouterLink class="row-link" :to="detailRoute(p)">{{ p.title }}</RouterLink></td>
               <td data-label="Tags">
                 <div style="display:flex; flex-wrap:wrap; gap:0.25rem;">
                   <AresBadge v-for="t in (p.tags ?? [])" :key="t" :value="t" severity="secondary"
-                    style="font-size:0.68rem;" />
+                    style="font-size:max(var(--ares-min-text), 0.68rem);" />
                   <span v-if="!p.tags?.length" style="color:var(--ares-text-muted); font-size:0.8rem;">—</span>
                 </div>
               </td>
@@ -230,21 +244,18 @@ onMounted(load);
               </td>
               <td data-actions @click.stop style="text-align:right; white-space:nowrap; padding-right:0.5rem;">
                 <Button icon="pi pi-download" text size="small" severity="secondary" title="Export"
-                  :loading="exportingId === p.id" @click="exportOne(p, $event)" />
+                  :loading="exportingId === p.id" @click="exportOne(p, $event)" aria-label="Export" />
                 <Button icon="pi pi-trash" text severity="danger" size="small"
-                  :loading="deleting === p.id" @click="remove($event, p.id)" />
-              </td>
-            </tr>
-            <tr v-if="!procedures.length">
-              <td colspan="5" class="ares-table-empty">
-                No testing procedures yet. Click "New procedure" to create one.
+                  :loading="deleting === p.id" @click="remove($event, p.id)" aria-label="Delete" />
               </td>
             </tr>
           </tbody>
         </table>
+        <AresEmptyState v-if="!procedures.length" message="No testing procedures yet."
+          :busy="creating" action-label="New procedure" @action="createNew" />
       </div>
       <AppPagination :page="page" :total-pages="totalPages" :total="total"
-        @prev="prevPage" @next="nextPage" />
+        @prev="prevPage" @next="nextPage" @go="goPage" :page-size="pageSize" @update:page-size="setPageSize" />
     </template>
   </div>
 </template>

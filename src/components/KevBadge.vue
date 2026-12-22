@@ -121,7 +121,7 @@ function fmtDate(d: string | null | undefined) {
   display: inline-flex;
   align-items: center;
   gap: 0.3em;
-  font-size: 0.62rem;
+  font-size: max(var(--ares-min-text), 0.62rem);
   font-weight: 800;
   letter-spacing: 0.04em;
   padding: 0.15em 0.55em;
@@ -130,7 +130,7 @@ function fmtDate(d: string | null | undefined) {
   white-space: nowrap;
   cursor: pointer;
 }
-.kev-badge .pi { font-size: 0.65rem; }
+.kev-badge .pi { font-size: max(var(--ares-min-text), 0.65rem); }
 
 .kev-modal-title { font-size: 0.9rem; font-weight: 600; color: var(--ares-text-2); margin: 0 0 0.85rem; }
 
@@ -140,7 +140,7 @@ function fmtDate(d: string | null | undefined) {
   gap: 0.75rem;
 }
 .kev-fact { display: flex; flex-direction: column; gap: 0.15rem; }
-.kev-fact-label { font-size: 0.68rem; font-weight: 600; color: var(--ares-text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.kev-fact-label { font-size: max(var(--ares-min-text), 0.68rem); font-weight: 600; color: var(--ares-text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .kev-fact-value { font-size: 0.85rem; font-weight: 600; color: var(--ares-text-2); }
 
 .kev-modal-text { font-size: 0.85rem; line-height: 1.6; color: var(--ares-text-2); margin: 0.85rem 0 0; }

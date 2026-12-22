@@ -348,7 +348,7 @@ const FINDING_LIMIT_SORT_KEYS = [
   { label: 'Updated at', value: 'updatedat' }, { label: 'Created at', value: 'createdat' },
 ];
 const DETECTION_LIMIT_SORT_KEYS = [
-  { label: 'Severity', value: 'severity' }, { label: 'Title', value: 'title' },
+  { label: 'Priority', value: 'severity' }, { label: 'Title', value: 'title' },
   { label: 'Last seen', value: 'lastseen' }, { label: 'Status', value: 'status' },
   { label: 'Source', value: 'source' }, { label: 'Created at', value: 'createdat' },
 ];
@@ -1090,8 +1090,8 @@ const exportedVarsExpanded = ref(false);
     <div class="node-panel__header">
       <span>{{ typeLabel }}</span>
       <div>
-        <Button v-if="!readonly" icon="pi pi-trash" text severity="danger" size="small" v-tooltip.bottom="'Delete node'" @click="emit('delete')" />
-        <Button icon="pi pi-times" text size="small" v-tooltip.bottom="'Close panel'" @click="emit('close')" />
+        <Button v-if="!readonly" icon="pi pi-trash" text severity="danger" size="small" v-tooltip.bottom="'Delete node'" @click="emit('delete')" aria-label="Delete node" />
+        <Button icon="pi pi-times" text size="small" v-tooltip.bottom="'Close panel'" @click="emit('close')" aria-label="Close panel" />
       </div>
     </div>
 
@@ -1155,7 +1155,7 @@ const exportedVarsExpanded = ref(false);
             </label>
             <div class="webhook-copy-row">
               <InputText :model-value="webhookPublicUrl(webhookInfo.token)" readonly style="width:100%; font-family:monospace; font-size:0.76rem;" />
-              <Button icon="pi pi-copy" text size="small" v-tooltip.top="'Copy URL'" @click="copyToClipboard(webhookPublicUrl(webhookInfo.token), 'URL')" />
+              <Button icon="pi pi-copy" text size="small" v-tooltip.top="'Copy URL'" @click="copyToClipboard(webhookPublicUrl(webhookInfo.token), 'URL')" aria-label="Copy URL" />
             </div>
           </div>
           <div>
@@ -1167,8 +1167,8 @@ const exportedVarsExpanded = ref(false);
               <InputText :model-value="webhookSecretVisible ? webhookInfo.secret : '•'.repeat(24)" readonly
                 style="width:100%; font-family:monospace; font-size:0.76rem;" />
               <Button :icon="webhookSecretVisible ? 'pi pi-eye-slash' : 'pi pi-eye'" text size="small"
-                v-tooltip.top="webhookSecretVisible ? 'Hide' : 'Show'" @click="webhookSecretVisible = !webhookSecretVisible" />
-              <Button icon="pi pi-copy" text size="small" v-tooltip.top="'Copy secret'" @click="copyToClipboard(webhookInfo.secret, 'Secret')" />
+                v-tooltip.top="webhookSecretVisible ? 'Hide' : 'Show'" @click="webhookSecretVisible = !webhookSecretVisible" :aria-label="webhookSecretVisible ? 'Hide' : 'Show'" />
+              <Button icon="pi pi-copy" text size="small" v-tooltip.top="'Copy secret'" @click="copyToClipboard(webhookInfo.secret, 'Secret')" aria-label="Copy secret" />
             </div>
           </div>
           <div class="field-hint">
@@ -1282,7 +1282,7 @@ const exportedVarsExpanded = ref(false);
           <div class="assign-variable-source__header">
             <span class="ares-field-label" style="margin:0;">Source {{ idx + 1 }}</span>
             <Button v-if="(local.sources ?? []).length > 1" icon="pi pi-trash" text severity="danger" size="small"
-              @click="removeAssignVariableSource(idx)" />
+              @click="removeAssignVariableSource(idx)" aria-label="Delete" />
           </div>
           <Select v-model="source.entityType" :options="assignVariableEntityOptions" option-label="label" option-value="value"
             style="width:100%;" @change="commit" />
@@ -1539,7 +1539,7 @@ const exportedVarsExpanded = ref(false);
           <div v-for="(row, idx) in (local.paramsRows ?? [])" :key="idx" class="params-row">
             <InputText v-model="row.name" placeholder="name" style="width:35%; font-size:0.8rem;" @change="commit" />
             <InputText v-model="row.value" placeholder="value or {{trigger.entityId}}" style="flex:1; font-family:monospace; font-size:0.8rem;" @change="commit" />
-            <Button icon="pi pi-trash" text severity="danger" size="small" v-tooltip.top="'Remove'" @click="removeParamRow(idx)" />
+            <Button icon="pi pi-trash" text severity="danger" size="small" v-tooltip.top="'Remove'" @click="removeParamRow(idx)" aria-label="Remove" />
           </div>
           <Button label="Add parameter" icon="pi pi-plus" text size="small" @click="addParamRow" />
         </div>
@@ -1575,7 +1575,7 @@ const exportedVarsExpanded = ref(false);
           <div v-for="(row, idx) in (local.paramsRows ?? [])" :key="idx" class="params-row">
             <InputText v-model="row.name" placeholder="name" style="width:35%; font-size:0.8rem;" @change="commit" />
             <InputText v-model="row.value" placeholder="value or {{trigger.entityId}}" style="flex:1; font-family:monospace; font-size:0.8rem;" @change="commit" />
-            <Button icon="pi pi-trash" text severity="danger" size="small" v-tooltip.top="'Remove'" @click="removeParamRow(idx)" />
+            <Button icon="pi pi-trash" text severity="danger" size="small" v-tooltip.top="'Remove'" @click="removeParamRow(idx)" aria-label="Remove" />
           </div>
           <Button label="Add parameter" icon="pi pi-plus" text size="small" @click="addParamRow" />
         </div>
@@ -1618,7 +1618,7 @@ const exportedVarsExpanded = ref(false);
           <template v-else>
             <div v-if="outboundSecretConfigured" class="webhook-copy-row">
               <InputText model-value="Configured — write-only, not shown again" readonly style="width:100%; font-family:monospace; font-size:0.76rem;" />
-              <Button icon="pi pi-trash" text severity="danger" size="small" v-tooltip.top="'Remove secret'" @click="clearOutboundSecret" />
+              <Button icon="pi pi-trash" text severity="danger" size="small" v-tooltip.top="'Remove secret'" @click="clearOutboundSecret" aria-label="Remove secret" />
             </div>
             <div class="webhook-copy-row">
               <InputText v-model="outboundSecretDraft" type="password" :placeholder="outboundSecretConfigured ? 'Replace with a new secret' : 'New secret'"
@@ -1868,7 +1868,7 @@ const exportedVarsExpanded = ref(false);
   opacity: 1;
 }
 .field-hint {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   color: var(--ares-text-muted);
   margin-top: 0.25rem;
 }
@@ -1916,7 +1916,7 @@ const exportedVarsExpanded = ref(false);
   background: none;
   padding: 0;
   cursor: pointer;
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -1924,7 +1924,7 @@ const exportedVarsExpanded = ref(false);
 }
 .context-vars__header i.pi-chevron-down,
 .context-vars__header i.pi-chevron-right {
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
 }
 .context-vars__header .field-help-icon {
   margin-left: auto;
@@ -1937,7 +1937,7 @@ const exportedVarsExpanded = ref(false);
   margin-top: 0.5rem;
 }
 .context-vars__group-title {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   color: var(--ares-text-muted);
   width: 100%;
 }
@@ -1947,7 +1947,7 @@ const exportedVarsExpanded = ref(false);
   background: var(--ares-surface-raised);
   color: var(--ares-text-1);
   padding: 0.15rem 0.45rem;
-  font-size: 0.74rem;
+  font-size: max(var(--ares-min-text), 0.74rem);
   cursor: pointer;
 }
 .context-vars__chip:hover {
@@ -1966,6 +1966,6 @@ const exportedVarsExpanded = ref(false);
   border-radius: 999px;
   background: var(--ares-surface-2);
   color: var(--ares-text-muted);
-  font-size: 0.62rem;
+  font-size: max(var(--ares-min-text), 0.62rem);
 }
 </style>

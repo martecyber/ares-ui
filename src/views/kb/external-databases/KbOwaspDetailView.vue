@@ -62,8 +62,7 @@ onMounted(async () => {
             severity="secondary"
             text
             @click="router.back()"
-            style="flex-shrink:0;"
-          />
+            style="flex-shrink:0;" aria-label="Back" />
           <div style="display:flex; align-items:center; gap:0.75rem; min-width:0; flex-wrap:wrap;">
             <!-- Rank badge -->
             <div
@@ -142,7 +141,7 @@ onMounted(async () => {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--ares-radius);
   background: var(--ares-surface-raised); border: 1px solid var(--ares-border);
-  font-size: 0.68rem; font-weight: 600; color: var(--ares-text-muted); line-height: 1;
+  font-size: max(var(--ares-min-text), 0.68rem); font-weight: 600; color: var(--ares-text-muted); line-height: 1;
 }
 .entry-code { font-family:monospace; font-size:0.78rem; font-weight:700; background:var(--ares-surface-raised); border:1px solid var(--ares-border); border-radius: var(--ares-radius); padding:0.1em 0.55em; color:var(--ares-text-2); }
 .body-text { font-size:0.88rem; line-height:1.75; color:var(--ares-text-2); }
@@ -157,8 +156,8 @@ onMounted(async () => {
 .ref-row:last-child { margin-bottom: -1.25rem; }
 .ref-row--nav { cursor:pointer; }
 .ref-row--nav:hover { background: color-mix(in srgb, var(--ares-text) 4%, transparent); }
-.ref-row--nav:hover .ref-title { color:var(--p-primary-400); }
-.ref-cat { font-size:0.7rem; font-weight:700; color:#fff; border-radius: var(--ares-radius); padding:0.15em 0.55em; flex-shrink:0; margin-top:0.2rem; white-space:nowrap; }
+.ref-row--nav:hover .ref-title { color:var(--ares-link); }
+.ref-cat { font-size:max(var(--ares-min-text), 0.7rem); font-weight:700; color:#fff; border-radius: var(--ares-radius); padding:0.15em 0.55em; flex-shrink:0; margin-top:0.2rem; white-space:nowrap; }
 .ref-cat--cwe { background:#3b82f6; }
 .ref-cat--capec { background:#f59e0b; }
 .ref-cat--attack { background:#ef4444; }
@@ -166,7 +165,7 @@ onMounted(async () => {
 .ref-title { font-size:0.88rem; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .ref-desc { font-size:0.78rem; color:var(--ares-text-muted); margin-top:0.15rem; }
 .empty-hint { font-size:0.83rem; color:var(--ares-text-muted); padding:0.75rem 0; margin:0; }
-.inline-badge { font-size:0.68rem; font-weight:700; padding:0.15rem 0.5rem; border-radius: var(--ares-radius); border:1px solid; letter-spacing:0.04em; }
+.inline-badge { font-size:max(var(--ares-min-text), 0.68rem); font-weight:700; padding:0.15rem 0.5rem; border-radius: var(--ares-radius); border:1px solid; letter-spacing:0.04em; }
 
 .rank-badge {
   width: 36px;

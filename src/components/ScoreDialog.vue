@@ -449,7 +449,7 @@ function save() {
   color: var(--ares-text-muted) !important;
 }
 :deep(.p-tabview-tablist-item-active .p-tabview-tab-header) {
-  color: var(--p-primary-400) !important;
+  color: var(--ares-link) !important;
 }
 :deep(.p-tabview-tablist-item.p-disabled .p-tabview-tab-header) {
   color: var(--ares-text-muted) !important;
@@ -502,9 +502,9 @@ function save() {
 }
 /* CVSS 4.0's CVSS-B/BT/BE/BTE classification — which metric groups were actually filled in. */
 .score-classification {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 700;
-  color: var(--p-primary-400);
+  color: var(--ares-link);
   border: 1px solid color-mix(in srgb, var(--p-primary-500) 40%, transparent);
   border-radius: var(--ares-radius);
   padding: 0.1rem 0.45rem;
@@ -513,24 +513,24 @@ function save() {
 /* CVSS 3.x/2.0's Base/Temporal/Environmental — up to 3 separate scores, shown once their
    respective metrics are actually filled in (Base is always present). */
 .score-breakdown {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 600;
   color: var(--ares-text-muted);
   white-space: nowrap;
 }
 .score-vector {
   font-family: monospace;
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   color: var(--ares-text-muted);
   word-break: break-all;
   flex: 1;
 }
 
 /* Severity colours */
-.sev-critical { color: #ef4444; }
-.sev-high     { color: #f97316; }
-.sev-medium   { color: #ca8a04; }
-.sev-low      { color: #16a34a; }
+.sev-critical { color: var(--ares-tone-red); }
+.sev-high     { color: var(--ares-tone-orange); }
+.sev-medium   { color: var(--ares-tone-amber); }
+.sev-low      { color: var(--ares-tone-green); }
 .sev-info     { color: #6b7280; }
 
 /* Metric grid */
@@ -561,12 +561,12 @@ function save() {
   border-radius: 50%;
   border: 1px solid var(--ares-text-muted);
   color: var(--ares-text-muted);
-  font-size: 0.62rem;
+  font-size: max(var(--ares-min-text), 0.62rem);
   font-weight: 700;
   cursor: help;
   flex-shrink: 0;
 }
-.metric-help:hover { border-color: var(--p-primary-400); color: var(--p-primary-400); }
+.metric-help:hover { border-color: var(--p-primary-400); color: var(--ares-link); }
 .metric-btns { display: flex; gap: 0.3rem; flex-wrap: wrap; }
 .metric-btn {
   font-size: 0.75rem;
@@ -579,11 +579,11 @@ function save() {
   transition: border-color 0.1s, background 0.1s, color 0.1s;
   color: var(--ares-text-2);
 }
-.metric-btn:hover { border-color: var(--p-primary-400); color: var(--p-primary-400); }
+.metric-btn:hover { border-color: var(--p-primary-400); color: var(--ares-link); }
 .metric-btn--active {
   border-color: var(--p-primary-500);
   background: color-mix(in srgb, var(--p-primary-500) 14%, transparent);
-  color: var(--p-primary-300);
+  color: var(--ares-link);
   font-weight: 700;
 }
 </style>

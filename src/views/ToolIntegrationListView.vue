@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AresErrorState from '@/components/AresErrorState.vue';
+import { toLoadError, type LoadError } from '@/utils/loadError';
 import { computed, onMounted, ref } from 'vue';
 import Button from 'primevue/button';
 import StatusCheckIcon from '@/components/StatusCheckIcon.vue';
@@ -23,6 +25,7 @@ import Password from 'primevue/password';
 const toast = useToast();
 const items = ref<ToolIntegration[]>([]);
 const loading = ref(false);
+const loadError = ref<LoadError | null>(null);
 
 // ── Dialogs ───────────────────────────────────────────────────────────────────
 const showPicker = ref(false);
@@ -70,6 +73,7 @@ const integrationTypeOptions = ref<IntegrationTypeOption[]>(INTEGRATION_TYPES as
 
 async function load() {
   loading.value = true;
+  loadError.value = null;
   try {
     const [res, caidoApi_, types] = await Promise.all([
       toolIntegrationsApi.list({ size: 200 }),
@@ -79,6 +83,8 @@ async function load() {
     items.value = res.items ?? (res as any);
     caidoApiItems.value = caidoApi_;
     if (types) integrationTypeOptions.value = mergeWithDynamicTypes(types);
+  } catch (e) {
+    loadError.value = toLoadError(e);
   } finally { loading.value = false; }
 }
 
@@ -221,13 +227,14 @@ onMounted(load);
   <div>
     <div class="ares-page-header">
       <div>
-        <h2 class="ares-page-title">Data Sources</h2>
+        <h1 class="ares-page-title">Data Sources</h1>
         <p class="ares-page-subtitle">Connect external security tools to import assets and vulnerabilities.</p>
       </div>
-      <Button icon="pi pi-plus" text size="small" v-tooltip.top="'New integration'" @click="openCreate" />
+      <Button icon="pi pi-plus" label="New integration" @click="openCreate" />
     </div>
 
     <div v-if="loading" class="ares-table-empty">Loading…</div>
+    <AresErrorState v-else-if="loadError" :error="loadError" what="integrations" @retry="load" />
     <template v-else>
       <div class="ares-table-wrap">
         <table class="ares-table">
@@ -262,7 +269,7 @@ onMounted(load);
             <tr v-for="i in processedItems" :key="i.id">
               <td>
                 <div style="font-weight:600;">{{ i.name }}</div>
-                <div v-if="i.status !== 'active'" style="font-size:0.72rem; color:var(--ares-text-muted);">{{ i.status }}</div>
+                <div v-if="i.status !== 'active'" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">{{ i.status }}</div>
               </td>
               <td>
                 <div style="display:flex; align-items:center; gap:0.5rem;">
@@ -283,11 +290,11 @@ onMounted(load);
               <td>
                 <div style="display:flex; gap:0.4rem; justify-content:flex-end;">
                   <Button icon="pi pi-wifi" size="small" severity="secondary" text
-                    :loading="testingId === i.id" v-tooltip.top="'Test Connection'" @click="testConnection(i)" />
+                    :loading="testingId === i.id" v-tooltip.top="'Test Connection'" @click="testConnection(i)" aria-label="Test Connection" />
                   <Button icon="pi pi-pencil" size="small" severity="secondary" text
-                    v-tooltip.top="'Edit'" @click="openEdit(i)" />
+                    v-tooltip.top="'Edit'" @click="openEdit(i)" aria-label="Edit" />
                   <Button icon="pi pi-trash" size="small" severity="danger" text
-                    v-tooltip.top="'Delete'" @click="deleteIntegration(i)" />
+                    v-tooltip.top="'Delete'" @click="deleteIntegration(i)" aria-label="Delete" />
                 </div>
               </td>
             </tr>
@@ -295,7 +302,7 @@ onMounted(load);
             <tr v-for="c in caidoApiItems" :key="`caido-api-${c.id}`">
               <td>
                 <div style="font-weight:600;">{{ c.label }}</div>
-                <div style="font-size:0.72rem; color:var(--ares-text-muted);">{{ c.baseUrl }}</div>
+                <div style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">{{ c.baseUrl }}</div>
               </td>
               <td>
                 <div style="display:flex; align-items:center; gap:0.5rem;">
@@ -315,11 +322,11 @@ onMounted(load);
               <td>
                 <div style="display:flex; gap:0.4rem; justify-content:flex-end;">
                   <Button icon="pi pi-wifi" size="small" severity="secondary" text
-                    :loading="testingCaidoApiId === c.id" v-tooltip.top="'Test Connection'" @click="testCaidoApi(c)" />
+                    :loading="testingCaidoApiId === c.id" v-tooltip.top="'Test Connection'" @click="testCaidoApi(c)" aria-label="Test Connection" />
                   <Button icon="pi pi-pencil" size="small" severity="secondary" text
-                    v-tooltip.top="'Edit'" @click="openCaidoApiEdit(c)" />
+                    v-tooltip.top="'Edit'" @click="openCaidoApiEdit(c)" aria-label="Edit" />
                   <Button icon="pi pi-trash" size="small" severity="danger" text
-                    v-tooltip.top="'Delete'" @click="deleteCaidoApi(c)" />
+                    v-tooltip.top="'Delete'" @click="deleteCaidoApi(c)" aria-label="Delete" />
                 </div>
               </td>
             </tr>

@@ -266,7 +266,7 @@ onMounted(async () => {
                 style="width:220px;"
                 @update:model-value="(v) => onExtraTypeChange(idx, v)"
               />
-              <Button icon="pi pi-trash" severity="secondary" text size="small" @click="removeExtra(idx)" />
+              <Button icon="pi pi-trash" severity="secondary" text size="small" @click="removeExtra(idx)" aria-label="Delete" />
             </div>
             <MarkdownEditor
               v-model="field.fieldText"
@@ -297,10 +297,10 @@ onMounted(async () => {
   width:1.4rem; height:1.4rem; border-radius: 50%;
   background:var(--ares-surface-2); border:1px solid var(--ares-border);
   display:flex; align-items:center; justify-content:center;
-  font-size:0.7rem; font-weight:700; color:var(--ares-text-muted); flex-shrink:0;
+  font-size:max(var(--ares-min-text), 0.7rem); font-weight:700; color:var(--ares-text-muted); flex-shrink:0;
 }
 .fs-title   { font-size:0.82rem; font-weight:700; color:var(--ares-text); margin:0; }
-.badge-opt  { font-size:0.65rem; font-weight:500; color:var(--ares-text-muted); border:1px solid var(--ares-border); border-radius: var(--ares-radius); padding:0.05rem 0.35rem; }
+.badge-opt  { font-size:max(var(--ares-min-text), 0.65rem); font-weight:500; color:var(--ares-text-muted); border:1px solid var(--ares-border); border-radius: var(--ares-radius); padding:0.05rem 0.35rem; }
 .req        { color:var(--ares-error); }
 .hint       { font-size:0.78rem; color:var(--ares-text-muted); margin:0; font-style:italic; }
 .fl         { font-size:0.78rem; font-weight:600; color:var(--ares-text-muted); margin-bottom:0.3rem; display:block; }
@@ -312,16 +312,16 @@ onMounted(async () => {
 .score-chip         { display:flex; align-items:center; gap:0.5rem; padding:0.3rem 0.65rem; border-radius: var(--ares-radius); background:var(--ares-surface-2); border:1px solid var(--ares-border); font-size:0.78rem; }
 .score-chip-val     { font-weight:700; font-family:monospace; font-size:0.82rem; }
 .score-chip-name    { color:var(--ares-text-muted); }
-.score-chip-vector  { font-family:monospace; font-size:0.7rem; color:var(--ares-text-muted); word-break:break-all; }.score-chip-default { font-size:0.65rem; background:var(--ares-accent-bg); color:#fff; border-radius: var(--ares-radius); padding:0.05rem 0.35rem; }
-.sev-critical { color:#ef4444; }
-.sev-high     { color:#f97316; }
-.sev-medium   { color:#f59e0b; }
-.sev-low      { color:#22c55e; }
-.sev-info     { color:#3b82f6; }
+.score-chip-vector  { font-family:monospace; font-size:max(var(--ares-min-text), 0.7rem); color:var(--ares-text-muted); word-break:break-all; }.score-chip-default { font-size:max(var(--ares-min-text), 0.65rem); background:var(--ares-accent-bg); color:#fff; border-radius: var(--ares-radius); padding:0.05rem 0.35rem; }
+.sev-critical { color:var(--ares-tone-red); }
+.sev-high     { color:var(--ares-tone-orange); }
+.sev-medium   { color:var(--ares-tone-amber); }
+.sev-low      { color:var(--ares-tone-green); }
+.sev-info     { color:var(--ares-tone-blue); }
 
 /* Reference chips */
 .ref-chip     { display:inline-flex; align-items:center; gap:0.35rem; background:var(--ares-surface-2); border:1px solid var(--ares-border); border-radius: var(--ares-radius); padding:0.2rem 0.55rem; font-size:0.77rem; }
-.ref-chip-cat { font-size:0.65rem; font-weight:700; background:var(--ares-surface-3, rgba(255,255,255,0.06)); border-radius: var(--ares-radius); padding:0.05rem 0.3rem; color:var(--ares-text-muted); }
+.ref-chip-cat { font-size:max(var(--ares-min-text), 0.65rem); font-weight:700; background:var(--ares-surface-3, rgba(255,255,255,0.06)); border-radius: var(--ares-radius); padding:0.05rem 0.3rem; color:var(--ares-text-muted); }
 .ref-chip-x   { background:none; border:none; cursor:pointer; color:var(--ares-text-muted); font-size:1rem; line-height:1; padding:0 0.1rem; }
 .ref-chip-x:hover { color:var(--ares-error); }
 </style>

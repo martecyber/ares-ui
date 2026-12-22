@@ -110,5 +110,5 @@ onMounted(async () => {
 .dash-org-card__logo-placeholder { font-size: 2.25rem; color: var(--ares-text-muted); opacity: 0.35; }
 .dash-org-card__info { padding: 0.65rem 0.75rem 0.75rem; display: flex; flex-direction: column; gap: 0.3rem; }
 .dash-org-card__name { font-weight: 600; font-size: 0.85rem; color: var(--ares-text); line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.dash-org-card__slug { font-size: 0.68rem; color: var(--ares-text-muted); font-family: monospace; }
+.dash-org-card__slug { font-size: max(var(--ares-min-text), 0.68rem); color: var(--ares-text-muted); font-family: monospace; }
 </style>

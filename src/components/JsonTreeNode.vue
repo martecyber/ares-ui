@@ -88,14 +88,14 @@ function displayPrimitive(v: unknown): string {
   color: var(--ares-text-muted); width: 1rem; flex-shrink: 0; text-align: center;
 }
 .jt-toggle:hover { color: var(--ares-text-1); }
-.jt-toggle .pi { font-size: 0.65rem; }
+.jt-toggle .pi { font-size: max(var(--ares-min-text), 0.65rem); }
 .jt-toggle-spacer { width: 1rem; flex-shrink: 0; }
 .jt-key { color: var(--ares-text-2); font-weight: 600; }
 .jt-bracket { color: var(--ares-text-muted); }
 .jt-summary { color: var(--ares-text-muted); font-style: italic; }
 .jt-value { word-break: break-word; }
-.jt-string { color: #4ade80; }
-.jt-number { color: #60a5fa; }
+.jt-string { color: var(--ares-tone-green); }
+.jt-number { color: var(--ares-tone-blue); }
 .jt-boolean { color: #f0b429; }
 .jt-null { color: var(--ares-text-muted); font-style: italic; }
 </style>

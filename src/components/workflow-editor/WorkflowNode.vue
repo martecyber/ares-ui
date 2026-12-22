@@ -139,7 +139,7 @@ const summary = computed(() => {
   background: var(--ares-surface-2);
   color: var(--ares-text-muted);
   font-family: monospace;
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -149,7 +149,7 @@ const summary = computed(() => {
 .wf-node__branch-label {
   position: absolute;
   right: -3.2rem;
-  font-size: 0.65rem;
+  font-size: max(var(--ares-min-text), 0.65rem);
   color: var(--ares-text-muted);
   transform: translateY(-50%);
 }

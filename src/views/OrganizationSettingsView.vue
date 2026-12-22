@@ -272,7 +272,7 @@ onMounted(() => {
   <div>
     <div class="ares-page-header">
       <div>
-        <h2 class="ares-page-title">Settings</h2>
+        <h1 class="ares-page-title">Settings</h1>
         <p v-if="org" class="ares-page-subtitle">{{ org.name }}</p>
       </div>
     </div>
@@ -293,7 +293,7 @@ onMounted(() => {
               <div style="display:flex; align-items:center; gap:0.75rem;">
                 <div style="position:relative; flex-shrink:0;">
                   <div
-                    style="width:52px; height:52px; border-radius: var(--ares-radius); overflow:hidden; background:var(--p-surface-700); display:flex; align-items:center; justify-content:center; cursor:pointer;"
+                    style="width:52px; height:52px; border-radius: var(--ares-radius); overflow:hidden; background:var(--ares-surface-2); display:flex; align-items:center; justify-content:center; cursor:pointer;"
                     title="Change logo"
                     @click="logoInput?.click()"
                   >
@@ -312,19 +312,19 @@ onMounted(() => {
 
             <div>
               <label style="display:block; font-size:0.8rem; font-weight:600; color:var(--ares-text-muted); margin-bottom:0.4rem;">Name *</label>
-              <InputText v-model="name" class="w-full" maxlength="120" />
+              <InputText v-model="name" class="w-full" maxlength="120" aria-label="Name" />
             </div>
 
             <div>
               <label style="display:block; font-size:0.8rem; font-weight:600; color:var(--ares-text-muted); margin-bottom:0.2rem;">Resolution SLA (days from publication)</label>
-              <p style="font-size:0.72rem; color:var(--ares-text-muted); margin:0 0 0.75rem;">Set 0 for no limit on that severity.</p>
+              <p style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin:0 0 0.75rem;">Set 0 for no limit on that priority.</p>
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem;">
                 <div v-for="sev in (['critical','high','medium','low','info'] as const)" :key="sev">
                   <label style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:0.25rem;"
-                    :style="{ color: { critical:'#ef4444', high:'#f97316', medium:'#ca8a04', low:'#16a34a', info:'#60a5fa' }[sev] }">
+                    :style="{ color: { critical:'var(--ares-tone-red)', high:'var(--ares-tone-orange)', medium:'var(--ares-tone-amber)', low:'var(--ares-tone-green)', info:'var(--ares-tone-blue)' }[sev] }">
                     {{ severityToPriorityLabel(sev) }}
                   </label>
-                  <InputNumber v-model="sla[sev]" :min="0" :max="3650" show-buttons class="w-full" :input-style="{ width: '100%' }" />
+                  <InputNumber v-model="sla[sev]" :aria-label="`${severityToPriorityLabel(sev)} SLA days`" :min="0" :max="3650" show-buttons class="w-full" :input-style="{ width: '100%' }" />
                 </div>
               </div>
             </div>
@@ -337,7 +337,7 @@ onMounted(() => {
 
             <!-- Danger zone -->
             <div v-if="auth.isAdmin" class="danger-zone">
-              <div style="font-size:0.78rem; font-weight:600; color:var(--p-red-400); margin-bottom:0.5rem;">Danger zone</div>
+              <div style="font-size:0.78rem; font-weight:600; color:var(--ares-tone-red); margin-bottom:0.5rem;">Danger zone</div>
 
               <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; padding-bottom:0.85rem; margin-bottom:0.85rem; border-bottom:1px solid color-mix(in srgb, var(--p-red-500) 25%, transparent);">
                 <span style="font-size:0.8rem; color:var(--ares-text-muted);">
@@ -372,7 +372,7 @@ onMounted(() => {
         </TabPanel>
 
         <TabPanel v-if="auth.isAdmin" value="operators">
-          <p style="font-size:0.72rem; color:var(--ares-text-muted); margin:0 0 0.75rem;">
+          <p style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin:0 0 0.75rem;">
             Operators assigned here can access Findings and Assets for this organization.
           </p>
           <div v-if="operatorsLoading" style="font-size:0.8rem; color:var(--ares-text-muted); margin-bottom:0.5rem;">Loading…</div>
@@ -381,9 +381,9 @@ onMounted(() => {
               <i class="pi pi-user" style="color:var(--ares-text-muted); font-size:0.8rem; flex-shrink:0;" />
               <div style="flex:1; min-width:0;">
                 <div style="font-size:0.83rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ op.displayName || op.email }}</div>
-                <div style="font-size:0.72rem; color:var(--ares-text-muted);">{{ op.email }} · {{ op.roleName }}</div>
+                <div style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">{{ op.email }} · {{ op.roleName }}</div>
               </div>
-              <Button icon="pi pi-times" text size="small" severity="danger" v-tooltip.left="'Remove'" @click="removeOperator(op.userId)" />
+              <Button icon="pi pi-times" text size="small" severity="danger" v-tooltip.left="'Remove'" @click="removeOperator(op.userId)" aria-label="Remove" />
             </div>
           </div>
           <p v-else style="font-size:0.8rem; color:var(--ares-text-muted); margin:0 0 0.75rem;">No operators assigned yet.</p>
@@ -392,7 +392,7 @@ onMounted(() => {
               <template #option="{ option }">
                 <div>
                   <div style="font-size:0.83rem;">{{ option.displayName || option.email }}</div>
-                  <div style="font-size:0.72rem; color:var(--ares-text-muted);">{{ option.email }}</div>
+                  <div style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">{{ option.email }}</div>
                 </div>
               </template>
             </Select>
@@ -401,7 +401,7 @@ onMounted(() => {
         </TabPanel>
 
         <TabPanel v-if="auth.isAdmin" value="clients">
-          <p style="font-size:0.72rem; color:var(--ares-text-muted); margin:0 0 0.75rem;">
+          <p style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin:0 0 0.75rem;">
             Read-only portal accounts for this organization's own users — projects, published findings and reports only.
           </p>
           <div v-if="operatorsLoading" style="font-size:0.8rem; color:var(--ares-text-muted); margin-bottom:0.5rem;">Loading…</div>
@@ -410,9 +410,9 @@ onMounted(() => {
               <i class="pi pi-user" style="color:var(--ares-text-muted); font-size:0.8rem; flex-shrink:0;" />
               <div style="flex:1; min-width:0;">
                 <div style="font-size:0.83rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ op.displayName || op.email }}</div>
-                <div style="font-size:0.72rem; color:var(--ares-text-muted);">{{ op.email }}</div>
+                <div style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">{{ op.email }}</div>
               </div>
-              <Button icon="pi pi-times" text size="small" severity="danger" v-tooltip.left="'Remove'" @click="removeClientUser(op.userId)" />
+              <Button icon="pi pi-times" text size="small" severity="danger" v-tooltip.left="'Remove'" @click="removeClientUser(op.userId)" aria-label="Remove" />
             </div>
           </div>
           <p v-else style="font-size:0.8rem; color:var(--ares-text-muted); margin:0 0 0.75rem;">No client users assigned yet.</p>
@@ -421,7 +421,7 @@ onMounted(() => {
               <template #option="{ option }">
                 <div>
                   <div style="font-size:0.83rem;">{{ option.displayName || option.email }}</div>
-                  <div style="font-size:0.72rem; color:var(--ares-text-muted);">{{ option.email }}</div>
+                  <div style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">{{ option.email }}</div>
                 </div>
               </template>
             </Select>
@@ -430,7 +430,7 @@ onMounted(() => {
         </TabPanel>
 
         <TabPanel v-if="auth.isAdmin" value="contacts">
-          <p style="font-size:0.72rem; color:var(--ares-text-muted); margin:0 0 0.75rem;">
+          <p style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin:0 0 0.75rem;">
             Named email contacts (e.g. a ticketing tool, a client CISO) that any project of this
             organization's "email_recipients" Rules of Engagement can reference to auto-fill To/CC/BCC
             when reporting a finding.
@@ -441,9 +441,9 @@ onMounted(() => {
               <i class="pi pi-at" style="color:var(--ares-text-muted); font-size:0.8rem; flex-shrink:0;" />
               <div style="flex:1; min-width:0;">
                 <div style="font-size:0.83rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ c.name }}</div>
-                <div style="font-size:0.72rem; color:var(--ares-text-muted);">{{ c.email }}</div>
+                <div style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">{{ c.email }}</div>
               </div>
-              <Button icon="pi pi-times" text size="small" severity="danger" v-tooltip.left="'Remove'" @click="removeContact(c.id)" />
+              <Button icon="pi pi-times" text size="small" severity="danger" v-tooltip.left="'Remove'" @click="removeContact(c.id)" aria-label="Remove" />
             </div>
           </div>
           <p v-else style="font-size:0.8rem; color:var(--ares-text-muted); margin:0 0 0.75rem;">No contacts yet.</p>

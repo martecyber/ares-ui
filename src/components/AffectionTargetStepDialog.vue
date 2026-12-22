@@ -134,7 +134,7 @@ function next() {
 .stp-row:hover { background: var(--ares-surface-2); }
 .stp-row--active { background: color-mix(in srgb, var(--ares-accent) 10%, transparent); }
 .stp-row-title { flex: 1; min-width: 0; font-size: 0.83rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.stp-row-code { font-size: 0.72rem; font-family: monospace; color: var(--ares-text-muted); }
+.stp-row-code { font-size: max(var(--ares-min-text), 0.72rem); font-family: monospace; color: var(--ares-text-muted); }
 
 .stp-empty { padding: 1rem; text-align: center; font-size: 0.82rem; color: var(--ares-text-muted); }
 

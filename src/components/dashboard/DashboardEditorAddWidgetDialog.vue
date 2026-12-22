@@ -260,7 +260,7 @@ async function confirm() {
               <label class="field-label">{{ bucketByOptions.length && dateBucket ? 'Limit periods' : 'Limit categories' }}</label>
               <InputNumber v-model="topN" :min="1" :max="50"
                 :placeholder="bucketByOptions.length && dateBucket ? 'All periods' : 'No limit'" show-buttons style="width:100%;" />
-              <p v-if="bucketByOptions.length && dateBucket" style="margin:0.3rem 0 0; font-size:0.72rem; color:var(--ares-text-muted);">
+              <p v-if="bucketByOptions.length && dateBucket" style="margin:0.3rem 0 0; font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">
                 Keeps only the most recent N {{ dateBucket === 'iteration' ? 'iterations' : dateBucket + 's' }}.
               </p>
             </div>

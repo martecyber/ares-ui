@@ -149,8 +149,8 @@ onMounted(load);
 </template>
 
 <style scoped>
-.section-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ares-text-muted); margin-bottom: 0.6rem; }
+.section-label { font-size: max(var(--ares-min-text), 0.72rem); font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ares-text-muted); margin-bottom: 0.6rem; }
 .dlg-label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--ares-text-muted); margin-bottom: 0.35rem; }
 .scope-btn, .cap-btn { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.75rem; border: 1px solid var(--ares-border); border-radius: var(--ares-radius); background: var(--ares-surface-raised); color: var(--ares-text-muted); cursor: pointer; font-size: 0.8rem; font-family: inherit; }
-.scope-btn--active, .cap-btn--active { border-color: var(--p-primary-500); background: color-mix(in srgb, var(--p-primary-500) 12%, transparent); color: var(--p-primary-300); font-weight: 600; }
+.scope-btn--active, .cap-btn--active { border-color: var(--p-primary-500); background: color-mix(in srgb, var(--p-primary-500) 12%, transparent); color: var(--ares-link); font-weight: 600; }
 </style>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AresErrorState from '@/components/AresErrorState.vue';
+import { toLoadError, type LoadError } from '@/utils/loadError';
 import { onMounted, ref, watch } from 'vue';
 import { useToast } from 'primevue/usetoast';
 import { useRouter } from 'vue-router';
@@ -16,6 +18,7 @@ const toast = useToast();
 
 const presentations = ref<PresentationSummary[]>([]);
 const loading = ref(false);
+const loadError = ref<LoadError | null>(null);
 
 const selectedId = ref<number | null>(null);
 const selected = ref<PresentationDto | null>(null);
@@ -39,8 +42,14 @@ function errorDetail(e: any): string {
 
 async function load() {
   loading.value = true;
-  try { presentations.value = await presentationsApi.list(); }
-  finally { loading.value = false; }
+  loadError.value = null;
+  try {
+    presentations.value = await presentationsApi.list();
+  } catch (e) {
+    loadError.value = toLoadError(e);
+  } finally {
+    loading.value = false;
+  }
 }
 
 async function selectPresentation(p: PresentationSummary) {
@@ -173,7 +182,7 @@ onMounted(load);
   <div>
     <div class="ares-page-header" style="margin-bottom:1.5rem;">
       <div>
-        <h2 class="ares-page-title">Dashboard Presentations</h2>
+        <h1 class="ares-page-title">Dashboard Presentations</h1>
         <p class="ares-page-subtitle">
           Rotating playlists of existing dashboards — mix platform, organization, and project
           dashboards freely — meant for a SOC's big screen. Click "Play" to open the fullscreen-capable rotation.
@@ -190,6 +199,7 @@ onMounted(load);
           <Button label="Create" icon="pi pi-plus" size="small" :loading="creating" :disabled="!newName.trim()" @click="createPresentation" />
         </div>
         <div v-if="loading" style="padding:1rem; color:var(--ares-text-muted); font-size:0.85rem;">Loading…</div>
+        <AresErrorState v-else-if="loadError" :error="loadError" what="presentations" @retry="load" />
         <div v-else-if="!presentations.length" style="padding:1rem; color:var(--ares-text-muted); font-size:0.85rem;">
           No presentations yet — create the first one above.
         </div>
@@ -199,8 +209,8 @@ onMounted(load);
               <div class="pres-row__name">{{ p.name }}</div>
               <div class="pres-row__meta">{{ p.dashboardCount }} dashboard{{ p.dashboardCount === 1 ? '' : 's' }} · every {{ p.rotationSeconds }}s</div>
             </div>
-            <Button icon="pi pi-play" text size="small" v-tooltip.left="'Play'" :disabled="p.dashboardCount === 0" @click.stop="play(p)" />
-            <Button icon="pi pi-trash" text severity="danger" size="small" v-tooltip.left="'Delete presentation'" @click.stop="deletePresentation(p)" />
+            <Button icon="pi pi-play" text size="small" v-tooltip.left="'Play'" :disabled="p.dashboardCount === 0" @click.stop="play(p)" aria-label="Play" />
+            <Button icon="pi pi-trash" text severity="danger" size="small" v-tooltip.left="'Delete presentation'" @click.stop="deletePresentation(p)" aria-label="Delete presentation" />
           </div>
         </div>
       </section>
@@ -236,9 +246,9 @@ onMounted(load);
                   {{ item.scopeLabel }}
                 </div>
               </div>
-              <Button icon="pi pi-chevron-up" text size="small" :disabled="i === 0" @click="moveItem(i, -1)" />
-              <Button icon="pi pi-chevron-down" text size="small" :disabled="i === selected.items.length - 1" @click="moveItem(i, 1)" />
-              <Button icon="pi pi-times" text severity="danger" size="small" v-tooltip.left="'Remove'" @click="removeItem(item.dashboardId)" />
+              <Button icon="pi pi-chevron-up" text size="small" :disabled="i === 0" @click="moveItem(i, -1)" aria-label="Collapse" />
+              <Button icon="pi pi-chevron-down" text size="small" :disabled="i === selected.items.length - 1" @click="moveItem(i, 1)" aria-label="Expand" />
+              <Button icon="pi pi-times" text severity="danger" size="small" v-tooltip.left="'Remove'" @click="removeItem(item.dashboardId)" aria-label="Remove" />
             </div>
           </div>
 
@@ -251,7 +261,7 @@ onMounted(load);
           <div v-else-if="searchResults.length" class="item-list">
             <div v-for="entry in searchResults" :key="entry.id" class="item-row item-row--pickable" @click="addItem(entry)">
               <div class="item-row__main">
-                <div class="item-row__name">{{ entry.name }}<i v-if="entry.isDefault" class="pi pi-star-fill" style="margin-left:0.4rem; font-size:0.7rem; color:var(--ares-accent);" /></div>
+                <div class="item-row__name">{{ entry.name }}<i v-if="entry.isDefault" class="pi pi-star-fill" style="margin-left:0.4rem; font-size:max(var(--ares-min-text), 0.7rem); color:var(--ares-accent);" /></div>
                 <div class="item-row__scope"><span class="level-badge">{{ LEVEL_LABEL[entry.level] }}</span>{{ entry.scopeLabel }}</div>
               </div>
               <i class="pi pi-plus" style="color:var(--ares-text-muted);" />
@@ -292,12 +302,12 @@ onMounted(load);
 
 .pres-row__main, .item-row__main { flex: 1; min-width: 0; }
 .pres-row__name, .item-row__name { font-size: 0.88rem; font-weight: 600; color: var(--ares-text-1); }
-.pres-row__meta, .item-row__scope { font-size: 0.72rem; color: var(--ares-text-muted); margin-top: 0.15rem; display: flex; align-items: center; gap: 0.4rem; }
+.pres-row__meta, .item-row__scope { font-size: max(var(--ares-min-text), 0.72rem); color: var(--ares-text-muted); margin-top: 0.15rem; display: flex; align-items: center; gap: 0.4rem; }
 
 .item-row__index { font-size: 0.75rem; color: var(--ares-text-muted); width: 1.2rem; text-align: center; flex-shrink: 0; }
 
 .level-badge {
-  font-size: 0.65rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em;
+  font-size: max(var(--ares-min-text), 0.65rem); font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em;
   padding: 0.05rem 0.35rem; border-radius: 3px;
   background: var(--ares-surface-2); color: var(--ares-text-2);
 }

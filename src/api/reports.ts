@@ -99,7 +99,7 @@ export const SYSTEM_FIELDS = [
   { value: 'findings.count',        label: 'Total findings count' },
   { value: 'finding.code',          label: 'Finding code (in loop)' },
   { value: 'finding.title',         label: 'Finding title (in loop)' },
-  { value: 'finding.severity',      label: 'Finding severity (in loop)' },
+  { value: 'finding.severity',      label: 'Finding priority (in loop)' },
 ];
 
 export type ReportStatusSeverity = 'warn' | 'success' | 'danger' | 'secondary';

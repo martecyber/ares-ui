@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import AresEmptyState from '@/components/AresEmptyState.vue';
+import { useUrlState, useScrollMemory } from '@/composables/useUrlState';
+import { useAuthStore } from '@/stores/auth';
+import AresErrorState from '@/components/AresErrorState.vue';
+import { toLoadError, type LoadError } from '@/utils/loadError';
 import { projectIdFromRef } from '@/api/project-refs';
 import { orgIdFromSlug, orgSlug } from '@/api/org-refs';
 import { computed, onMounted, ref } from 'vue';
@@ -29,6 +34,8 @@ const isMonitorProject = computed(() => isMonitoring(context.project?.typeCode, 
 
 const reports = ref<Report[]>([]);
 const loading = ref(true);
+const auth = useAuthStore();
+const loadError = ref<LoadError | null>(null);
 const showCreate = ref(false);
 const uploadingId = ref<number | null>(null);
 const downloadingId = ref<number | null>(null);
@@ -231,18 +238,29 @@ async function deleteReport(r: Report) {
   }
 }
 
+useUrlState({ status: filterStatus, sort: sortCol, dir: sortDir });
+useScrollMemory(loading);
+
+async function load() {
+  loading.value = true;
+  loadError.value = null;
+  try {
+    const res = await reportsApi.list({ projectId: projectId.value });
+    reports.value = res.items;
+  } catch (e) {
+    loadError.value = toLoadError(e);
+  } finally {
+    loading.value = false;
+  }
+}
+
 onMounted(async () => {
   try {
     const eng = await projectsApi.get(projectId.value);
     if (eng) context.setProject({ id: eng.id, name: eng.name, code: eng.code, typeCode: eng.typeCode ?? null, supertypeCode: eng.supertypeCode ?? null, clientsCanViewDetections: eng.clientsCanViewDetections ?? false });
   } catch { /* silent */ }
 
-  try {
-    const res = await reportsApi.list({ projectId: projectId.value });
-    reports.value = res.items;
-  } finally {
-    loading.value = false;
-  }
+  await load();
 });
 </script>
 
@@ -250,18 +268,19 @@ onMounted(async () => {
   <div>
     <div class="ares-page-header" style="margin-bottom:1.5rem;">
       <div>
-        <h2 class="ares-page-title">Reports</h2>
-        <p class="ares-page-subtitle">Create and manage audit reports for this project.</p>
+        <h1 class="ares-page-title">Reports</h1>
+        <p class="ares-page-subtitle">{{ auth.isClient ? 'Audit reports for this project.' : 'Create and manage audit reports for this project.' }}</p>
       </div>
-      <Button icon="pi pi-plus" text v-tooltip.top="'New report'" @click="showCreate = true" />
+      <Button v-if="!auth.isClient" icon="pi pi-plus" label="New report" @click="showCreate = true" />
     </div>
 
     <div v-if="loading" style="display:flex; justify-content:center; padding:3rem;">
       <ProgressSpinner />
     </div>
+    <AresErrorState v-else-if="loadError" :error="loadError" what="reports" @retry="load" />
 
     <div v-else class="ares-card" style="padding:0; overflow:hidden;">
-      <table class="ares-table">
+      <table class="ares-table ares-table--rows">
         <thead>
           <tr>
             <th>
@@ -290,59 +309,60 @@ onMounted(async () => {
         </thead>
         <tbody>
           <tr v-for="r in processedReports" :key="r.id">
-            <td>
+            <td data-cell="title">
               <div style="font-weight:500;">{{ r.title }}</div>
-              <div v-if="r.error" style="font-size:0.72rem; color:var(--ares-error); margin-top:0.1rem;">
+              <div v-if="r.error" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-error); margin-top:0.1rem;">
                 <i class="pi pi-exclamation-triangle" /> {{ r.error }}
               </div>
             </td>
-            <td><AresBadge :value="reportStatusLabel(r.status)" :severity="reportStatusSeverity(r.status)" /></td>
-            <td style="font-size:0.82rem; color:var(--ares-text-muted);">{{ r.findingCount }}</td>
-            <td style="font-size:0.8rem; color:var(--ares-text-muted);">{{ r.createdAt.slice(0, 10) }}</td>
-            <td>
+            <td data-cell="status"><AresBadge :value="reportStatusLabel(r.status)" :severity="reportStatusSeverity(r.status)" /></td>
+            <td data-cell="meta" data-label="Findings" style="font-size:0.82rem; color:var(--ares-text-muted);">{{ r.findingCount }}</td>
+            <td data-cell="meta" data-label="Created" style="font-size:0.8rem; color:var(--ares-text-muted);">{{ r.createdAt.slice(0, 10) }}</td>
+            <td data-cell="actions">
               <div style="display:flex; align-items:center; gap:0.2rem; justify-content:flex-end; padding-right:0.5rem;">
                 <!-- Preview -->
                 <Button icon="pi pi-eye" size="small" severity="secondary" text
                   title="Preview report" style="padding:0.25rem;"
-                  @click="router.push({ name: 'organization-report-detail', params: { orgSlug: orgSlug(orgId), reportId: r.id } })" />
+                  @click="router.push({ name: 'organization-report-detail', params: { orgSlug: orgSlug(orgId), reportId: r.id } })" aria-label="Preview report" />
                 <!-- Generate document -->
-                <Button icon="pi pi-file-word" size="small" severity="secondary" text
+                <Button v-if="!auth.isClient" icon="pi pi-file-word" size="small" severity="secondary" text
                   title="Generate document from template"
                   style="padding:0.25rem;"
-                  @click="openGenDoc(r)" />
+                  @click="openGenDoc(r)" aria-label="Generate document from template" />
                 <!-- Download DOCX -->
                 <Button v-if="r.downloadable" icon="pi pi-download" size="small" severity="secondary" text
                   title="Download document" style="padding:0.25rem;"
                   :loading="downloadingId === r.id"
-                  @click="downloadDocument(r)" />
+                  @click="downloadDocument(r)" aria-label="Download document" />
                 <!-- Export JSON -->
-                <Button icon="pi pi-code" size="small" severity="secondary" text
+                <Button v-if="!auth.isClient" icon="pi pi-code" size="small" severity="secondary" text
                   title="Export data as JSON" style="padding:0.25rem;"
                   :loading="exportingId === r.id"
-                  @click="exportJson(r)" />
+                  @click="exportJson(r)" aria-label="Export data as JSON" />
                 <!-- Upload document -->
-                <Button icon="pi pi-upload" size="small" severity="secondary" text
+                <Button v-if="!auth.isClient" icon="pi pi-upload" size="small" severity="secondary" text
                   title="Upload document (DOCX or PDF)"
                   :loading="uploadingId === r.id"
                   style="padding:0.25rem;"
-                  @click="uploadDocument(r)" />
+                  @click="uploadDocument(r)" aria-label="Upload document (DOCX or PDF)" />
                 <!-- Publish -->
-                <Button v-if="r.status === 'draft' || r.status === 'completed'"
+                <Button v-if="!auth.isClient && (r.status === 'draft' || r.status === 'completed')"
                   icon="pi pi-send" size="small" severity="success" text
                   title="Publish report" style="padding:0.25rem;"
-                  @click="publish(r)" />
+                  @click="publish(r)" aria-label="Publish report" />
                 <!-- Delete -->
-                <Button icon="pi pi-trash" size="small" severity="danger" text
+                <Button v-if="!auth.isClient" icon="pi pi-trash" size="small" severity="danger" text
                   title="Delete" style="padding:0.25rem;"
-                  @click="deleteReport(r)" />
+                  @click="deleteReport(r)" aria-label="Delete" />
               </div>
             </td>
           </tr>
-          <tr v-if="!processedReports.length">
-            <td colspan="5" class="ares-table-empty">No reports yet. Click "New report" to create one.</td>
-          </tr>
         </tbody>
       </table>
+      <AresEmptyState v-if="!reports.length" :message="auth.isClient ? 'No reports yet. Your security team publishes them here.' : 'No reports yet.'"
+        :action-label="auth.isClient ? undefined : 'New report'" @action="showCreate = true" />
+      <AresEmptyState v-else-if="!processedReports.length" message="No reports match these filters."
+        action-label="Clear filters" action-icon="pi-filter-slash" @action="filterStatus = []" />
     </div>
 
     <!-- Create report dialog -->

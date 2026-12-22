@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AresErrorState from '@/components/AresErrorState.vue';
+import { toLoadError, type LoadError } from '@/utils/loadError';
 import { computed, onMounted, ref } from 'vue';
 import Button from 'primevue/button';
 import StatusCheckIcon from '@/components/StatusCheckIcon.vue';
@@ -14,6 +16,7 @@ import { confirmDialog } from '@/composables/useConfirmDialog';
 const toast = useToast();
 const items      = ref<ToolIntegration[]>([]);
 const loading    = ref(false);
+const loadError = ref<LoadError | null>(null);
 const showPicker = ref(false);
 const pickedType = ref('');
 const showForm   = ref(false);
@@ -64,9 +67,12 @@ const processedItems = computed(() => {
 
 async function load() {
   loading.value = true;
+  loadError.value = null;
   try {
     const res = await vdpIntegrationsApi.list();
     items.value = res.items;
+  } catch (e) {
+    loadError.value = toLoadError(e);
   } finally { loading.value = false; }
 }
 
@@ -123,17 +129,18 @@ onMounted(() => {
   <div>
     <div class="ares-page-header">
       <div>
-        <h2 class="ares-page-title">Bug Hunting Platforms</h2>
+        <h1 class="ares-page-title">Bug Hunting Platforms</h1>
         <p class="ares-page-subtitle">
           Connect Bug Bounty / Vulnerability Disclosure Programme platforms
           <template v-if="researcherFacingPlatforms.length">({{ researcherFacingPlatforms.map((p) => p.label).join(', ') }})</template>
           to enable automatic scope synchronisation in Bug Hunting projects.
         </p>
       </div>
-      <Button icon="pi pi-plus" text size="small" v-tooltip.top="'New integration'" @click="openCreate" />
+      <Button icon="pi pi-plus" label="New integration" @click="openCreate" />
     </div>
 
     <div v-if="loading" class="ares-table-empty">Loading…</div>
+    <AresErrorState v-else-if="loadError" :error="loadError" what="data sources" @retry="load" />
     <template v-else>
       <div class="ares-table-wrap">
         <table class="ares-table">
@@ -172,7 +179,7 @@ onMounted(() => {
             <tr v-for="i in processedItems" :key="i.id">
               <td>
                 <div style="font-weight:600;">{{ i.name }}</div>
-                <div v-if="i.status !== 'active'" style="font-size:0.72rem; color:var(--ares-text-muted);">
+                <div v-if="i.status !== 'active'" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">
                   {{ i.status }}
                 </div>
               </td>
@@ -194,9 +201,9 @@ onMounted(() => {
               <td>
                 <div style="display:flex; gap:0.4rem; justify-content:flex-end;">
                   <Button icon="pi pi-wifi" size="small" severity="secondary" text
-                    :loading="testingId === i.id" title="Test connection" @click="testConnection(i)" />
-                  <Button icon="pi pi-pencil" size="small" severity="secondary" text @click="openEdit(i)" />
-                  <Button icon="pi pi-trash" size="small" severity="danger" text @click="deleteIntegration(i)" />
+                    :loading="testingId === i.id" title="Test connection" @click="testConnection(i)" aria-label="Test connection" />
+                  <Button icon="pi pi-pencil" size="small" severity="secondary" text @click="openEdit(i)" aria-label="Edit" />
+                  <Button icon="pi pi-trash" size="small" severity="danger" text @click="deleteIntegration(i)" aria-label="Delete" />
                 </div>
               </td>
             </tr>

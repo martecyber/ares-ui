@@ -142,7 +142,7 @@ onMounted(load);
     <div v-if="loading" style="padding:2rem; color:var(--ares-text-muted);">Loading…</div>
     <template v-else-if="template">
       <div class="wf-editor__header">
-        <Button icon="pi pi-arrow-left" severity="secondary" text @click="router.back()" style="flex-shrink:0;" />
+        <Button icon="pi pi-arrow-left" severity="secondary" text @click="router.back()" style="flex-shrink:0;" aria-label="Back" />
 
         <div v-if="!editingTitle" class="title-row">
           <span class="wf-editor__name">{{ template.name }}</span>
@@ -154,9 +154,9 @@ onMounted(load);
           <InputText v-model="titleDraft" class="title-input"
             @keyup.enter="saveTitle" @keyup.escape="editingTitle = false" autofocus />
           <Button icon="pi pi-check" size="small" severity="success" text
-            :loading="savingTitle" @click="saveTitle" v-tooltip.top="'Save (Enter)'" />
+            :loading="savingTitle" @click="saveTitle" v-tooltip.top="'Save (Enter)'" aria-label="Save (Enter)" />
           <Button icon="pi pi-times" size="small" severity="secondary" text
-            :disabled="savingTitle" @click="editingTitle = false" v-tooltip.top="'Cancel (Esc)'" />
+            :disabled="savingTitle" @click="editingTitle = false" v-tooltip.top="'Cancel (Esc)'" aria-label="Cancel (Esc)" />
         </div>
 
         <AresBadge value="Template" severity="secondary" />

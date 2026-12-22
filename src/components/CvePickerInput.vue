@@ -68,7 +68,7 @@ function remove(cveId: string) {
       >
         <span class="entry-code">{{ e.cveId }}</span>
         <span class="entry-name">{{ (e.description ?? '').slice(0, 70) }}</span>
-        <i v-if="isSelected(e.cveId)" class="pi pi-check" style="color:var(--p-primary-500); font-size:0.75rem; flex-shrink:0;" />
+        <i v-if="isSelected(e.cveId)" class="pi pi-check" style="color:var(--ares-link); font-size:0.75rem; flex-shrink:0;" />
       </div>
     </div>
   </div>
@@ -78,11 +78,11 @@ function remove(cveId: string) {
 .selected-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.5rem; }
 .cve-chip {
   display: inline-flex; align-items: center; gap: 0.35rem;
-  font-family: monospace; font-size: 0.72rem; font-weight: 600;
+  font-family: monospace; font-size: max(var(--ares-min-text), 0.72rem); font-weight: 600;
   background: var(--ares-surface-raised); border: 1px solid var(--ares-border);
   border-radius: var(--ares-radius); padding: 0.15em 0.5em;
 }
-.cve-chip .pi { cursor: pointer; font-size: 0.65rem; color: var(--ares-text-muted); }
+.cve-chip .pi { cursor: pointer; font-size: max(var(--ares-min-text), 0.65rem); color: var(--ares-text-muted); }
 .cve-chip .pi:hover { color: var(--ares-error); }
 
 .results-list {

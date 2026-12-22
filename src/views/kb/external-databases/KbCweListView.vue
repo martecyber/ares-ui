@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
+import { useRowLink } from '@/composables/useRowLink';
+import AppPagination from '@/components/AppPagination.vue';
 import { ref, computed, onMounted, watch } from 'vue';
-import { useRouter } from 'vue-router';
 import { cweApi, type CweEntry, type SyncStats } from '@/api/kb';
 import KbSingleSyncDialog from '@/components/KbSingleSyncDialog.vue';
 import ColumnHeader from '@/components/ColumnHeader.vue';
@@ -12,7 +14,6 @@ import { useAuthStore } from '@/stores/auth';
 const auth = useAuthStore();
 const showSyncManager = ref(false);
 
-const router = useRouter();
 
 const entries = ref<CweEntry[]>([]);
 const stats = ref<SyncStats | null>(null);
@@ -35,10 +36,10 @@ const filterAbstraction = ref<string[]>([]);
 const page = ref(0);
 const totalPages = ref(0);
 const totalElements = ref(0);
-const pageSize = 50;
+const pageSize = usePageSize();
 
-function goDetail(e: CweEntry) {
-  router.push({ name: 'kb-cwe-detail', params: { cweId: e.cweId } });
+function detailRoute(e: CweEntry) {
+  return { name: 'kb-cwe-detail', params: { cweId: e.cweId } };
 }
 
 const types = ['Weakness', 'Category', 'View'];
@@ -58,13 +59,19 @@ const sortDir = ref<'asc' | 'desc'>('asc');
 
 const sortedEntries = computed(() => entries.value);
 
+useUrlState({ search: searchState, type: filterType, abstraction: filterAbstraction, likelihood: filterExploitRisk, sort: sortCol, dir: sortDir, page, size: pageSize });
+useScrollMemory(loading);
+const rowClick = useRowLink();
+function goPage(p: number) { page.value = p; load(); }
+function setPageSize(size: number) { pageSize.value = size; goPage(0); }
+
 async function load() {
   loading.value = true;
   err.value = null;
   try {
     const params = {
       page: page.value,
-      size: pageSize,
+      size: pageSize.value,
       q: searchState.value.mode === 'basic' && searchState.value.value ? searchState.value.value : undefined,
       aql: searchState.value.mode === 'aql' && searchState.value.value ? searchState.value.value : undefined,
       type: filterType.value.length ? filterType.value : undefined,
@@ -77,6 +84,8 @@ async function load() {
     entries.value = result.items;
     totalPages.value = result.totalPages;
     totalElements.value = result.total;
+    // a shared or restored link can point past the end
+    if (!result.items.length && page.value > 0 && result.totalPages > 0) return goPage(result.totalPages - 1);
   } catch {
     err.value = 'Failed to load CWE entries.';
   } finally {
@@ -123,11 +132,11 @@ onMounted(() => { load(); loadStats(); });
   <div>
     <div class="ares-page-header">
       <div>
-        <h2 class="ares-page-title">CWE</h2>
+        <h1 class="ares-page-title">CWE</h1>
         <p class="ares-page-subtitle">Common Weakness Enumeration — searchable database of software weaknesses.</p>
       </div>
       <div v-if="auth.isAdmin" style="display:flex; gap:0.5rem; align-self:center;">
-        <Button size="small" icon="pi pi-sync" text v-tooltip.top="'Sync'" @click="showSyncManager = true" />
+        <Button size="small" icon="pi pi-sync" text v-tooltip.top="'Sync'" @click="showSyncManager = true" aria-label="Sync" />
       </div>
     </div>
 
@@ -147,14 +156,14 @@ onMounted(() => { load(); loadStats(); });
 
     <!-- Filters -->
     <div style="margin-bottom:1rem;">
-      <QueryBar entity="cwe" placeholder="Search by name or description..." @search="onQuerySearch" />
+      <QueryBar entity="cwe" placeholder="Search by name or description..." :initial-search="searchState" @search="onQuerySearch" />
     </div>
 
     <p v-if="err" style="color:var(--ares-error);">{{ err }}</p>
     <AresLoadingState v-if="loading" />
 
     <div v-else class="ares-table-wrap">
-      <table class="ares-table">
+      <table class="ares-table ares-table--rows">
         <thead>
           <tr>
             <th style="width:90px;">
@@ -210,18 +219,18 @@ onMounted(() => { load(); loadStats(); });
           </tr>
         </thead>
         <tbody>
-          <tr v-for="e in sortedEntries" :key="e.id" class="clickable-row" @click="goDetail(e)">
-            <td><code style="font-size:0.75rem;">{{ e.code }}</code></td>
-            <td style="font-size:0.82rem;">{{ e.name }}</td>
-            <td><span class="ares-badge">{{ e.type }}</span></td>
-            <td><span class="ares-badge" style="opacity:0.7;">{{ e.abstraction ?? '—' }}</span></td>
-            <td>
+          <tr v-for="e in sortedEntries" :key="e.id" class="clickable-row" @click="rowClick($event, detailRoute(e))">
+            <td data-cell="meta"><RouterLink class="row-link" :to="detailRoute(e)"><code style="font-size:0.75rem;">{{ e.code }}</code></RouterLink></td>
+            <td data-cell="title" style="font-size:0.82rem;">{{ e.name }}</td>
+            <td data-cell="meta"><span class="ares-badge">{{ e.type }}</span></td>
+            <td data-cell="meta"><span class="ares-badge" style="opacity:0.7;">{{ e.abstraction ?? '—' }}</span></td>
+            <td data-cell="meta" data-label="Exploit risk">
               <span v-if="e.likelihoodOfExploit" :style="{ color: severityColor[e.likelihoodOfExploit] ?? 'inherit', fontSize: '0.78rem' }">
                 {{ e.likelihoodOfExploit }}
               </span>
               <span v-else style="color:var(--ares-text-muted); font-size:0.78rem;">—</span>
             </td>
-            <td>
+            <td data-cell="extra">
               <i class="pi pi-chevron-right" style="color:var(--ares-text-muted); font-size:0.75rem;" />
             </td>
           </tr>
@@ -235,11 +244,8 @@ onMounted(() => { load(); loadStats(); });
     </div>
 
     <!-- Pagination -->
-    <div v-if="totalPages > 1" style="display:flex; align-items:center; gap:0.75rem; margin-top:0.75rem; font-size:0.82rem;">
-      <Button text size="small" icon="pi pi-chevron-left" :disabled="page === 0" @click="prevPage" />
-      <span style="color:var(--ares-text-muted);">Page {{ page + 1 }} / {{ totalPages }} &nbsp;({{ totalElements.toLocaleString() }} total)</span>
-      <Button text size="small" icon="pi pi-chevron-right" :disabled="page >= totalPages - 1" @click="nextPage" />
-    </div>
+    <AppPagination :page="page" :total-pages="totalPages" :total="totalElements" :page-size="pageSize"
+      @prev="prevPage" @next="nextPage" @go="goPage" @update:page-size="setPageSize" />
 
   </div>
 

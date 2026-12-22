@@ -232,7 +232,7 @@ onMounted(async () => {
               style="width:100%;"
             />
           </div>
-          <Button icon="pi pi-times" severity="danger" text size="small" style="padding:0.25rem; margin-bottom:0.1rem;" @click="removeVariable(idx)" />
+          <Button icon="pi pi-times" severity="danger" text size="small" style="padding:0.25rem; margin-bottom:0.1rem;" @click="removeVariable(idx)" aria-label="Remove" />
         </div>
 
         <p v-if="!form.variables.length" style="font-size:0.8rem; color:var(--ares-text-muted); font-style:italic;">
@@ -269,18 +269,18 @@ onMounted(async () => {
               :value="form.priorityColors[sev]?.label ?? ''"
               :placeholder="severityToPriorityLabel(sev)"
               maxlength="30"
-              style="width:100%; font-size:0.72rem; text-align:center; padding:0.15rem 0.25rem; border-radius: var(--ares-radius); border:1px solid var(--ares-border); background:var(--ares-surface-raised); color:var(--ares-text);"
+              style="width:100%; font-size:max(var(--ares-min-text), 0.72rem); text-align:center; padding:0.15rem 0.25rem; border-radius: var(--ares-radius); border:1px solid var(--ares-border); background:var(--ares-surface-raised); color:var(--ares-text);"
               @input="(e) => { if (form.priorityColors[sev]) form.priorityColors[sev].label = (e.target as HTMLInputElement).value }"
             />
             <div style="display:flex; gap:0.25rem; align-items:center;">
               <div style="display:flex; flex-direction:column; align-items:center; gap:0.1rem;">
-                <span style="font-size:0.6rem; color:var(--ares-text-muted);">BG</span>
+                <span style="font-size:max(var(--ares-min-text), 0.6rem); color:var(--ares-text-muted);">BG</span>
                 <input type="color" :value="'#'+(form.priorityColors[sev]?.bgColor??'888888')"
                   style="width:22px; height:22px; border:none; cursor:pointer; background:none;"
                   @input="(e) => { if(form.priorityColors[sev]) form.priorityColors[sev].bgColor = (e.target as HTMLInputElement).value.replace('#','').toUpperCase() }" />
               </div>
               <div style="display:flex; flex-direction:column; align-items:center; gap:0.1rem;">
-                <span style="font-size:0.6rem; color:var(--ares-text-muted);">Text</span>
+                <span style="font-size:max(var(--ares-min-text), 0.6rem); color:var(--ares-text-muted);">Text</span>
                 <input type="color" :value="'#'+(form.priorityColors[sev]?.textColor??'FFFFFF')"
                   style="width:22px; height:22px; border:none; cursor:pointer; background:none;"
                   @input="(e) => { if(form.priorityColors[sev]) form.priorityColors[sev].textColor = (e.target as HTMLInputElement).value.replace('#','').toUpperCase() }" />

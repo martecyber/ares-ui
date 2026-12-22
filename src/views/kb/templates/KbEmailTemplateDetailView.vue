@@ -95,8 +95,9 @@ onMounted(load);
       <div class="ares-page-header" style="align-items:flex-start; margin-bottom:1.5rem;">
         <div style="display:flex; align-items:center; gap:0.75rem; flex:1; min-width:0;">
           <Button icon="pi pi-arrow-left" severity="secondary" text style="flex-shrink:0;"
-            @click="router.push({ name: 'kb-email-template-list' })" />
-          <InputText v-model="name" class="ares-page-title" style="font-size:1.25rem; font-weight:600; border:none; background:transparent; padding:0; flex:1;" />
+            @click="router.push({ name: 'kb-email-template-list' })" aria-label="Back" />
+          <h1 class="sr-only">{{ name }}</h1>
+          <InputText v-model="name" aria-label="Template name" class="ares-page-title" style="font-size:1.25rem; font-weight:600; border:none; background:transparent; padding:0; flex:1;" />
         </div>
         <div style="display:flex; align-items:center; gap:0.5rem; flex-shrink:0;">
           <span v-if="saved" style="font-size:0.8rem; color:var(--ares-success);">
@@ -110,7 +111,7 @@ onMounted(load);
       <div style="margin-bottom:1rem;">
         <label class="field-label">
           Subject template
-          <i class="pi pi-info-circle" style="font-size:0.7rem; opacity:0.6;"
+          <i class="pi pi-info-circle" style="font-size:max(var(--ares-min-text), 0.7rem); opacity:0.6;"
             v-tooltip.top="'Plain text — {{var}} placeholders and {{#name}}...{{/name}} repeat blocks resolved when the report is sent. See the Email report templates page in the docs for the full variable list.'" />
         </label>
         <InputText v-model="subjectTemplate" style="width:100%; font-family:monospace;"
@@ -121,7 +122,7 @@ onMounted(load);
            priorityColors, replacing the old platform-wide admin setting. -->
       <div class="ares-card" style="padding:0.85rem 1rem; margin-bottom:1.5rem;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
-          <span class="section-header-label">Severity colors</span>
+          <span class="section-header-label">Priority colors</span>
         </div>
         <p style="font-size:0.78rem; color:var(--ares-text-muted); margin:0 0 0.65rem;">
           <code>finding.severityLabel</code>/<code>finding.severityColor</code> for this template. Leave
@@ -138,10 +139,10 @@ onMounted(load);
               :value="priorityColors[sev]?.label ?? ''"
               :placeholder="severityToPriorityLabel(sev)"
               maxlength="30"
-              style="width:100%; font-size:0.72rem; text-align:center; padding:0.15rem 0.25rem; border-radius: var(--ares-radius); border:1px solid var(--ares-border); background:var(--ares-surface-raised); color:var(--ares-text);"
+              style="width:100%; font-size:max(var(--ares-min-text), 0.72rem); text-align:center; padding:0.15rem 0.25rem; border-radius: var(--ares-radius); border:1px solid var(--ares-border); background:var(--ares-surface-raised); color:var(--ares-text);"
               @input="(e) => { if (priorityColors[sev]) priorityColors[sev].label = (e.target as HTMLInputElement).value }"
             />
-            <input type="color" :value="priorityColors[sev]?.color ?? '#888888'"
+            <input type="color" :aria-label="`${severityToPriorityLabel(sev)} colour`" :value="priorityColors[sev]?.color ?? '#888888'"
               style="width:28px; height:28px; border:none; cursor:pointer; background:none;"
               @input="(e) => { if (priorityColors[sev]) priorityColors[sev].color = (e.target as HTMLInputElement).value }" />
           </div>
@@ -152,7 +153,7 @@ onMounted(load);
         <div class="ares-card-section-header">
           <span class="section-header-label">
             HTML body
-            <i class="pi pi-info-circle" style="font-size:0.7rem; opacity:0.6;"
+            <i class="pi pi-info-circle" style="font-size:max(var(--ares-min-text), 0.7rem); opacity:0.6;"
               v-tooltip.top="'Sanitized server-side on every save — script tags, event handlers and javascript: URLs are stripped. See the Email report templates page in the docs for the full variable list.'" />
           </span>
         </div>

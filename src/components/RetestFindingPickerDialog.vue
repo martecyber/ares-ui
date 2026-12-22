@@ -144,7 +144,7 @@ async function linkSelected() {
           :total-pages="totalPages"
           :total="total"
           @prev="page--"
-          @next="page++"
+          @next="page++" @go="page = $event"
         />
       </template>
 

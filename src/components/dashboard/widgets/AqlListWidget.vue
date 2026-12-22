@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { useRowLink } from '@/composables/useRowLink';
+import FindingStatusBadges from '@/components/FindingStatusBadges.vue';
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import type { DashboardLevel, DashboardWidgetDto, AqlListData } from '@/api/dashboards';
+import type { Finding } from '@/api/findings';
 import { dashboardEntityListRoute, dashboardEntityDetailRoute } from '@/utils/dashboardNavigation';
-import { statusLabel, statusSeverity } from '@/api/findings';
 import { detectionStatusLabel, detectionStatusSeverity } from '@/api/detections';
 import AresBadge from '@/components/AresBadge.vue';
 import SeverityTag from '@/components/SeverityTag.vue';
@@ -32,9 +34,10 @@ function rowTarget(row: Record<string, any>) {
   return dashboardEntityDetailRoute(entity.value, props.level, props.scopeId, props.orgId, row.id);
 }
 
-function goToRow(row: Record<string, any>) {
+const rowClick = useRowLink();
+function goToRow(event: MouseEvent, row: Record<string, any>) {
   const target = rowTarget(row);
-  if (target) router.push(target);
+  if (target) rowClick(event, target);
 }
 
 function goToList() {
@@ -53,7 +56,7 @@ function goToList() {
       <i class="pi pi-exclamation-triangle" /><span>Failed to load</span>
     </div>
     <div v-else class="widget-body">
-      <table class="ares-table ares-table--clickable">
+      <table class="ares-table ares-table--clickable ares-table--rows">
         <thead v-if="entity === 'finding'">
           <tr><th style="width:80px;">Code</th><th style="width:70px;">Priority</th><th>Title</th><th style="width:100px;">Status</th></tr>
         </thead>
@@ -61,35 +64,32 @@ function goToList() {
           <tr><th style="width:90px;">Type</th><th>Identifier</th><th style="width:90px;">Code</th></tr>
         </thead>
         <thead v-else-if="entity === 'detection'">
-          <tr><th style="width:70px;">Severity</th><th>Title</th><th style="width:110px;">Status</th><th style="width:120px;">Asset</th></tr>
+          <tr><th style="width:70px;">Priority</th><th>Title</th><th style="width:110px;">Status</th><th style="width:120px;">Asset</th></tr>
         </thead>
         <tbody>
           <template v-if="entity === 'finding'">
-            <tr v-for="row in items" :key="row.id" @click="goToRow(row)">
-              <td><code style="font-size:0.7rem; color:var(--ares-accent-muted);">{{ row.code ?? '—' }}</code></td>
-              <td style="text-align:center;"><SeverityTag :level="row.severity" scale="priority" /></td>
-              <td style="font-size:0.82rem;">{{ row.title }}</td>
-              <td>
-                <AresBadge v-if="row.isDraft" :value="statusLabel(row.statusName)" :severity="statusSeverity(row.statusName)" style="font-size:0.68rem;" />
-                <AresBadge v-else-if="row.remediationStatus"
-                  :value="row.remediationStatus === 'closed' ? 'Remediated' : 'Open'"
-                  :severity="row.remediationStatus === 'closed' ? 'success' : 'danger'" style="font-size:0.68rem;" />
+            <tr v-for="row in items" :key="row.id" @click="goToRow($event, row)">
+              <td data-cell="meta"><code style="font-size:max(var(--ares-min-text), 0.7rem); color:var(--ares-accent-muted);">{{ row.code ?? '—' }}</code></td>
+              <td data-cell="priority" style="text-align:center;"><SeverityTag :level="row.severity" scale="priority" /></td>
+              <td data-cell="title" style="font-size:0.82rem;"><RouterLink class="row-link" :to="rowTarget(row) ?? ''">{{ row.title }}</RouterLink></td>
+              <td data-cell="status">
+                <FindingStatusBadges :finding="row as Finding" />
               </td>
             </tr>
           </template>
           <template v-else-if="entity === 'asset'">
-            <tr v-for="row in items" :key="row.id" @click="goToRow(row)">
-              <td><span style="font-size:0.76rem; color:var(--ares-text-muted);">{{ row.type }}</span></td>
-              <td style="font-size:0.82rem;">{{ row.identifier }}</td>
-              <td><code style="font-size:0.7rem; color:var(--ares-accent-muted);">{{ row.code ?? '—' }}</code></td>
+            <tr v-for="row in items" :key="row.id" @click="goToRow($event, row)">
+              <td data-cell="meta"><span style="font-size:0.76rem; color:var(--ares-text-muted);">{{ row.type }}</span></td>
+              <td data-cell="title" style="font-size:0.82rem;"><RouterLink class="row-link" :to="rowTarget(row) ?? ''">{{ row.identifier }}</RouterLink></td>
+              <td data-cell="meta"><code style="font-size:max(var(--ares-min-text), 0.7rem); color:var(--ares-accent-muted);">{{ row.code ?? '—' }}</code></td>
             </tr>
           </template>
           <template v-else-if="entity === 'detection'">
-            <tr v-for="row in items" :key="row.id" @click="goToRow(row)">
-              <td style="text-align:center;"><SeverityTag :level="row.severity" short scale="priority" /></td>
-              <td style="font-size:0.82rem;">{{ row.title }}</td>
-              <td><AresBadge :value="detectionStatusLabel(row.status)" :severity="detectionStatusSeverity(row.status)" style="font-size:0.68rem;" /></td>
-              <td style="font-size:0.76rem; color:var(--ares-text-muted);">{{ row.assetIdentifier ?? '—' }}</td>
+            <tr v-for="row in items" :key="row.id" @click="goToRow($event, row)">
+              <td data-cell="priority" style="text-align:center;"><SeverityTag :level="row.severity" short scale="priority" /></td>
+              <td data-cell="title" style="font-size:0.82rem;"><RouterLink class="row-link" :to="rowTarget(row) ?? ''">{{ row.title }}</RouterLink></td>
+              <td data-cell="status"><AresBadge :value="detectionStatusLabel(row.status)" :severity="detectionStatusSeverity(row.status)" style="font-size:max(var(--ares-min-text), 0.68rem);" /></td>
+              <td data-cell="meta" style="font-size:0.76rem; color:var(--ares-text-muted);">{{ row.assetIdentifier ?? '—' }}</td>
             </tr>
           </template>
           <tr v-if="!items.length"><td :colspan="entity === 'finding' ? 4 : entity === 'detection' ? 4 : 3" class="ares-table-empty">Nothing to show.</td></tr>

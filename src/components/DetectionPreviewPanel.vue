@@ -95,7 +95,7 @@ const rawDataObj = computed<unknown>(() => {
 .dpp-tabs { margin-top: 0.25rem; }
 .dpp-tab-count {
   margin-left: 0.3rem;
-  font-size: 0.65rem;
+  font-size: max(var(--ares-min-text), 0.65rem);
   color: var(--ares-text-muted);
 }
 .dpp-tab-empty { font-size: 0.8rem; color: var(--ares-text-muted); padding: 0.5rem 0; }

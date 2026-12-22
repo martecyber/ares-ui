@@ -43,4 +43,5 @@ onMounted(async () => {
 
 <style scoped>
 .info-strip-widget { height: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
+@media (max-width: 767px) { .info-strip-widget { grid-template-columns: 1fr 1fr; } }
 </style>

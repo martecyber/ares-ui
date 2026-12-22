@@ -273,7 +273,7 @@ function close() { emit('update:visible', false); }
             <AresBadge :value="scoreDisplay(s)" :severity="scoreSeverity(s.score)" style="font-weight:700; font-size:1rem; padding:0.2rem 0.7rem; flex-shrink:0; margin-top:0.1rem; white-space:nowrap;" />
             <div style="flex:1; min-width:0;">
               <div style="font-size:0.82rem; font-weight:600;">{{ scoreTypeLabel(s) }}</div>
-              <div v-if="s.vector" style="font-family:monospace; font-size:0.7rem; color:var(--ares-text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:0.3rem;">{{ s.vector }}</div>
+              <div v-if="s.vector" style="font-family:monospace; font-size:max(var(--ares-min-text), 0.7rem); color:var(--ares-text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:0.3rem;">{{ s.vector }}</div>
               <input
                 v-model="s.comment"
                 type="text"
@@ -286,7 +286,7 @@ function close() { emit('update:visible', false); }
             <span v-if="s.ssvcPriorityEligible === false" class="ref-badge" title="For reference">R</span>
             <button v-else-if="!s.isDefault" type="button" class="default-btn" @click="setDefault(idx)">Set default</button>
             <span v-else class="default-badge">Default</span>
-            <Button icon="pi pi-trash" severity="secondary" text size="small" @click="removeScore(idx)" />
+            <Button icon="pi pi-trash" severity="secondary" text size="small" @click="removeScore(idx)" aria-label="Delete" />
           </div>
         </div>
       </div>
@@ -466,7 +466,7 @@ function close() { emit('update:visible', false); }
 }
 
 .default-btn {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 500;
   color: var(--ares-text-muted);
   background: none;
@@ -476,11 +476,11 @@ function close() { emit('update:visible', false); }
   cursor: pointer;
   white-space: nowrap;
 }
-.default-btn:hover { color: var(--p-primary-400); border-color: var(--p-primary-400); }
+.default-btn:hover { color: var(--ares-link); border-color: var(--p-primary-400); }
 .default-badge {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 600;
-  color: var(--p-primary-400);
+  color: var(--ares-link);
   border: 1px solid color-mix(in srgb, var(--p-primary-500) 40%, transparent);
   border-radius: var(--ares-radius);
   padding: 0.1rem 0.45rem;
@@ -493,7 +493,7 @@ function close() { emit('update:visible', false); }
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   font-weight: 700;
   color: var(--ares-text-muted);
   border: 1px solid var(--ares-border);
@@ -569,7 +569,7 @@ function close() { emit('update:visible', false); }
   color: var(--ares-text-muted) !important;
 }
 :deep(.p-tabview-tablist-item-active .p-tabview-tab-header) {
-  color: var(--p-primary-400) !important;
+  color: var(--ares-link) !important;
 }
 :deep(.p-tabview-tablist-item.p-disabled .p-tabview-tab-header) {
   color: var(--ares-text-muted) !important;
@@ -608,33 +608,33 @@ function close() { emit('update:visible', false); }
   color: var(--ares-text-muted);
 }
 .score-classification {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 700;
-  color: var(--p-primary-400);
+  color: var(--ares-link);
   border: 1px solid color-mix(in srgb, var(--p-primary-500) 40%, transparent);
   border-radius: var(--ares-radius);
   padding: 0.1rem 0.45rem;
   white-space: nowrap;
 }
 .score-breakdown {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 600;
   color: var(--ares-text-muted);
   white-space: nowrap;
 }
 .score-vector {
   font-family: monospace;
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   color: var(--ares-text-muted);
   word-break: break-all;
   flex: 1;
 }
 
 /* Severity colours */
-.sev-critical { color: #ef4444; }
-.sev-high     { color: #f97316; }
-.sev-medium   { color: #ca8a04; }
-.sev-low      { color: #16a34a; }
+.sev-critical { color: var(--ares-tone-red); }
+.sev-high     { color: var(--ares-tone-orange); }
+.sev-medium   { color: var(--ares-tone-amber); }
+.sev-low      { color: var(--ares-tone-green); }
 .sev-info     { color: #6b7280; }
 
 /* Metric grid */
@@ -665,12 +665,12 @@ function close() { emit('update:visible', false); }
   border-radius: 50%;
   border: 1px solid var(--ares-text-muted);
   color: var(--ares-text-muted);
-  font-size: 0.62rem;
+  font-size: max(var(--ares-min-text), 0.62rem);
   font-weight: 700;
   cursor: help;
   flex-shrink: 0;
 }
-.metric-help:hover { border-color: var(--p-primary-400); color: var(--p-primary-400); }
+.metric-help:hover { border-color: var(--p-primary-400); color: var(--ares-link); }
 .metric-btns { display: flex; gap: 0.3rem; flex-wrap: wrap; }
 .metric-btn {
   font-size: 0.75rem;
@@ -683,11 +683,11 @@ function close() { emit('update:visible', false); }
   transition: border-color 0.1s, background 0.1s, color 0.1s;
   color: var(--ares-text-2);
 }
-.metric-btn:hover { border-color: var(--p-primary-400); color: var(--p-primary-400); }
+.metric-btn:hover { border-color: var(--p-primary-400); color: var(--ares-link); }
 .metric-btn--active {
   border-color: var(--p-primary-500);
   background: color-mix(in srgb, var(--p-primary-500) 14%, transparent);
-  color: var(--p-primary-300);
+  color: var(--ares-link);
   font-weight: 700;
 }
 </style>

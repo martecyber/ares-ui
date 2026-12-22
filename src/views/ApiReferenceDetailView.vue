@@ -74,4 +74,7 @@ function download() {
 .api-reference__swagger { background: #fff; border-radius: var(--ares-radius); color-scheme: light; }
 .api-reference__swagger:empty { display: none; }
 .api-reference__swagger :deep(.information-container) { display: none; }
+@media (max-width: 767px) {
+  .api-reference__header { flex-direction: column; }
+}
 </style>

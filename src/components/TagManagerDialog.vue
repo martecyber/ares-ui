@@ -135,14 +135,14 @@ async function deleteTag(tag: Tag) {
           <template v-if="editingId === tag.id">
             <input type="color" v-model="editColor" style="width:2.2rem; height:2.2rem; padding:0; border:1px solid var(--ares-border); border-radius: var(--ares-radius); background:none; cursor:pointer;" />
             <InputText v-model="editName" style="flex:1;" @keyup.enter="saveEdit(tag.id)" @keyup.escape="cancelEdit" autofocus />
-            <Button icon="pi pi-check" size="small" severity="success" text :loading="saving" @click="saveEdit(tag.id)" />
-            <Button icon="pi pi-times" size="small" severity="secondary" text @click="cancelEdit" />
+            <Button icon="pi pi-check" size="small" severity="success" text :loading="saving" @click="saveEdit(tag.id)" aria-label="Confirm" />
+            <Button icon="pi pi-times" size="small" severity="secondary" text @click="cancelEdit" aria-label="Remove" />
           </template>
           <template v-else>
             <TagBadge :name="tag.name" :color="tag.color" />
             <span style="flex:1;"></span>
-            <Button icon="pi pi-pencil" size="small" severity="secondary" text @click="startEdit(tag)" />
-            <Button icon="pi pi-trash" size="small" severity="danger" text @click="deleteTag(tag)" />
+            <Button icon="pi pi-pencil" size="small" severity="secondary" text @click="startEdit(tag)" aria-label="Edit" />
+            <Button icon="pi pi-trash" size="small" severity="danger" text @click="deleteTag(tag)" aria-label="Delete" />
           </template>
         </div>
         <p v-if="!tags.length" style="font-size:0.82rem; color:var(--ares-text-muted); margin:0.5rem 0;">

@@ -108,7 +108,7 @@ function displayValue(v: unknown): string {
   color: var(--ares-text-1);
 }
 .jv-group-header:hover { background: var(--ares-surface-2); }
-.jv-group-header .pi { font-size: 0.65rem; color: var(--ares-text-muted); flex-shrink: 0; }
+.jv-group-header .pi { font-size: max(var(--ares-min-text), 0.65rem); color: var(--ares-text-muted); flex-shrink: 0; }
 
 .jv-group-body { padding: 0.15rem 0.55rem 0.5rem 1.25rem; }
 
@@ -132,7 +132,7 @@ function displayValue(v: unknown): string {
 }
 .jv-key--index { color: var(--ares-text-muted); font-weight: 400; font-style: italic; min-width: 0; }
 
-.jv-count { color: var(--ares-text-muted); font-size: 0.72rem; }
+.jv-count { color: var(--ares-text-muted); font-size: max(var(--ares-min-text), 0.72rem); }
 
 .jv-empty { color: var(--ares-text-muted); font-style: italic; font-size: 0.75rem; margin: 0.2rem 0; }
 
@@ -155,12 +155,12 @@ function displayValue(v: unknown): string {
   height: 1.15rem;
   padding: 0 0.25rem;
   border-radius: 4px;
-  font-size: 0.62rem;
+  font-size: max(var(--ares-min-text), 0.62rem);
   font-weight: 700;
   letter-spacing: 0.01em;
 }
-.jv-badge--string { color: #4ade80; background: rgba(74, 222, 128, 0.18); }
-.jv-badge--number { color: #60a5fa; background: rgba(96, 165, 250, 0.2); }
+.jv-badge--string { color: var(--ares-tone-green); background: rgba(74, 222, 128, 0.18); }
+.jv-badge--number { color: var(--ares-tone-blue); background: rgba(96, 165, 250, 0.2); }
 .jv-badge--boolean { color: #f0b429; background: rgba(240, 180, 41, 0.22); }
 .jv-badge--null { color: var(--ares-text-muted); background: var(--ares-surface-2); }
 .jv-badge--object { color: #c4b5fd; background: rgba(167, 139, 250, 0.2); }
@@ -168,8 +168,8 @@ function displayValue(v: unknown): string {
 
 /* Dark palette above reads fine on this app's default dark surfaces; light theme needs the
    deeper/more saturated shades for contrast on a near-white background. */
-[data-theme="light"] .jv-badge--string { color: #16a34a; }
-[data-theme="light"] .jv-badge--number { color: #2563eb; }
+[data-theme="light"] .jv-badge--string { color: var(--ares-tone-green); }
+[data-theme="light"] .jv-badge--number { color: var(--ares-tone-blue); }
 [data-theme="light"] .jv-badge--boolean { color: #b45309; }
 [data-theme="light"] .jv-badge--object { color: #6d28d9; }
 [data-theme="light"] .jv-badge--array { color: #4338ca; }

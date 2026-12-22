@@ -1,10 +1,12 @@
 import { useAuthStore } from '@/stores/auth';
-import { computed, ref, watch } from 'vue';
+import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
+import { computed, ref, watch, type Ref } from 'vue';
 import {
   assetsApi, ASSET_TYPE_LABELS,
   HOST_SUBTYPES, HOST_SUBTYPE_LABELS, INTERFACE_TYPES, INTERFACE_TYPE_LABELS,
   type Asset, type AssetRelationship, type ServiceVisibilityState, type ServiceHostInfo,
 } from '@/api/assets';
+import { toLoadError, type LoadError } from '@/utils/loadError';
 
 // ── Identifier helpers (SERVICE identifiers are "ip:port/proto") ──────────────
 
@@ -100,9 +102,10 @@ export interface AssetListConfig {
   extraServerSortCols?: string[];
   /** Used by the "3rd Party" toggle. */
   isThirdParty: (a: Asset) => boolean;
+  /** View-owned filters to keep in the URL along with the list's own. */
+  extraUrlState?: Record<string, Ref<any>>;
 }
 
-const PAGE_SIZE = 50;
 const BASE_SERVER_SORT_COLS = ['identifier', 'type', 'code', 'createdAt'];
 
 export function useAssetList(config: AssetListConfig) {
@@ -111,6 +114,7 @@ export function useAssetList(config: AssetListConfig) {
   // ── List + filters ─────────────────────────────────────────────────────────
   const items      = ref<Asset[]>([]);
   const loading    = ref(true);
+  const loadError  = ref<LoadError | null>(null);
   const page       = ref(0);
   const totalPages = ref(0);
   const total      = ref(0);
@@ -143,6 +147,7 @@ export function useAssetList(config: AssetListConfig) {
 
   async function loadList() {
     loading.value = true;
+    loadError.value = null;
     try {
       const search = searchState.value;
       const res = await assetsApi.list({
@@ -157,11 +162,13 @@ export function useAssetList(config: AssetListConfig) {
         sortBy:  sortCol.value ?? undefined,
         sortDir: sortDir.value ?? undefined,
         page: page.value,
-        size: PAGE_SIZE,
+        size: pageSize.value,
       });
       items.value      = res.items;
       total.value      = res.total;
       totalPages.value = res.totalPages;
+      // a shared or restored link can point past the end
+      if (!res.items.length && page.value > 0) page.value = Math.max(0, res.totalPages - 1);
 
       const svcIds = res.items.filter((a) => a.type === 'service').map((a) => a.id);
       // which tools saw a service, and on which host, is for staff
@@ -178,6 +185,9 @@ export function useAssetList(config: AssetListConfig) {
         aggregateVisibility.value = {};
         serviceHosts.value        = {};
       }
+    } catch (e) {
+      loadError.value = toLoadError(e);
+      items.value = [];
     } finally {
       loading.value = false;
     }
@@ -211,7 +221,17 @@ export function useAssetList(config: AssetListConfig) {
     if (serverSortCols.has(col) || !dir) reloadFromFirstPage();
   }
 
+  const pageSize = usePageSize();
+  // restored from the URL before the watchers below exist, so restoring doesn't reset the page
+  useUrlState({
+    view: viewMode, type: typeFilter, search: searchState, sort: sortCol, dir: sortDir,
+    kind: filterType, protocol: filterProtocol, visibility: filterVisibility, subtype: filterSubtype,
+    thirdParty: showThirdParty, page, size: pageSize, ...config.extraUrlState,
+  });
+  useScrollMemory(loading);
+
   watch(page, loadList);
+  watch(pageSize, reloadFromFirstPage);
   watch([filterType, filterProtocol, filterVisibility], reloadFromFirstPage);
 
   function sortValue(a: Asset, col: string): string | number {
@@ -280,6 +300,7 @@ export function useAssetList(config: AssetListConfig) {
   const graphAssets        = ref<Asset[]>([]);
   const graphRelationships = ref<AssetRelationship[]>([]);
   const graphLoading       = ref(false);
+  const graphError         = ref<LoadError | null>(null);
   const graphLoadCount     = ref(0);
   const graphLoadTotal     = ref(0);
 
@@ -288,6 +309,7 @@ export function useAssetList(config: AssetListConfig) {
     graphLoadCount.value = 0;
     graphLoadTotal.value = 0;
     graphAssets.value    = [];
+    graphError.value     = null;
     try {
       // Relationships first so edges are ready when the first batch of nodes appears.
       graphRelationships.value = await config.loadRelationships();
@@ -298,6 +320,9 @@ export function useAssetList(config: AssetListConfig) {
         graphAssets.value    = [...graphAssets.value, ...batch];
         if (firstPage) { firstPage = false; graphLoading.value = false; }
       });
+    } catch (e) {
+      graphError.value = toLoadError(e);
+      graphAssets.value = []; // a partial graph must not pass for the whole one; reopening it reloads
     } finally {
       graphLoading.value = false;
     }
@@ -307,6 +332,8 @@ export function useAssetList(config: AssetListConfig) {
     viewMode.value = mode;
     if (mode === 'graph' && graphAssets.value.length === 0) await loadGraph();
   }
+
+  if (viewMode.value === 'graph') loadGraph();
 
   /** Drops assets (and their edges) from both list and graph state after a delete/hide. */
   function removeLocally(ids: Iterable<number>) {
@@ -377,7 +404,7 @@ export function useAssetList(config: AssetListConfig) {
 
   return {
     viewMode, switchMode,
-    items, loading, page, totalPages, total, typeCounts, allCount,
+    items, loading, loadError, pageSize, page, totalPages, total, typeCounts, allCount,
     typeFilter, searchState, sortCol, sortDir,
     filterType, filterProtocol, filterVisibility, filterSubtype, showThirdParty,
     typeFilterOptions, aggregateVisibility, serviceHosts, isServiceFilter, showSubtypeColumn,
@@ -385,7 +412,7 @@ export function useAssetList(config: AssetListConfig) {
     loadList, loadTypeCounts, refreshAll, setType, onSearch, onSort,
     selectedIds, selectedAssets, allVisibleSelected, canMergeSelection,
     toggleSelect, toggleSelectAll, clearSelection,
-    graphAssets, graphRelationships, graphLoading, graphLoadCount, graphLoadTotal, loadGraph,
+    graphAssets, graphRelationships, graphLoading, graphError, graphLoadCount, graphLoadTotal, loadGraph,
     removeLocally, removeRelationshipLocally,
     showMergeDialog, mergeSource, mergeTarget, openMerge, openSelectionMerge, onMerged,
     showLinkDialog, linkSource, linkTarget, openLink, onLinked,

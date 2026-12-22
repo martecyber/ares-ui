@@ -146,7 +146,12 @@ async function reopenProject() {
 }
 
 const form = ref({ name: '', startDate: null as Date | null, endDate: null as Date | null, iterationCadence: null as string | null, autoAdvanceIterations: false, clientsCanViewDetections: false });
-const canSave = computed(() => !!form.value.name.trim());
+const datesInverted = computed(() => {
+  const { startDate, endDate } = form.value;
+  // monitoring projects have no end date field, so there is nothing for the user to correct
+  return !isMonitor.value && !!startDate && !!endDate && endDate < startDate;
+});
+const canSave = computed(() => !!form.value.name.trim() && !datesInverted.value);
 
 function parseDateStr(s: string | null | undefined): Date | null {
   if (!s) return null;
@@ -282,7 +287,7 @@ onMounted(load);
   <div>
     <div class="ares-page-header">
       <div>
-        <h2 class="ares-page-title">Settings</h2>
+        <h1 class="ares-page-title">Settings</h1>
         <p v-if="project" class="ares-page-subtitle">{{ project.name }}</p>
       </div>
     </div>
@@ -307,7 +312,8 @@ onMounted(load);
               </div>
               <div v-if="!isMonitor" class="form-field">
                 <label>End date</label>
-                <DatePicker v-model="form.endDate" date-format="yy-mm-dd" placeholder="yyyy-mm-dd" :first-day-of-week="1" append-to="body" class="w-full" />
+                <DatePicker v-model="form.endDate" date-format="yy-mm-dd" placeholder="yyyy-mm-dd" :first-day-of-week="1" append-to="body" class="w-full" :invalid="datesInverted" />
+                <small v-if="datesInverted" role="alert" style="color:var(--ares-error);">The end date is before the start date.</small>
               </div>
               <div v-if="isMonitor" class="form-field">
                 <label>Iteration cadence</label>
@@ -331,7 +337,7 @@ onMounted(load);
                 <span v-else style="font-size:0.8rem; color:var(--ares-text-muted);">—</span>
               </div>
               <div v-if="iterationInfo.awaitingApproval" style="display:flex; align-items:center; gap:0.75rem; padding-top:0.5rem; border-top:1px solid color-mix(in srgb, var(--p-amber-500) 30%, transparent);">
-                <i class="pi pi-exclamation-triangle" style="color:var(--p-amber-500);" />
+                <i class="pi pi-exclamation-triangle" style="color:var(--ares-tone-amber);" />
                 <span style="font-size:0.85rem; flex:1;">
                   New iteration available: <AresBadge :value="iterationInfo.pendingIterationLabel!" severity="warn" style="font-size:0.85rem;" />
                   — new findings are still being reported under {{ iterationInfo.currentIterationLabel }}.
@@ -386,7 +392,7 @@ onMounted(load);
                           :disabled="iterationSaving === it.label"
                           @update:model-value="(v: any) => saveIterationDate(it.label, 'actualEnd', v instanceof Date ? v : null)"
                         />
-                        <span v-else-if="it.status === 'extended'" style="font-size:0.78rem; color:var(--p-amber-500);">
+                        <span v-else-if="it.status === 'extended'" style="font-size:0.78rem; color:var(--ares-tone-amber);">
                           {{ it.effectiveEnd }} (sliding)
                         </span>
                         <span v-else style="color:var(--ares-text-muted);">—</span>
@@ -408,7 +414,7 @@ onMounted(load);
 
             <!-- Danger zone -->
             <div class="danger-zone">
-              <div style="font-size:0.78rem; font-weight:600; color:var(--p-red-400); margin-bottom:0.5rem;">Danger zone</div>
+              <div style="font-size:0.78rem; font-weight:600; color:var(--ares-tone-red); margin-bottom:0.5rem;">Danger zone</div>
 
               <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; padding-bottom:0.85rem; margin-bottom:0.85rem; border-bottom:1px solid color-mix(in srgb, var(--p-red-500) 25%, transparent);">
                 <span v-if="project?.status !== 'completed'" style="font-size:0.8rem; color:var(--ares-text-muted);">Mark this project as complete. It stops counting toward active work.</span>
@@ -468,7 +474,7 @@ onMounted(load);
                 <div style="font-weight:600; font-size:0.9rem;">{{ currentLead.userDisplayName }}</div>
                 <div style="font-size:0.75rem; color:var(--ares-text-muted);">{{ currentLead.userEmail }}</div>
               </div>
-              <span style="font-size:0.67rem; color:var(--ares-text-muted);">since {{ currentLead.addedAt.slice(0, 10) }}</span>
+              <span style="font-size:max(var(--ares-min-text), 0.67rem); color:var(--ares-text-muted);">since {{ currentLead.addedAt.slice(0, 10) }}</span>
               <Button v-if="auth.isAdmin" label="Change" icon="pi pi-refresh" text size="small" :loading="leadSaving" @click="showLeaderPicker = true" />
             </div>
 
@@ -496,8 +502,8 @@ onMounted(load);
                   <div style="font-weight:500; font-size:0.875rem;">{{ m.userDisplayName }}</div>
                   <div style="font-size:0.75rem; color:var(--ares-text-muted);">{{ m.userEmail }}</div>
                 </div>
-                <span style="font-size:0.67rem; color:var(--ares-text-muted);">since {{ m.addedAt.slice(0, 10) }}</span>
-                <Button v-if="auth.isAdmin" icon="pi pi-times" text severity="danger" size="small" @click="removeOperator(m.userId)" />
+                <span style="font-size:max(var(--ares-min-text), 0.67rem); color:var(--ares-text-muted);">since {{ m.addedAt.slice(0, 10) }}</span>
+                <Button v-if="auth.isAdmin" icon="pi pi-times" text severity="danger" size="small" @click="removeOperator(m.userId)" aria-label="Remove" />
               </div>
               <div v-if="!operators.length" class="team-empty-slot">No operators assigned.</div>
             </div>
@@ -587,7 +593,7 @@ onMounted(load);
 .iter-table th {
   text-align: left;
   font-weight: 600;
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--ares-text-muted);

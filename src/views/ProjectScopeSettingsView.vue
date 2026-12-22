@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { confirmDialog } from '@/composables/useConfirmDialog';
 import { projectIdFromRef } from '@/api/project-refs';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -102,6 +103,15 @@ async function removeEntry(entryId: number) {
 }
 
 async function deriveAssets() {
+  const n = inScopeEntries.value.length;
+  const ok = await confirmDialog({
+    header: 'Derive assets',
+    message: `Create assets from the ${n} in-scope entr${n === 1 ? 'y' : 'ies'}? Assets that already exist are matched, not duplicated.`,
+    acceptLabel: 'Derive assets',
+    acceptSeverity: 'primary',
+    acceptIcon: 'pi pi-sync',
+  });
+  if (!ok) return;
   deriving.value = true;
   try {
     const result = await projectsApi.deriveAssets(project.value!.id);
@@ -138,20 +148,22 @@ onMounted(() => {
   <Toast />
     <div class="ares-page-header" style="margin-bottom:1.25rem;">
       <div>
-        <h2 class="ares-page-title">Scope</h2>
+        <h1 class="ares-page-title">Scope</h1>
         <p class="ares-page-subtitle">Targets and boundaries for this project.</p>
       </div>
       <div style="display:flex; gap:0.5rem;">
         <Button
+          label="Derive assets"
           icon="pi pi-sync"
           text
           size="small"
           severity="secondary"
           :loading="deriving"
-          v-tooltip.left="'Derive assets — create assets from in-scope entries'"
+          :disabled="!inScopeEntries.length"
+          v-tooltip.left="'Create assets from in-scope entries'"
           @click="deriveAssets"
         />
-        <Button icon="pi pi-plus" text size="small" v-tooltip.top="'Add entry'" @click="showDialog = true" />
+        <Button icon="pi pi-plus" label="Add entry" @click="showDialog = true" />
       </div>
     </div>
 
@@ -185,8 +197,7 @@ onMounted(() => {
                 <Button
                   v-if="!isImported(s.source)"
                   icon="pi pi-trash" severity="danger" text size="small"
-                  @click="removeEntry(s.id)"
-                />
+                  @click="removeEntry(s.id)" aria-label="Delete" />
                 <span
                   v-else
                   class="inline-logo"
@@ -230,8 +241,7 @@ onMounted(() => {
                 <Button
                   v-if="!isImported(s.source)"
                   icon="pi pi-trash" severity="danger" text size="small"
-                  @click="removeEntry(s.id)"
-                />
+                  @click="removeEntry(s.id)" aria-label="Delete" />
                 <span
                   v-else
                   class="inline-logo"
@@ -277,7 +287,7 @@ onMounted(() => {
 <style scoped>
 .scope-hint {
   margin: 0.3rem 0 0;
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   color: var(--ares-text-muted);
 }
 </style>

@@ -179,7 +179,7 @@ function apply() {
                   <div style="display:flex; align-items:center; gap:0.5rem; flex:1; min-width:0;">
                     <span class="entry-code">{{ e.code }}</span>
                     <span class="entry-name">{{ e.name }}</span>
-                    <i v-if="isLinked('cwe', e.id)" class="pi pi-check" style="color:var(--p-primary-500); font-size:0.75rem;" />
+                    <i v-if="isLinked('cwe', e.id)" class="pi pi-check" style="color:var(--ares-link); font-size:0.75rem;" />
                   </div>
                 </div>
               </div>
@@ -215,7 +215,7 @@ function apply() {
                   <div style="display:flex; align-items:center; gap:0.5rem; flex:1; min-width:0;">
                     <span class="entry-code">CAPEC-{{ e.capecId }}</span>
                     <span class="entry-name">{{ e.name }}</span>
-                    <i v-if="isLinked('capec', e.id)" class="pi pi-check" style="color:var(--p-primary-500); font-size:0.75rem;" />
+                    <i v-if="isLinked('capec', e.id)" class="pi pi-check" style="color:var(--ares-link); font-size:0.75rem;" />
                   </div>
                 </div>
               </div>
@@ -251,7 +251,7 @@ function apply() {
                   <div style="display:flex; align-items:center; gap:0.5rem; flex:1; min-width:0;">
                     <span class="entry-code">{{ e.attackId }}</span>
                     <span class="entry-name">{{ e.name }}</span>
-                    <i v-if="isLinked('attack', e.id)" class="pi pi-check" style="color:var(--p-primary-500); font-size:0.75rem;" />
+                    <i v-if="isLinked('attack', e.id)" class="pi pi-check" style="color:var(--ares-link); font-size:0.75rem;" />
                   </div>
                 </div>
               </div>
@@ -286,8 +286,8 @@ function apply() {
                   @click="owaspPreview = e">
                   <div style="display:flex; align-items:center; gap:0.5rem; flex:1; min-width:0;">
                     <span class="entry-code">{{ e.owaspId }}</span>
-                    <span class="entry-name">{{ e.name }} <span style="font-size:0.7rem; opacity:0.5;">({{ e.year }})</span></span>
-                    <i v-if="isLinked('owasp', e.id)" class="pi pi-check" style="color:var(--p-primary-500); font-size:0.75rem;" />
+                    <span class="entry-name">{{ e.name }} <span style="font-size:max(var(--ares-min-text), 0.7rem); opacity:0.5;">({{ e.year }})</span></span>
+                    <i v-if="isLinked('owasp', e.id)" class="pi pi-check" style="color:var(--ares-link); font-size:0.75rem;" />
                   </div>
                 </div>
               </div>
@@ -324,7 +324,7 @@ function apply() {
                   <div style="display:flex; align-items:center; gap:0.5rem; flex:1; min-width:0;">
                     <span class="entry-code">{{ e.cveId }}</span>
                     <span v-if="e.severity" class="entry-name">{{ e.severity }}</span>
-                    <i v-if="isLinked('cve', e.id)" class="pi pi-check" style="color:var(--p-primary-500); font-size:0.75rem;" />
+                    <i v-if="isLinked('cve', e.id)" class="pi pi-check" style="color:var(--ares-link); font-size:0.75rem;" />
                   </div>
                 </div>
               </div>
@@ -364,7 +364,7 @@ function apply() {
   background: var(--ares-surface-raised);
 }
 .chips-label {
-  font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+  font-size: max(var(--ares-min-text), 0.72rem); font-weight: 700; text-transform: uppercase;
   letter-spacing: 0.05em; color: var(--ares-text-muted);
   white-space: nowrap; padding-top: 0.2rem;
 }
@@ -375,8 +375,8 @@ function apply() {
   font-size: 0.78rem; max-width: 280px;
 }
 .ref-chip-cat {
-  font-size: 0.62rem; font-weight: 700; letter-spacing: 0.04em;
-  text-transform: uppercase; color: var(--p-primary-400);
+  font-size: max(var(--ares-min-text), 0.62rem); font-weight: 700; letter-spacing: 0.04em;
+  text-transform: uppercase; color: var(--ares-link);
   background: color-mix(in srgb, var(--p-primary-500) 12%, transparent);
   padding: 0.05rem 0.3rem; border-radius: var(--ares-radius);
 }
@@ -384,7 +384,7 @@ function apply() {
   background: none; border: none; cursor: pointer;
   color: var(--ares-text-muted); font-size: 1rem; line-height: 1; padding: 0;
 }
-.ref-chip-x:hover { color: var(--p-red-400); }
+.ref-chip-x:hover { color: var(--ares-tone-red); }
 .tab-body {
   display: flex; height: 360px; overflow: hidden;
 }

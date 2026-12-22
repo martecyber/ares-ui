@@ -126,7 +126,7 @@ async function createAndAssign() {
             @click="toggle(tag)"
           >
             <TagBadge :name="tag.name" :color="tag.color" />
-            <i v-if="isAssigned(tag.id)" class="pi pi-check" style="font-size:0.65rem;" />
+            <i v-if="isAssigned(tag.id)" class="pi pi-check" style="font-size:max(var(--ares-min-text), 0.65rem);" />
           </button>
           <p v-if="!orgTags.length" style="font-size:0.82rem; color:var(--ares-text-muted); margin:0;">
             {{ platform ? 'No platform tags yet — create one below.' : 'No tags in this organization yet — create one below.' }}

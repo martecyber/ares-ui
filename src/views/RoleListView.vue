@@ -173,10 +173,10 @@ function roleColor(code: string) {
   <div>
     <div class="ares-page-header">
       <div>
-        <h2 class="ares-page-title">Roles</h2>
+        <h1 class="ares-page-title">Roles</h1>
         <p class="ares-page-subtitle">Platform roles and their assigned permissions.</p>
       </div>
-      <Button icon="pi pi-plus" text v-tooltip.top="'New role'" @click="openCreateDialog" />
+      <Button icon="pi pi-plus" label="New role" @click="openCreateDialog" />
     </div>
 
     <p v-if="err" style="color:var(--ares-error); margin-bottom:1rem;">{{ err }}</p>
@@ -191,13 +191,13 @@ function roleColor(code: string) {
         <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:1rem;">
           <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
             <AresBadge :value="role.name" :severity="roleColor(role.code)" />
-            <code style="font-size:0.72rem; color:var(--ares-text-muted); background:var(--ares-bg); padding:0.1rem 0.35rem; border-radius: var(--ares-radius); border:1px solid var(--ares-border);">{{ role.code }}</code>
-            <span v-if="role.system" style="font-size:0.65rem; color:var(--ares-text-muted); font-style:italic;">system</span>
+            <code style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); background:var(--ares-bg); padding:0.1rem 0.35rem; border-radius: var(--ares-radius); border:1px solid var(--ares-border);">{{ role.code }}</code>
+            <span v-if="role.system" style="font-size:max(var(--ares-min-text), 0.65rem); color:var(--ares-text-muted); font-style:italic;">system</span>
             <span v-if="role.description" style="font-size:0.78rem; color:var(--ares-text-muted);">— {{ role.description }}</span>
           </div>
           <div style="display:flex; gap:0.25rem; flex-shrink:0;">
-            <Button icon="pi pi-key" text size="small" severity="secondary" title="Manage permissions" @click="openEditDialog(role)" />
-            <Button v-if="!role.system" icon="pi pi-trash" text size="small" severity="danger" @click="deleteRole(role)" />
+            <Button icon="pi pi-key" text size="small" severity="secondary" title="Manage permissions" @click="openEditDialog(role)" aria-label="Manage permissions" />
+            <Button v-if="!role.system" icon="pi pi-trash" text size="small" severity="danger" @click="deleteRole(role)" aria-label="Delete" />
           </div>
         </div>
 
@@ -205,7 +205,7 @@ function roleColor(code: string) {
           <span
             v-for="code in role.permissionCodes"
             :key="code"
-            style="font-size:0.67rem; padding:0.15rem 0.45rem; border-radius: var(--ares-radius);
+            style="font-size:max(var(--ares-min-text), 0.67rem); padding:0.15rem 0.45rem; border-radius: var(--ares-radius);
                    background:color-mix(in srgb, var(--ares-accent-bg) 12%, var(--ares-surface));
                    border:1px solid color-mix(in srgb, var(--ares-accent-bg) 35%, transparent);
                    color:var(--ares-text-muted); font-family:monospace;"
@@ -223,7 +223,7 @@ function roleColor(code: string) {
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
           <div class="form-field">
-            <label>Code * <span style="font-size:0.7rem; color:var(--ares-text-muted);">(UPPERCASE_SNAKE)</span></label>
+            <label>Code * <span style="font-size:max(var(--ares-min-text), 0.7rem); color:var(--ares-text-muted);">(UPPERCASE_SNAKE)</span></label>
             <InputText
               :value="createForm.code"
               placeholder="e.g. AUDITOR"
@@ -260,17 +260,17 @@ function roleColor(code: string) {
                   background: createSelectedPermIds.has(perm.id) ? 'var(--ares-accent-bg)' : 'transparent',
                   display:'flex', alignItems:'center', justifyContent:'center',
                 }">
-                  <i v-if="createSelectedPermIds.has(perm.id)" class="pi pi-check" style="font-size:0.6rem; color:#fff;" />
+                  <i v-if="createSelectedPermIds.has(perm.id)" class="pi pi-check" style="font-size:max(var(--ares-min-text), 0.6rem); color:#fff;" />
                 </div>
               </div>
               <div>
                 <div style="font-size:0.78rem; font-family:monospace; line-height:1.3;">{{ perm.code }}</div>
-                <div v-if="perm.description" style="font-size:0.68rem; color:var(--ares-text-muted);">{{ perm.description }}</div>
+                <div v-if="perm.description" style="font-size:max(var(--ares-min-text), 0.68rem); color:var(--ares-text-muted);">{{ perm.description }}</div>
               </div>
             </div>
             <div v-if="!allPermissions.length" style="padding:0.5rem 0.7rem; font-size:0.78rem; color:var(--ares-text-muted);">No permissions available.</div>
           </div>
-          <span style="font-size:0.72rem; color:var(--ares-text-muted);">{{ createSelectedPermIds.size }} selected</span>
+          <span style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">{{ createSelectedPermIds.size }} selected</span>
         </div>
 
         <Message v-if="createErr" severity="error" :closable="false">{{ createErr }}</Message>
@@ -293,14 +293,14 @@ function roleColor(code: string) {
       <div v-if="selectedRole" style="display:flex; flex-direction:column; gap:1rem; padding-top:0.5rem;">
 
         <div>
-          <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--ares-text-muted); margin-bottom:0.5rem;">
+          <div style="font-size:max(var(--ares-min-text), 0.72rem); font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--ares-text-muted); margin-bottom:0.5rem;">
             Assigned permissions
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:0.35rem; min-height:2.25rem; padding:0.6rem; border:1px solid var(--ares-border); border-radius:var(--ares-radius); background:var(--ares-bg);">
             <span
               v-for="code in selectedRole.permissionCodes"
               :key="code"
-              style="display:inline-flex; align-items:center; gap:0.35rem; font-size:0.72rem; padding:0.2rem 0.5rem; border-radius: var(--ares-radius);
+              style="display:inline-flex; align-items:center; gap:0.35rem; font-size:max(var(--ares-min-text), 0.72rem); padding:0.2rem 0.5rem; border-radius: var(--ares-radius);
                      background:color-mix(in srgb, var(--ares-accent-bg) 12%, var(--ares-surface));
                      border:1px solid color-mix(in srgb, var(--ares-accent-bg) 35%, transparent);
                      color:var(--ares-text); font-family:monospace;"
@@ -311,14 +311,14 @@ function roleColor(code: string) {
                 style="background:none; border:none; cursor:pointer; padding:0; display:flex; align-items:center; color:var(--ares-text-muted); line-height:1;"
                 :disabled="editSaving"
                 @click="removePermission(code)"
-              ><i class="pi pi-times" style="font-size:0.6rem;" /></button>
+              ><i class="pi pi-times" style="font-size:max(var(--ares-min-text), 0.6rem);" /></button>
             </span>
             <span v-if="!selectedRole.permissionCodes.length" style="font-size:0.75rem; color:var(--ares-text-muted); font-style:italic; align-self:center;">None assigned.</span>
           </div>
         </div>
 
         <div>
-          <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--ares-text-muted); margin-bottom:0.5rem;">
+          <div style="font-size:max(var(--ares-min-text), 0.72rem); font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--ares-text-muted); margin-bottom:0.5rem;">
             Add permission
           </div>
           <div style="display:flex; gap:0.5rem;">
@@ -335,11 +335,11 @@ function roleColor(code: string) {
               <template #option="{ option }">
                 <div>
                   <div style="font-size:0.8rem; font-family:monospace;">{{ option.label }}</div>
-                  <div v-if="option.description" style="font-size:0.67rem; color:var(--ares-text-muted);">{{ option.description }}</div>
+                  <div v-if="option.description" style="font-size:max(var(--ares-min-text), 0.67rem); color:var(--ares-text-muted);">{{ option.description }}</div>
                 </div>
               </template>
             </Select>
-            <Button icon="pi pi-plus" :loading="editSaving" :disabled="!addPermId" @click="addPermission" />
+            <Button icon="pi pi-plus" :loading="editSaving" :disabled="!addPermId" @click="addPermission" aria-label="Add" />
           </div>
         </div>
 

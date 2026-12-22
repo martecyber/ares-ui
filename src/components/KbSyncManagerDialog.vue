@@ -435,7 +435,7 @@ async function vcFull() {
   color: var(--ares-text-2);
 }
 .sync-row-sub {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 400;
   color: var(--ares-text-muted);
   margin-left: 0.35rem;

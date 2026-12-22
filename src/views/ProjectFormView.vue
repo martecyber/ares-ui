@@ -88,8 +88,8 @@ onMounted(async () => {
 <template>
   <div style="max-width:560px;">
     <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1.5rem;">
-      <Button icon="pi pi-arrow-left" severity="secondary" text @click="router.back()" />
-      <h2 class="ares-page-title">New project</h2>
+      <Button icon="pi pi-arrow-left" severity="secondary" text @click="router.back()" aria-label="Back" />
+      <h1 class="ares-page-title">New project</h1>
     </div>
 
     <form @submit.prevent="submit" style="display:flex; flex-direction:column; gap:1rem;">

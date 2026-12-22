@@ -43,10 +43,10 @@ async function submit() {
 
 <template>
   <div class="max-w-2xl">
-    <h2 class="text-2xl font-semibold mb-1">New organization</h2>
-    <p class="text-sm text-zinc-500 mb-6">Create a new organization.</p>
+    <h1 class="ares-page-title">New organization</h1>
+    <p class="ares-page-subtitle mb-6">Create a new organization.</p>
 
-    <form @submit.prevent="submit" class="space-y-4 bg-white dark:bg-zinc-900 p-6 rounded-lg border border-zinc-200 dark:border-zinc-800">
+    <form @submit.prevent="submit" class="ares-card space-y-4" style="padding:1.5rem;">
       <div>
         <label class="block text-sm mb-1" for="name">Name *</label>
         <InputText id="name" v-model="name" class="w-full" required maxlength="120" />
@@ -55,7 +55,7 @@ async function submit() {
       <div>
         <label class="block text-sm mb-1" for="slug">Slug *</label>
         <InputText id="slug" v-model="slug" class="w-full" required pattern="^[a-z0-9][a-z0-9-]{1,62}$" @input="slugTouched = true" />
-        <p class="text-xs text-zinc-500 mt-1">URL-safe identifier (lowercase, hyphens). Auto-generated from name.</p>
+        <p class="ares-page-subtitle text-xs mt-1">URL-safe identifier (lowercase, hyphens). Auto-generated from name.</p>
       </div>
 
       <Message v-if="err" severity="error" :closable="false">{{ err }}</Message>

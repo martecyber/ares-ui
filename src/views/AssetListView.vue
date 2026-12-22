@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AresErrorState from '@/components/AresErrorState.vue';
 import { byId } from '@/api/entity-refs';
 import { orgIdFromSlug, orgSlug } from '@/api/org-refs';
 import { computed, onMounted, ref } from 'vue';
@@ -39,9 +40,9 @@ const list = useAssetList({
   isThirdParty: (a) => !!a.thirdParty,
 });
 const {
-  viewMode, switchMode, loading, page, totalPages, total, typeFilter,
+  viewMode, switchMode, loading, loadError, pageSize, page, totalPages, total, typeFilter,
   selectedIds, canMergeSelection, clearSelection, openSelectionMerge,
-  graphAssets, graphRelationships, graphLoading, graphLoadCount, graphLoadTotal,
+  graphAssets, graphRelationships, graphLoading, graphError, graphLoadCount, graphLoadTotal,
   showMergeDialog, mergeSource, mergeTarget, openMerge, onMerged,
   showLinkDialog, linkSource, linkTarget, openLink, onLinked,
   loadList, loadTypeCounts, refreshAll, removeLocally, removeRelationshipLocally,
@@ -141,22 +142,26 @@ onMounted(() => Promise.all([loadList(), loadTypeCounts()]));
   <div>
     <div class="ares-page-header" style="margin-bottom:1.25rem;">
       <div>
-        <h2 class="ares-page-title">Assets</h2>
+        <h1 class="ares-page-title">Assets</h1>
         <p class="ares-page-subtitle">{{ context.org?.name ?? '' }} — attack surface inventory.</p>
       </div>
       <div style="display:flex; align-items:center; gap:0.5rem;">
         <!-- Clients get a view-only graph (relationships between assets they can see) -->
         <AssetViewToggle :mode="viewMode" @change="switchMode" />
         <template v-if="!auth.isClient">
-          <Button icon="pi pi-tag" text size="small" severity="secondary" v-tooltip.top="'Manage tags'" @click="showTagManager = true" />
-          <Button icon="pi pi-plus" text size="small" v-tooltip.top="'New asset'" @click="showAddDialog = true" />
+          <Button icon="pi pi-tag" text size="small" severity="secondary" v-tooltip.top="'Manage tags'" @click="showTagManager = true" aria-label="Manage tags" />
+          <Button icon="pi pi-plus" label="New asset" @click="showAddDialog = true" />
         </template>
       </div>
     </div>
 
     <AssetListFilters v-if="viewMode === 'list'" :list="list" :organization-id="orgId" />
 
-    <AssetGraphLoader v-if="viewMode === 'graph'" :loading="graphLoading" :loaded="graphLoadCount" :total="graphLoadTotal">
+    <AresErrorState v-if="viewMode === 'graph' && graphError" :error="graphError" what="assets" @retry="list.loadGraph()" />
+
+    <AresErrorState v-else-if="viewMode === 'list' && loadError && !loading" :error="loadError" what="assets" @retry="list.loadList()" />
+
+    <AssetGraphLoader v-else-if="viewMode === 'graph'" :loading="graphLoading" :loaded="graphLoadCount" :total="graphLoadTotal">
       <AssetGraph
         :assets="graphAssets"
         :relationships="graphRelationships"
@@ -184,10 +189,10 @@ onMounted(() => Promise.all([loadList(), loadTypeCounts()]));
           :empty-text="`No assets${typeFilter ? ' of type ' + (ASSET_TYPE_LABELS[typeFilter] ?? typeFilter) : ''}.`"
         >
           <template #row-action="{ asset }">
-            <Button icon="pi pi-trash" text severity="danger" size="small" @click="confirmDelete(asset)" />
+            <Button icon="pi pi-trash" text severity="danger" size="small" @click="confirmDelete(asset)" aria-label="Delete" />
           </template>
         </AssetListTable>
-        <AppPagination :page="page" :total-pages="totalPages" :total="total" @prev="page--" @next="page++" />
+        <AppPagination :page="page" :total-pages="totalPages" :total="total" @prev="page--" @next="page++" @go="page = $event" :page-size="pageSize" @update:page-size="pageSize = $event" />
       </template>
     </template>
 
@@ -227,9 +232,9 @@ onMounted(() => Promise.all([loadList(), loadTypeCounts()]));
           </label>
           <div class="orphan-list">
             <div v-for="o in orphanPageItems" :key="o.id" class="orphan-item">
-              <i :class="'pi ' + (ASSET_TYPE_ICONS[o.type] ?? 'pi-circle')" style="font-size:0.72rem; color:var(--ares-text-muted); flex-shrink:0;" />
+              <i :class="'pi ' + (ASSET_TYPE_ICONS[o.type] ?? 'pi-circle')" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); flex-shrink:0;" />
               <span class="orphan-item__id">{{ o.identifier }}</span>
-              <span style="font-size:0.72rem; color:var(--ares-text-muted); flex-shrink:0;">{{ ASSET_TYPE_LABELS[o.type] ?? o.type }}</span>
+              <span style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); flex-shrink:0;">{{ ASSET_TYPE_LABELS[o.type] ?? o.type }}</span>
             </div>
           </div>
           <div v-if="orphanTotalPages > 1" class="orphan-pager">

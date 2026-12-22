@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useRowLink } from '@/composables/useRowLink';
 import { byId } from '@/api/entity-refs';
 import { projectRef, projectIdFromRef } from '@/api/project-refs';
 import { orgIdFromSlug, orgSlug } from '@/api/org-refs';
@@ -352,9 +353,14 @@ function openEscalateModal() {
   showEscalate.value = true;
 }
 
-function goToFinding(findingId: number | null) {
-  if (!findingId || !orgId.value || !projectId.value) return;
-  router.push({ name: 'organization-project-finding-detail', params: { orgSlug: orgSlug(orgId.value), projectRef: projectRef(projectId.value), findingRef: byId(findingId) } });
+const rowClick = useRowLink();
+function findingRoute(findingId: number | null) {
+  if (!findingId || !orgId.value || !projectId.value) return null;
+  return { name: 'organization-project-finding-detail', params: { orgSlug: orgSlug(orgId.value), projectRef: projectRef(projectId.value), findingRef: byId(findingId) } };
+}
+function openFinding(e: MouseEvent, findingId: number | null) {
+  const to = findingRoute(findingId);
+  if (to) rowClick(e, to);
 }
 
 function goToAsset() {
@@ -384,10 +390,10 @@ onMounted(load);
       <!-- Header -->
       <div class="ares-page-header" style="align-items:flex-start; margin-bottom:1.5rem;">
         <div style="display:flex; align-items:center; gap:0.75rem;">
-          <Button icon="pi pi-arrow-left" severity="secondary" text @click="router.back()" />
+          <Button icon="pi pi-arrow-left" severity="secondary" text @click="router.back()" aria-label="Back" />
           <div style="display:flex; align-items:center; gap:0.55rem;">
             <SourceBadge v-if="detection.sourceType" :source="detection.sourceType" />
-            <h2 class="ares-page-title" style="margin:0;">{{ detection.title }}</h2>
+            <h1 class="ares-page-title" style="margin:0;">{{ detection.title }}</h1>
           </div>
         </div>
         <div style="display:flex; align-items:center; gap:0.5rem;">
@@ -442,7 +448,7 @@ onMounted(load);
               </div>
               <span v-if="asset.code" style="font-family:monospace; font-size:0.75rem; color:var(--ares-text-muted);">{{ asset.code }}</span>
               <AresBadge :value="ASSET_TYPE_LABELS[asset.type] ?? asset.type.toUpperCase()" severity="secondary" />
-              <Button v-if="orgId" icon="pi pi-arrow-right" severity="secondary" text size="small" @click="goToAsset" />
+              <Button v-if="orgId" icon="pi pi-arrow-right" severity="secondary" text size="small" aria-label="Open asset" @click="goToAsset" />
             </div>
             <p v-else style="font-size:0.82rem; color:var(--ares-text-muted); padding:0.85rem 1rem; margin:0;">
               No detected asset linked.
@@ -493,7 +499,7 @@ onMounted(load);
               :total-pages="affectedTotalPages"
               :total="detection.affectedAssets.length"
               @prev="affectedPage--"
-              @next="affectedPage++"
+              @next="affectedPage++" @go="affectedPage = $event"
             />
           </div>
         </div>
@@ -530,7 +536,7 @@ onMounted(load);
                 >
                   <img v-if="badgeIconSrc(pluginBadge.tool)" :src="badgeIconSrc(pluginBadge.tool)" class="plugin-badge-icon" />
                   <span>{{ pluginBadge.label }}</span>
-                  <i v-if="pluginBadge.href" class="pi pi-external-link" style="font-size:0.58rem; opacity:0.7;" />
+                  <i v-if="pluginBadge.href" class="pi pi-external-link" style="font-size:max(var(--ares-min-text), 0.58rem); opacity:0.7;" />
                 </component>
                 <span v-else-if="detection.sourceTemplateId" style="font-family:monospace; font-size:0.8rem; color:var(--ares-text-muted);">{{ detection.sourceTemplateId }}</span>
                 <span v-else style="color:var(--ares-text-muted);">—</span>
@@ -544,8 +550,7 @@ onMounted(load);
                   icon="pi pi-arrow-right"
                   text rounded size="small"
                   v-tooltip.top="'Change status'"
-                  @click="openStatusDialog"
-                />
+                  @click="openStatusDialog" aria-label="Change status" />
               </dd>
 
               <dt>Tags</dt>
@@ -560,8 +565,7 @@ onMounted(load);
                     severity="secondary"
                     v-tooltip="'Edit tags'"
                     style="width:1.6rem; height:1.6rem; padding:0;"
-                    @click="showTagEditor = true"
-                  />
+                    @click="showTagEditor = true" aria-label="Edit tags" />
                 </div>
               </dd>
 
@@ -603,9 +607,9 @@ onMounted(load);
             </tr>
           </thead>
           <tbody>
-            <tr v-for="a in affections" :key="a.affectionId" class="esc-aff-row" @click="goToFinding(a.findingId)">
+            <tr v-for="a in affections" :key="a.affectionId" class="esc-aff-row" @click="openFinding($event, a.findingId)">
               <td style="font-family:monospace; font-size:0.75rem; color:var(--ares-text-muted); white-space:nowrap;">{{ a.affectionCode }}</td>
-              <td style="font-size:0.85rem; font-weight:600;">{{ a.affectionTitle ?? 'Untitled affection' }}</td>
+              <td style="font-size:0.85rem; font-weight:600;"><RouterLink class="row-link" :to="findingRoute(a.findingId) ?? ''">{{ a.affectionTitle ?? 'Untitled affection' }}</RouterLink></td>
               <td class="esc-desc-cell">{{ stripHtml(a.affectionDescription) || '—' }}</td>
               <td><SeverityTag v-if="a.findingSeverity" :level="a.findingSeverity" scale="priority" /><span v-else>—</span></td>
               <td><AresBadge v-if="a.findingStatusName" :value="statusLabel(a.findingStatusName)" :severity="statusSeverity(a.findingStatusName)" /><span v-else>—</span></td>
@@ -636,35 +640,30 @@ onMounted(load);
               icon="pi pi-code"
               :text="rawViewMode !== 'tree'" :severity="rawViewMode === 'tree' ? undefined : 'secondary'"
               rounded size="small"
-              v-tooltip.top="'Code view'" @click="rawViewMode = 'tree'"
-            />
+              v-tooltip.top="'Code view'" @click="rawViewMode = 'tree'" aria-label="Code view" />
             <Button
               icon="pi pi-th-large"
               :text="rawViewMode !== 'visual'" :severity="rawViewMode === 'visual' ? undefined : 'secondary'"
               rounded size="small"
-              v-tooltip.top="'Visual view'" @click="rawViewMode = 'visual'"
-            />
+              v-tooltip.top="'Visual view'" @click="rawViewMode = 'visual'" aria-label="Visual view" />
             <span class="raw-data-actions-sep" />
             <Button
               :icon="rawCopied ? 'pi pi-check' : 'pi pi-copy'"
               severity="secondary" text rounded size="small"
               v-tooltip.top="rawCopied ? 'Copied' : 'Copy JSON'"
-              @click="copyRawJson"
-            />
+              @click="copyRawJson" :aria-label="rawCopied ? 'Copied' : 'Copy JSON'" />
             <Button
               :icon="rawExpanded ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
               severity="secondary" text rounded size="small"
               v-tooltip.top="'Collapse'"
-              @click="rawExpanded = false"
-            />
+              @click="rawExpanded = false" aria-label="Collapse" />
           </div>
           <Button
             v-else
             icon="pi pi-chevron-down"
             severity="secondary" text rounded size="small"
             v-tooltip.top="'Expand'"
-            @click="rawExpanded = true"
-          />
+            @click="rawExpanded = true" aria-label="Expand" />
         </div>
         <div v-if="rawExpanded" style="margin:0.85rem 1rem;">
           <JsonViewer :value="rawDataObj" :raw-text="parsedRaw" :mode="rawViewMode" />
@@ -697,7 +696,7 @@ onMounted(load);
           :total-pages="historyTotalPages"
           :total="historyTotal"
           @prev="changeHistoryPage(-1)"
-          @next="changeHistoryPage(1)"
+          @next="changeHistoryPage(1)" @go="loadHistory(detection.id, $event)"
         />
       </div>
     </template>
@@ -777,7 +776,7 @@ onMounted(load);
   gap: 0.35rem;
   padding: 0.25rem 0.6rem;
   border-radius: var(--ares-radius);
-  font-size: 0.74rem;
+  font-size: max(var(--ares-min-text), 0.74rem);
   font-weight: 600;
   font-family: monospace;
   text-decoration: none;
@@ -795,12 +794,12 @@ span.plugin-badge { cursor: default; }
 .plugin-badge--qualys {
   background: color-mix(in srgb, #ef4444 18%, transparent);
   border-color: color-mix(in srgb, #ef4444 45%, transparent);
-  color: #fca5a5;
+  color: var(--ares-tone-red);
 }
 .plugin-badge--tenable {
   background: color-mix(in srgb, #3b82f6 18%, transparent);
   border-color: color-mix(in srgb, #3b82f6 45%, transparent);
-  color: #93c5fd;
+  color: var(--ares-tone-blue);
 }
 .plugin-badge--nuclei {
   background: #0a0a0a;
@@ -874,7 +873,7 @@ span.plugin-badge { cursor: default; }
   border-radius: var(--ares-radius);
   background: var(--ares-surface-raised);
   border: 1px solid var(--ares-border);
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   font-weight: 600;
   color: var(--ares-text-muted);
   line-height: 1;
@@ -898,12 +897,12 @@ span.plugin-badge { cursor: default; }
   cursor: pointer;
   font-family: monospace;
   font-size: 0.82rem;
-  color: var(--p-primary-400);
+  color: var(--ares-link);
   padding: 0;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.aff-id-link:hover { color: var(--p-primary-300); }
+.aff-id-link:hover { color: var(--ares-link); }
 .aff-remove-btn {
   background: none;
   border: none;
@@ -913,7 +912,7 @@ span.plugin-badge { cursor: default; }
   line-height: 1;
   padding: 0;
 }
-.aff-remove-btn:hover { color: #ef4444; }
+.aff-remove-btn:hover { color: var(--ares-tone-red); }
 
 /* ── Escalated-to table ──────────────────────────────────────────── */
 .esc-aff-row {
@@ -976,5 +975,5 @@ span.plugin-badge { cursor: default; }
   flex-shrink: 0;
 }
 .history-actor { font-size: 0.75rem; color: var(--ares-text-2); }
-.history-date { font-size: 0.7rem; color: var(--ares-text-muted); font-family: monospace; }
+.history-date { font-size: max(var(--ares-min-text), 0.7rem); color: var(--ares-text-muted); font-family: monospace; }
 </style>

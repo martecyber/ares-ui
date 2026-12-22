@@ -142,14 +142,14 @@ function labelize(key: string): string {
   margin-top: 0.5rem;
   padding-top: 0.5rem;
   border-top: 1px solid var(--ares-border);
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--ares-text-muted);
 }
 .tool-chip {
   display: inline-block;
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   font-family: monospace;
   padding: 1px 6px;
   border-radius: var(--ares-radius);
@@ -163,16 +163,16 @@ function labelize(key: string): string {
   display: inline-flex;
   align-items: center;
   width: fit-content;
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 600;
   padding: 2px 8px;
   border-radius: var(--ares-radius);
   letter-spacing: 0.02em;
   white-space: nowrap;
 }
-.task-badge--completed { background: color-mix(in srgb, #4ade80 12%, transparent); color: #4ade80; }
-.task-badge--running   { background: color-mix(in srgb, #60a5fa 12%, transparent); color: #60a5fa; }
-.task-badge--failed    { background: color-mix(in srgb, #f87171 12%, transparent); color: #f87171; }
+.task-badge--completed { background: color-mix(in srgb, #4ade80 12%, transparent); color: var(--ares-tone-green); }
+.task-badge--running   { background: color-mix(in srgb, #60a5fa 12%, transparent); color: var(--ares-tone-blue); }
+.task-badge--failed    { background: color-mix(in srgb, #f87171 12%, transparent); color: var(--ares-tone-red); }
 .task-badge--cancelled { background: color-mix(in srgb, var(--ares-text-muted) 10%, transparent); color: var(--ares-text-muted); }
 .task-badge--pending   { background: color-mix(in srgb, var(--ares-text-muted) 10%, transparent); color: var(--ares-text-muted); }
 </style>

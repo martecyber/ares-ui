@@ -131,11 +131,11 @@ function toggle(id: number) {
 
     <div v-for="s in samples" :key="s.id" class="sample-row">
       <div class="sample-head" @click="toggle(s.id)">
-        <i :class="expanded.has(s.id) ? 'pi pi-chevron-down' : 'pi pi-chevron-right'" style="font-size:0.7rem;" />
+        <i :class="expanded.has(s.id) ? 'pi pi-chevron-down' : 'pi pi-chevron-right'" style="font-size:max(var(--ares-min-text), 0.7rem);" />
         <span class="sample-label">{{ s.label || 'Untitled pair' }}</span>
         <span style="flex:1;" />
-        <Button v-if="!props.readonly" icon="pi pi-pencil" text size="small" @click.stop="openEdit(s)" />
-        <Button v-if="!props.readonly" icon="pi pi-trash" text severity="danger" size="small" @click.stop="remove(s)" />
+        <Button v-if="!props.readonly" icon="pi pi-pencil" text size="small" @click.stop="openEdit(s)" aria-label="Edit" />
+        <Button v-if="!props.readonly" icon="pi pi-trash" text severity="danger" size="small" @click.stop="remove(s)" aria-label="Delete" />
       </div>
       <div v-if="expanded.has(s.id)" class="sample-body">
         <div class="reqresp">
@@ -196,7 +196,7 @@ function toggle(id: number) {
   border-radius: var(--ares-radius);
   background: var(--ares-surface-raised);
   border: 1px solid var(--ares-border);
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   font-weight: 600;
   color: var(--ares-text-muted);
   line-height: 1;
@@ -211,7 +211,7 @@ function toggle(id: number) {
 .sample-body { padding: 0.5rem 0.9rem 0.9rem; }
 .reqresp { display: flex; gap: 0.75rem; }
 .reqresp-col { flex: 1; min-width: 0; }
-.reqresp-label { font-size: 0.72rem; font-weight: 600; color: var(--ares-text-muted); margin-bottom: 0.3rem; }
+.reqresp-label { font-size: max(var(--ares-min-text), 0.72rem); font-weight: 600; color: var(--ares-text-muted); margin-bottom: 0.3rem; }
 .reqresp-col pre {
   margin: 0; padding: 0.6rem; background: var(--ares-surface-2);
   border-radius: var(--ares-radius); font-size: 0.78rem; white-space: pre-wrap; word-break: break-all;

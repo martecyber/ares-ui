@@ -370,3 +370,11 @@ export function applyAqlSuggestion(text: string, suggestion: AqlSuggestion): { t
   const newText = text.slice(0, suggestion.replaceFrom) + suggestion.insertText + text.slice(suggestion.replaceTo);
   return { text: newText, cursor: suggestion.cursorAfter };
 }
+
+/**
+ * Whether Tab should take the highlighted suggestion instead of moving on. Only while there is something to
+ * complete — a half-typed word, or a suggestion picked with the arrows — so it can't hold focus in the field.
+ */
+export function tabAcceptsSuggestion(textBeforeCursor: string, shiftKey: boolean, arrowed: boolean): boolean {
+  return !shiftKey && (arrowed || /[\w.{"']$/.test(textBeforeCursor));
+}

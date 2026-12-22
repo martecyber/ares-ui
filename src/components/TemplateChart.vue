@@ -125,7 +125,7 @@ onUnmounted(() => { chart?.destroy(); });
   gap: 0.4rem;
 }
 .tpl-chart-label {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
 import { computed, onMounted, ref, watch } from 'vue';
 import { usersApi, type UserSummary } from '@/api/users';
 import Button from 'primevue/button';
@@ -14,7 +15,7 @@ import { confirmDialog } from '@/composables/useConfirmDialog';
 
 const toast = useToast();
 
-const PAGE_SIZE = 50;
+const pageSize = usePageSize();
 const items = ref<UserSummary[]>([]);
 const loading = ref(true);
 const err = ref<string | null>(null);
@@ -71,14 +72,18 @@ const processedItems = computed(() => {
   return data;
 });
 
+
+useUrlState({ status: filterStatus, role: filterRole, sort: sortCol, dir: sortDir, page, size: pageSize });
+useScrollMemory(loading);
 watch(filterStatus, () => { page.value = 0; });
 watch(filterRole, () => { page.value = 0; });
+watch(pageSize, () => { if (page.value === 0) load(); else page.value = 0; });
 
 async function load() {
   loading.value = true;
   err.value = null;
   try {
-    const res = await usersApi.list({ page: page.value, size: PAGE_SIZE });
+    const res = await usersApi.list({ page: page.value, size: pageSize.value });
     items.value = res.items;
     total.value = res.total;
     totalPages.value = res.totalPages;
@@ -210,10 +215,10 @@ async function doResetPassword() {
     <Toast />
     <div class="ares-page-header">
       <div>
-        <h2 class="ares-page-title">Users</h2>
+        <h1 class="ares-page-title">Users</h1>
         <p class="ares-page-subtitle">MSSP operators and administrators.</p>
       </div>
-      <Button icon="pi pi-plus" text v-tooltip.top="'New user'" @click="openCreate" />
+      <Button icon="pi pi-plus" label="New user" @click="openCreate" />
     </div>
 
     <p v-if="err" style="color:var(--ares-error); margin-bottom:1rem;">{{ err }}</p>
@@ -273,10 +278,10 @@ async function doResetPassword() {
               <td data-label="Created">{{ new Date(user.createdAt).toLocaleDateString() }}</td>
               <td data-actions>
                 <div style="display:flex; gap:0.25rem;">
-                  <Button icon="pi pi-pencil" text size="small" severity="secondary" v-tooltip.left="'Edit'" @click="openEdit(user)" />
-                  <Button icon="pi pi-lock" text size="small" severity="secondary" v-tooltip.left="'Reset password'" @click="openResetPassword(user)" />
-                  <Button v-if="user.status !== 'deleted'" icon="pi pi-trash" text size="small" severity="danger" v-tooltip.left="'Mark as deleted'" @click="deleteUser(user)" />
-                  <Button v-if="user.status === 'deleted'" icon="pi pi-ban" text size="small" severity="danger" v-tooltip.left="'Eliminar permanentemente'" @click="openHardDelete(user)" style="color:var(--p-red-600);" />
+                  <Button icon="pi pi-pencil" text size="small" severity="secondary" v-tooltip.left="'Edit'" @click="openEdit(user)" aria-label="Edit" />
+                  <Button icon="pi pi-lock" text size="small" severity="secondary" v-tooltip.left="'Reset password'" @click="openResetPassword(user)" aria-label="Reset password" />
+                  <Button v-if="user.status !== 'deleted'" icon="pi pi-trash" text size="small" severity="danger" v-tooltip.left="'Mark as deleted'" @click="deleteUser(user)" aria-label="Mark as deleted" />
+                  <Button v-if="user.status === 'deleted'" icon="pi pi-ban" text size="small" severity="danger" v-tooltip.left="'Eliminar permanentemente'" @click="openHardDelete(user)" style="color:var(--ares-tone-red);" aria-label="Eliminar permanentemente" />
                 </div>
               </td>
             </tr>
@@ -286,7 +291,7 @@ async function doResetPassword() {
           </tbody>
         </table>
       </div>
-      <AppPagination :page="page" :total-pages="totalPages" :total="total" @prev="page--" @next="page++" />
+      <AppPagination :page="page" :total-pages="totalPages" :total="total" @prev="page--" @next="page++" @go="page = $event" :page-size="pageSize" @update:page-size="pageSize = $event" />
     </template>
 
     <UserDialog
@@ -344,7 +349,7 @@ async function doResetPassword() {
     >
       <div style="display:flex; flex-direction:column; gap:1rem;">
         <div style="display:flex; gap:0.75rem; align-items:flex-start;">
-          <i class="pi pi-exclamation-triangle" style="font-size:1.5rem; color:var(--p-red-500); flex-shrink:0; margin-top:0.1rem;" />
+          <i class="pi pi-exclamation-triangle" style="font-size:1.5rem; color:var(--ares-tone-red); flex-shrink:0; margin-top:0.1rem;" />
           <div>
             <p style="margin:0 0 0.5rem; font-weight:600;">This action is irreversible.</p>
             <p style="margin:0; font-size:0.88rem; color:var(--ares-text-muted);">

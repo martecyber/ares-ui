@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AresEmptyState from '@/components/AresEmptyState.vue';
+import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
+import { useRowLink } from '@/composables/useRowLink';
 import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import Button from 'primevue/button';
@@ -21,7 +24,7 @@ const err        = ref<string | null>(null);
 const page       = ref(0);
 const totalPages = ref(0);
 const total      = ref(0);
-const pageSize   = 50;
+const pageSize = usePageSize();
 
 const deleting    = ref<number | null>(null);
 const exportingId = ref<number | null>(null);
@@ -67,13 +70,24 @@ const saving     = ref(false);
 const createErr  = ref('');
 const form       = ref({ name: '', description: '' });
 
+useUrlState({ page, size: pageSize });
+useScrollMemory(loading);
+function goPage(p: number) { page.value = p; load(); }
+function setPageSize(size: number) { pageSize.value = size; goPage(0); }
+const rowClick = useRowLink();
+function detailRoute(g: { id: number }) {
+  return { name: 'kb-testing-guide-detail', params: { guideId: g.id } };
+}
+
 async function load() {
   loading.value = true;
   err.value = null;
   try {
-    const r = await kbTestingGuidesApi.list({ page: page.value, size: pageSize });
+    const r = await kbTestingGuidesApi.list({ page: page.value, size: pageSize.value });
     guides.value = r.items ?? [];
     totalPages.value = r.totalPages;
+    // a shared or restored link can point past the end
+    if (!r.items.length && page.value > 0 && r.totalPages > 0) return goPage(r.totalPages - 1);
     total.value = r.total;
     selectedIds.value = new Set();
   } catch {
@@ -152,9 +166,6 @@ async function remove(e: Event, id: number) {
   }
 }
 
-function openDetail(g: TestingGuide) {
-  router.push({ name: 'kb-testing-guide-detail', params: { guideId: g.id } });
-}
 
 function prevPage() { page.value--; load(); }
 function nextPage() { page.value++; load(); }
@@ -166,14 +177,14 @@ onMounted(load);
   <div>
     <div class="ares-page-header">
       <div>
-        <h2 class="ares-page-title">Testing Guides</h2>
+        <h1 class="ares-page-title">Testing Guides</h1>
         <p class="ares-page-subtitle">
           Reusable test checklists. Assign a guide to an assessment project to track coverage.
         </p>
       </div>
       <div style="display:flex; gap:0.4rem;">
-        <Button icon="pi pi-upload" text size="small" severity="secondary" v-tooltip.top="'Import'" @click="showImport = true" />
-        <Button icon="pi pi-plus" text size="small" v-tooltip.top="'New guide'" @click="openCreate" />
+        <Button icon="pi pi-upload" text size="small" severity="secondary" v-tooltip.top="'Import'" @click="showImport = true" aria-label="Import" />
+        <Button icon="pi pi-plus" label="New guide" @click="openCreate" />
       </div>
     </div>
 
@@ -195,7 +206,7 @@ onMounted(load);
           <thead>
             <tr>
               <th style="width:36px;">
-                <input type="checkbox" class="row-check" :checked="allSelected" @change="toggleSelectAll" />
+                <input type="checkbox" class="row-check" :checked="allSelected" aria-label="Select all on this page" @change="toggleSelectAll" />
               </th>
               <th>Name</th>
               <th style="width:80px; text-align:right;">Points</th>
@@ -207,11 +218,11 @@ onMounted(load);
           <tbody>
             <tr v-for="g in guides" :key="g.id"
               :class="{ 'row--selected': selectedIds.has(g.id) }"
-              @click="openDetail(g)">
+              @click="rowClick($event, detailRoute(g))">
               <td style="padding-right:0;" @click.stop>
-                <input type="checkbox" class="row-check" :checked="selectedIds.has(g.id)" @change="toggleSelect(g.id, $event)" />
+                <input type="checkbox" class="row-check" :checked="selectedIds.has(g.id)" :aria-label="`Select ${g.name}`" @change="toggleSelect(g.id, $event)" />
               </td>
-              <td data-label="Name" style="font-weight:500;">{{ g.name }}</td>
+              <td data-label="Name" style="font-weight:500;"><RouterLink class="row-link" :to="detailRoute(g)">{{ g.name }}</RouterLink></td>
               <td data-label="Points" style="text-align:right; font-variant-numeric:tabular-nums;">{{ g.pointCount }}</td>
               <td data-label="Description" style="color:var(--ares-text-muted); font-size:0.85rem; white-space:normal; word-break:break-word; max-width:340px;">
                 {{ g.description || '—' }}
@@ -222,22 +233,19 @@ onMounted(load);
               <td data-actions @click.stop style="text-align:right; padding-right:0.5rem;">
                 <div style="display:flex; gap:0.2rem; justify-content:flex-end;">
                   <Button icon="pi pi-download" text size="small" title="Export"
-                    :loading="exportingId === g.id" @click="exportOne($event, g)" />
+                    :loading="exportingId === g.id" @click="exportOne($event, g)" aria-label="Export" />
                   <Button icon="pi pi-trash" text severity="danger" size="small"
-                    :loading="deleting === g.id" @click="remove($event, g.id)" />
+                    :loading="deleting === g.id" @click="remove($event, g.id)" aria-label="Delete" />
                 </div>
-              </td>
-            </tr>
-            <tr v-if="!guides.length">
-              <td colspan="6" class="ares-table-empty">
-                No testing guides yet. Click "New guide" to create one.
               </td>
             </tr>
           </tbody>
         </table>
+        <AresEmptyState v-if="!guides.length" message="No testing guides yet."
+          action-label="New guide" @action="openCreate" />
       </div>
       <AppPagination :page="page" :total-pages="totalPages" :total="total"
-        @prev="prevPage" @next="nextPage" />
+        @prev="prevPage" @next="nextPage" @go="goPage" :page-size="pageSize" @update:page-size="setPageSize" />
     </template>
 
     <!-- ── Bulk action bar ──────────────────────────────────────────── -->

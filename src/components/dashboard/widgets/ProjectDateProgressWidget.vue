@@ -21,9 +21,22 @@ const dateProgress = computed(() => {
   return { pct, total, elapsed, remaining };
 });
 
+/** Why there is no progress bar. */
+const emptyText = computed(() => {
+  const p = project.value;
+  if (!p) return 'Couldn’t load the project dates.';
+  if (p.status === 'completed') return 'Project completed.';
+  if (!p.startDate && !p.endDate) return 'No date range set for this project.';
+  if (!p.startDate || !p.endDate) return `No ${p.startDate ? 'end' : 'start'} date set for this project.`;
+  if (p.endDate < p.startDate) return 'The end date is before the start date. Fix it in the project settings.';
+  return 'Starts and ends on the same day.';
+});
+
 onMounted(async () => {
   try {
     if (props.scopeId) project.value = await projectsApi.get(props.scopeId);
+  } catch {
+    project.value = null;
   } finally {
     loading.value = false;
   }
@@ -48,7 +61,7 @@ onMounted(async () => {
       }" />
     </div>
   </div>
-  <div v-else style="color:var(--ares-text-muted); font-size:0.8rem;">No date range set for this project.</div>
+  <div v-else style="color:var(--ares-text-muted); font-size:0.8rem;">{{ emptyText }}</div>
 </template>
 
 <style scoped>

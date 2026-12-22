@@ -140,7 +140,7 @@ function apply() {
                   {{ p.description }}
                 </div>
               </div>
-              <i v-if="isLinked(p.id)" class="pi pi-check" style="color:var(--p-primary-400); font-size:0.85rem; flex-shrink:0;" />
+              <i v-if="isLinked(p.id)" class="pi pi-check" style="color:var(--ares-link); font-size:0.85rem; flex-shrink:0;" />
             </div>
           </div>
         </template>
@@ -163,7 +163,7 @@ function apply() {
   background: var(--ares-surface-raised);
 }
 .chips-label {
-  font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+  font-size: max(var(--ares-min-text), 0.72rem); font-weight: 700; text-transform: uppercase;
   letter-spacing: 0.05em; color: var(--ares-text-muted);
   white-space: nowrap; padding-top: 0.2rem;
 }
@@ -174,8 +174,8 @@ function apply() {
   font-size: 0.78rem; max-width: 320px;
 }
 .ref-chip-guide {
-  font-size: 0.62rem; font-weight: 700; letter-spacing: 0.04em;
-  text-transform: uppercase; color: var(--p-primary-400);
+  font-size: max(var(--ares-min-text), 0.62rem); font-weight: 700; letter-spacing: 0.04em;
+  text-transform: uppercase; color: var(--ares-link);
   background: color-mix(in srgb, var(--p-primary-500) 12%, transparent);
   padding: 0.05rem 0.3rem; border-radius: var(--ares-radius);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100px;
@@ -184,7 +184,7 @@ function apply() {
   background: none; border: none; cursor: pointer;
   color: var(--ares-text-muted); font-size: 1rem; line-height: 1; padding: 0;
 }
-.ref-chip-x:hover { color: var(--p-red-400); }
+.ref-chip-x:hover { color: var(--ares-tone-red); }
 
 .panel-body {
   display: flex; gap: 0; height: 400px;
@@ -205,7 +205,7 @@ function apply() {
 .guide-row:hover { background: var(--ares-surface-raised); }
 .guide-row--active { background: color-mix(in srgb, var(--p-primary-500) 10%, transparent); color: var(--ares-text); font-weight: 500; }
 .point-count {
-  font-size: 0.7rem; color: var(--ares-text-muted);
+  font-size: max(var(--ares-min-text), 0.7rem); color: var(--ares-text-muted);
   background: var(--ares-surface-2); border-radius: var(--ares-radius);
   padding: 0.05rem 0.35rem; flex-shrink: 0;
 }

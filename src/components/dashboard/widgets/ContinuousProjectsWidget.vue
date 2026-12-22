@@ -80,11 +80,11 @@ onMounted(async () => {
 .cp-card:hover { border-color: var(--p-primary-400); background: var(--ares-surface-raised); }
 .cp-card__logo {
   flex-shrink: 0; width: 32px; height: 32px; border-radius: var(--ares-radius);
-  background: var(--p-surface-700); display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: var(--ares-surface-2); display: flex; align-items: center; justify-content: center; overflow: hidden;
 }
 .cp-card__logo img { width: 100%; height: 100%; object-fit: contain; }
 .cp-card__logo .pi { font-size: 0.95rem; color: var(--ares-text-muted); }
 .cp-card__text { min-width: 0; display: flex; flex-direction: column; gap: 0.2rem; }
-.cp-card__code { font-size: 0.62rem; font-family: monospace; color: var(--ares-accent); background: color-mix(in srgb, var(--ares-accent) 10%, transparent); padding: 0.1rem 0.35rem; border-radius: var(--ares-radius); align-self: flex-start; }
+.cp-card__code { font-size: max(var(--ares-min-text), 0.62rem); font-family: monospace; color: var(--ares-accent); background: color-mix(in srgb, var(--ares-accent) 10%, transparent); padding: 0.1rem 0.35rem; border-radius: var(--ares-radius); align-self: flex-start; }
 .cp-card__name { font-size: 0.83rem; font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 </style>

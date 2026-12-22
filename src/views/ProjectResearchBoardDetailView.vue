@@ -282,11 +282,11 @@ function initials(displayName: string | null, email: string | null): string {
   <div class="rbp-page">
     <div class="rbp-page-header">
       <div style="display:flex; align-items:center; gap:0.75rem; min-width:0;">
-        <Button icon="pi pi-arrow-left" severity="secondary" text @click="router.push({ name: 'organization-project-research-board-list', params: { orgSlug: orgSlug(orgId), projectRef: projectRef(projectId) } })" />
+        <Button icon="pi pi-arrow-left" severity="secondary" text @click="router.push({ name: 'organization-project-research-board-list', params: { orgSlug: orgSlug(orgId), projectRef: projectRef(projectId) } })" aria-label="Back" />
         <div>
           <span v-if="!editingTitle" class="ares-page-title" style="display:flex; align-items:center; gap:0.5rem; cursor:text;" @click="!isArchived && (editingTitle = true)">
             {{ board?.title ?? 'Research Board' }}
-            <i v-if="!isArchived" class="pi pi-pencil" style="font-size:0.7rem; opacity:0.5;" />
+            <i v-if="!isArchived" class="pi pi-pencil" style="font-size:max(var(--ares-min-text), 0.7rem); opacity:0.5;" />
           </span>
           <InputText v-else v-model="titleDraft" autofocus class="ares-page-title" style="font-size:1.1rem;" @keyup.enter="saveTitle" @blur="saveTitle" />
           <p class="ares-page-subtitle">Research Board</p>
@@ -353,8 +353,8 @@ function initials(displayName: string | null, email: string | null): string {
           <span v-if="activeDetection">#{{ activeDetection.id }} <span class="rbp-side-header-count">· {{ board.detections.length }} in this board</span></span>
           <span v-else>Detections ({{ board.detections.length }})</span>
           <span style="margin-left:auto; display:flex; gap:0.25rem;">
-            <Button v-if="!isArchived" icon="pi pi-plus" text rounded size="small" v-tooltip.top="'Add detections'" @click="showAddPicker = true" />
-            <Button icon="pi pi-search" text rounded size="small" v-tooltip.top="'Browse detections'" @click="showBrowseOverlay = !showBrowseOverlay" />
+            <Button v-if="!isArchived" icon="pi pi-plus" text rounded size="small" v-tooltip.top="'Add detections'" @click="showAddPicker = true" aria-label="Add detections" />
+            <Button icon="pi pi-search" text rounded size="small" v-tooltip.top="'Browse detections'" @click="showBrowseOverlay = !showBrowseOverlay" aria-label="Browse detections" />
           </span>
         </div>
 
@@ -367,7 +367,7 @@ function initials(displayName: string | null, email: string | null): string {
         <div class="rbp-drawer" :class="{ 'rbp-drawer--open': showBrowseOverlay }">
           <div class="rbp-drawer-header">
             <span>Browse detections</span>
-            <Button icon="pi pi-times" text rounded size="small" @click="showBrowseOverlay = false" />
+            <Button icon="pi pi-times" text rounded size="small" @click="showBrowseOverlay = false" aria-label="Remove" />
           </div>
           <div class="rbp-drawer-search">
             <QueryBar
@@ -410,7 +410,7 @@ function initials(displayName: string | null, email: string | null): string {
           placeholder="Existing board…" show-clear
           @update:model-value="moveNewTitle = ''"
         />
-        <span style="font-size:0.72rem; color:var(--ares-text-muted); text-align:center;">or</span>
+        <span style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); text-align:center;">or</span>
         <InputText
           v-model="moveNewTitle" placeholder="New board title…"
           @update:model-value="moveTargetBoardId = null"
@@ -497,7 +497,7 @@ function initials(displayName: string | null, email: string | null): string {
 .rbp-main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
 
 .rbp-members-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.85rem 1rem; border-bottom: 1px solid var(--ares-border); }
-.rb-saving { font-size: 0.72rem; color: var(--ares-text-muted); }
+.rb-saving { font-size: max(var(--ares-min-text), 0.72rem); color: var(--ares-text-muted); }
 
 .rb-avatar-stack { display: flex; align-items: center; }
 .rb-avatar {
@@ -507,7 +507,7 @@ function initials(displayName: string | null, email: string | null): string {
   background: var(--ares-accent-bg);
   color: #fff;
   display: flex; align-items: center; justify-content: center;
-  font-size: 0.68rem; font-weight: 700;
+  font-size: max(var(--ares-min-text), 0.68rem); font-weight: 700;
   border: 2px solid var(--ares-surface);
   margin-left: -8px;
   overflow: hidden;
@@ -525,7 +525,7 @@ function initials(displayName: string | null, email: string | null): string {
 .rb-avatar-remove {
   position: absolute; inset: 0;
   display: none; align-items: center; justify-content: center;
-  background: rgba(0,0,0,0.55); color: #fff; border: none; cursor: pointer; font-size: 0.7rem;
+  background: rgba(0,0,0,0.55); color: #fff; border: none; cursor: pointer; font-size: max(var(--ares-min-text), 0.7rem);
 }
 .rb-avatar:hover .rb-avatar-remove { display: flex; }
 
@@ -595,11 +595,11 @@ function initials(displayName: string | null, email: string | null): string {
 
 .rbp-det-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .rbp-det-row-title { font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rbp-det-row-sub { font-size: 0.7rem; color: var(--ares-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rbp-det-row-sub { font-size: max(var(--ares-min-text), 0.7rem); color: var(--ares-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .rbp-det-row-actions { display: flex; gap: 0.5rem; flex-shrink: 0; opacity: 0; transition: opacity 0.12s; }
 .rbp-det-row:hover .rbp-det-row-actions { opacity: 1; }
-.rbp-det-row-actions i { font-size: 0.72rem; color: var(--ares-text-muted); }
+.rbp-det-row-actions i { font-size: max(var(--ares-min-text), 0.72rem); color: var(--ares-text-muted); }
 .rbp-det-row-actions i:hover { color: var(--ares-text-1); }
 
 .rb-user-row {

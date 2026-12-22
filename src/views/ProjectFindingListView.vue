@@ -1,11 +1,15 @@
 <script setup lang="ts">
+import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
+import { useRowLink } from '@/composables/useRowLink';
+import FindingStatusBadges from '@/components/FindingStatusBadges.vue';
+import AresErrorState from '@/components/AresErrorState.vue';
+import { toLoadError, type LoadError } from '@/utils/loadError';
 import { byId } from '@/api/entity-refs';
 import { projectRef, projectIdFromRef } from '@/api/project-refs';
 import { orgIdFromSlug, orgSlug } from '@/api/org-refs';
 import { computed, onMounted, ref, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute } from 'vue-router';
 import Button from 'primevue/button';
-import AresBadge from '@/components/AresBadge.vue';
 import AresLoadingState from '@/components/AresLoadingState.vue';
 import SeverityTag from '@/components/SeverityTag.vue';
 import AppPagination from '@/components/AppPagination.vue';
@@ -14,7 +18,7 @@ import ColumnHeader from '@/components/ColumnHeader.vue';
 import RetestFindingPickerDialog from '@/components/RetestFindingPickerDialog.vue';
 import QueryBar from '@/components/QueryBar.vue';
 import ReportFindingByEmailDialog from '@/components/ReportFindingByEmailDialog.vue';
-import { findingsApi, statusLabel, statusSeverity, type Finding, type FindingStatus } from '@/api/findings';
+import { findingsApi, statusLabel, type Finding, type FindingStatus } from '@/api/findings';
 import { severityToPriorityLabel } from '@/utils/cvss';
 import { projectsApi, isRetest, type Project } from '@/api/projects';
 import { projectRetestApi } from '@/api/project-retest';
@@ -24,7 +28,6 @@ import { useToast } from 'primevue/usetoast';
 import { confirmDialog } from '@/composables/useConfirmDialog';
 
 const route = useRoute();
-const router = useRouter();
 const context = useContextStore();
 const auth = useAuthStore();
 const toast = useToast();
@@ -32,10 +35,11 @@ const toast = useToast();
 const projectId = computed(() => projectIdFromRef(route.params.orgSlug, route.params.projectRef)!);
 const orgId = computed(() => orgIdFromSlug(route.params.orgSlug)!);
 
-const PAGE_SIZE = 50;
+const pageSize = usePageSize();
 const findings = ref<Finding[]>([]);
 const statusMap = ref<Record<string, number>>({});
 const loading = ref(true);
+const loadError = ref<LoadError | null>(null);
 const showForm = ref(false);
 const actionId = ref<number | null>(null);
 const batchPublishing = ref(false);
@@ -91,8 +95,8 @@ function nextDraftStatusLabel(currentStatus: string): string {
   return next ? statusLabel(next) : '';
 }
 
-function goToFinding(f: Finding) {
-  router.push({ name: 'organization-project-finding-detail', params: { orgSlug: orgSlug(orgId.value), projectRef: projectRef(projectId.value), findingRef: byId(f.id) } });
+function findingRoute(f: Finding) {
+  return { name: 'organization-project-finding-detail', params: { orgSlug: orgSlug(orgId.value), projectRef: projectRef(projectId.value), findingRef: byId(f.id) } };
 }
 
 function onFindingCreated(f: Finding) {
@@ -121,6 +125,7 @@ const sortedFindings = computed(() => {
 
 async function load() {
   loading.value = true;
+  loadError.value = null;
   try {
     if (isRetestType.value) {
       const links = await projectRetestApi.list(projectId.value);
@@ -142,14 +147,18 @@ async function load() {
       projectId: projectId.value,
       includeDrafts: true,
       page: page.value,
-      size: PAGE_SIZE,
+      size: pageSize.value,
       severity: severityFilter.value.length ? severityFilter.value : undefined,
       q: searchState.value.mode === 'basic' && searchState.value.value ? searchState.value.value : undefined,
       aql: searchState.value.mode === 'aql' && searchState.value.value ? searchState.value.value : undefined,
     });
     findings.value = res.items;
     totalPages.value = res.totalPages;
+    // a shared or restored link can point past the end
+    if (!res.items.length && page.value > 0) page.value = Math.max(0, res.totalPages - 1);
     total.value = res.total;
+  } catch (e) {
+    loadError.value = toLoadError(e);
   } finally {
     loading.value = false;
   }
@@ -178,6 +187,11 @@ function onRetestFindingsLinked() {
   showRetestPicker.value = false;
   load();
 }
+
+useUrlState({ search: searchState, severity: severityFilter, sort: sortCol, dir: sortDir, page, size: pageSize });
+useScrollMemory(loading);
+const rowClick = useRowLink();
+watch(pageSize, () => { if (page.value === 0) load(); else page.value = 0; });
 
 function onFilter() { page.value = 0; load(); }
 
@@ -260,7 +274,7 @@ onMounted(async () => {
   <div>
     <div class="ares-page-header" style="margin-bottom:1.5rem;">
       <div>
-        <h2 class="ares-page-title">Findings</h2>
+        <h1 class="ares-page-title">Findings</h1>
         <p class="ares-page-subtitle">
           <template v-if="isRetestType">Findings in scope for this retest — verify whether each one still applies.</template>
           <template v-else>Security findings for this project.</template>
@@ -268,7 +282,7 @@ onMounted(async () => {
       </div>
       <div v-if="!auth.isClient" style="display:flex; gap:0.5rem;">
         <template v-if="isRetestType">
-          <Button icon="pi pi-plus" text size="small" v-tooltip.top="'Add findings'" @click="showRetestPicker = true" />
+          <Button icon="pi pi-plus" label="Add findings" @click="showRetestPicker = true" />
         </template>
         <template v-else>
           <Button
@@ -280,22 +294,22 @@ onMounted(async () => {
             size="small"
             :loading="batchPublishing"
             v-tooltip.top="`Publish ready (${readyToPublishCount})`"
-            @click="publishBatch"
-          />
-          <Button icon="pi pi-plus" text size="small" v-tooltip.top="'New finding'" @click="showForm = true" />
+            @click="publishBatch" :aria-label="`Publish ready (${readyToPublishCount})`" />
+          <Button icon="pi pi-plus" label="New finding" @click="showForm = true" />
         </template>
       </div>
     </div>
 
     <div v-if="!isRetestType" style="margin-bottom:1rem;">
-      <QueryBar entity="finding" placeholder="Search title, code…" :project-id="projectId" :organization-id="orgId" :initial-aql="typeof route.query.aql === 'string' ? route.query.aql : undefined" @search="onSearch" />
+      <QueryBar entity="finding" placeholder="Search title, code…" :project-id="projectId" :organization-id="orgId" :initial-search="searchState" @search="onSearch" />
     </div>
 
     <AresLoadingState v-if="loading" />
+    <AresErrorState v-else-if="loadError" :error="loadError" what="findings" @retry="load" />
 
     <template v-else>
       <div class="ares-card" style="padding:0;">
-        <table class="ares-table">
+        <table class="ares-table ares-table--rows">
           <thead>
             <tr>
               <th style="width:130px;">Code</th>
@@ -345,28 +359,25 @@ onMounted(async () => {
               v-for="f in sortedFindings"
               :key="f.id"
               style="cursor:pointer;"
-              @click="goToFinding(f)"
+              @click="rowClick($event, findingRoute(f))"
             >
-              <td>
+              <td data-cell="meta">
                 <span style="font-family:monospace; font-size:0.8rem;" :style="f.isDraft ? { color: 'var(--ares-text-muted)' } : {}">
                   {{ f.code ?? '—' }}
                 </span>
               </td>
-              <td style="font-weight:500;">{{ f.title }}</td>
-              <td style="text-align:center;"><SeverityTag :level="f.severity" scale="priority" /></td>
-              <td style="text-align:center;">
-                <AresBadge v-if="f.isDraft" :value="statusLabel(f.statusName)" :severity="statusSeverity(f.statusName)" />
-                <AresBadge v-else-if="f.remediationStatus"
-                  :value="f.remediationStatus === 'closed' ? 'Remediated' : 'Open'"
-                  :severity="f.remediationStatus === 'closed' ? 'success' : 'danger'" />
+              <td data-cell="title" style="font-weight:500;"><RouterLink class="row-link" :to="findingRoute(f)">{{ f.title }}</RouterLink></td>
+              <td data-cell="priority" style="text-align:center;"><SeverityTag :level="f.severity" scale="priority" /></td>
+              <td data-cell="status" style="text-align:center;">
+                <FindingStatusBadges :finding="f" />
               </td>
-              <td v-if="isRetestType" style="font-size:0.8rem;">
+              <td data-cell="meta" data-label="Origin" v-if="isRetestType" style="font-size:0.8rem;">
                 <span>{{ retestLinkByFindingId[f.id]?.originProjectName ?? '—' }}</span>
-                <span v-if="retestLinkByFindingId[f.id]?.originProjectCode" style="color:var(--ares-text-muted); font-family:monospace; font-size:0.72rem;">
+                <span v-if="retestLinkByFindingId[f.id]?.originProjectCode" style="color:var(--ares-text-muted); font-family:monospace; font-size:max(var(--ares-min-text), 0.72rem);">
                   &nbsp;({{ retestLinkByFindingId[f.id]?.originProjectCode }})
                 </span>
               </td>
-              <td style="text-align:center;" @click.stop>
+              <td data-cell="actions" style="text-align:center;" @click.stop>
                 <template v-if="auth.isClient">
                   <span style="color:var(--ares-text-muted); font-size:0.75rem;">—</span>
                 </template>
@@ -417,7 +428,7 @@ onMounted(async () => {
                   @click="reportTarget = f; showReportDialog = true"
                 />
               </td>
-              <td v-if="!isRetestType" style="font-size:0.8rem;"
+              <td data-cell="meta" data-label="Due" v-if="!isRetestType" style="font-size:0.8rem;"
                 :style="{ color: f.dueDate && new Date(f.dueDate) < new Date() ? 'var(--ares-error)' : 'var(--ares-text-muted)' }">
                 {{ f.dueDate ? new Date(f.dueDate).toLocaleDateString() : '—' }}
               </td>
@@ -437,8 +448,7 @@ onMounted(async () => {
         :total-pages="totalPages"
         :total="total"
         @prev="page--"
-        @next="page++"
-      />
+        @next="page++" @go="page = $event" :page-size="pageSize" @update:page-size="pageSize = $event" />
     </template>
 
     <EscalationWizard

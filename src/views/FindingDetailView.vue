@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FindingStatusBadges from '@/components/FindingStatusBadges.vue';
 import { entityIdFromRoute } from '@/api/entity-refs';
 import { byId } from '@/api/entity-refs';
 import { projectRef, projectIdFromRef } from '@/api/project-refs';
@@ -18,7 +19,7 @@ import ScoreDialog, { type EditingScore, type ScoreSavePayload } from '@/compone
 import ReferencesDialog from '@/components/ReferencesDialog.vue';
 import AffectionDialog from '@/components/AffectionDialog.vue';
 import AddFieldDialog from '@/components/AddFieldDialog.vue';
-import { findingsApi, statusLabel, statusSeverity, affectStatusLabel, AFFECT_STATUSES, type Finding, type FindingAffection, type AffectStatus } from '@/api/findings';
+import { findingsApi, statusLabel, affectStatusLabel, AFFECT_STATUSES, type Finding, type FindingAffection, type AffectStatus } from '@/api/findings';
 import ReferencesBlock from '@/components/ReferencesBlock.vue';
 import { findingTemplatesApi } from '@/api/finding-templates';
 import { saveAsTemplate as saveAsTemplateFlow } from '@/composables/useSaveAsTemplate';
@@ -687,10 +688,10 @@ onMounted(async () => {
       <!-- ── Header ──────────────────────────────────────────────── -->
       <div class="ares-page-header" style="align-items:flex-start; margin-bottom:1.25rem;">
         <div style="display:flex; align-items:center; gap:0.75rem; flex:1; min-width:0;">
-          <Button icon="pi pi-arrow-left" severity="secondary" text @click="router.back()" style="flex-shrink:0;" />
+          <Button icon="pi pi-arrow-left" severity="secondary" text @click="router.back()" style="flex-shrink:0;" aria-label="Back" />
           <div style="min-width:0;">
             <div v-if="!editingTitle || coreReadonly" class="title-row">
-              <h2 class="ares-page-title" style="margin:0;">{{ finding.title }}</h2>
+              <h1 class="ares-page-title" style="margin:0;">{{ finding.title }}</h1>
               <button v-if="!coreReadonly" class="title-edit-btn"
                 v-tooltip.right="'Edit title'" @click="openTitleEditor">
                 <i class="pi pi-pencil" />
@@ -700,9 +701,9 @@ onMounted(async () => {
               <InputText v-model="titleDraft" class="title-input"
                 @keyup.enter="saveTitle" @keyup.escape="editingTitle = false" autofocus />
               <Button icon="pi pi-check" size="small" severity="success" text
-                :loading="savingTitle" @click="saveTitle" v-tooltip.top="'Save (Enter)'" />
+                :loading="savingTitle" @click="saveTitle" v-tooltip.top="'Save (Enter)'" aria-label="Save (Enter)" />
               <Button icon="pi pi-times" size="small" severity="secondary" text
-                :disabled="savingTitle" @click="editingTitle = false" v-tooltip.top="'Cancel (Esc)'" />
+                :disabled="savingTitle" @click="editingTitle = false" v-tooltip.top="'Cancel (Esc)'" aria-label="Cancel (Esc)" />
             </div>
           </div>
         </div>
@@ -795,7 +796,7 @@ onMounted(async () => {
                 Priorization
                 <span v-if="finding.scores.length" class="section-badge">{{ finding.scores.length }}</span>
               </span>
-              <Button v-if="!coreReadonly" icon="pi pi-plus" size="small" severity="secondary" text v-tooltip.left="'Add score'" @click="openAddScore" />
+              <Button v-if="!coreReadonly" icon="pi pi-plus" size="small" severity="secondary" text v-tooltip.left="'Add score'" @click="openAddScore" aria-label="Add score" />
             </div>
             <div class="detail-grid__body">
               <div v-if="finding.scores.length" class="score-list">
@@ -809,8 +810,8 @@ onMounted(async () => {
                   </div>
                   <span v-if="score.isDefault" class="default-badge">default</span>
                   <div v-if="!coreReadonly" class="score-row__actions">
-                    <Button icon="pi pi-pencil" text size="small" severity="secondary" @click="openEditScore(score)" />
-                    <Button icon="pi pi-trash" text size="small" severity="danger" @click="deleteScore(score)" />
+                    <Button icon="pi pi-pencil" text size="small" severity="secondary" @click="openEditScore(score)" aria-label="Edit" />
+                    <Button icon="pi pi-trash" text size="small" severity="danger" @click="deleteScore(score)" aria-label="Delete" />
                   </div>
                 </div>
               </div>
@@ -825,7 +826,7 @@ onMounted(async () => {
                 References
                 <span v-if="finding.references.length" class="section-badge">{{ finding.references.length }}</span>
               </span>
-              <Button v-if="!coreReadonly" icon="pi pi-plus" size="small" severity="secondary" text v-tooltip.left="'Add reference'" @click="openRefDialog" />
+              <Button v-if="!coreReadonly" icon="pi pi-plus" size="small" severity="secondary" text v-tooltip.left="'Add reference'" @click="openRefDialog" aria-label="Add reference" />
             </div>
             <div class="detail-grid__body">
               <ReferencesBlock :references="finding.references" :removable="!coreReadonly" @remove="deleteReference" />
@@ -853,8 +854,7 @@ onMounted(async () => {
                     severity="secondary"
                     v-tooltip="'Move to a different iteration'"
                     style="width:1.6rem; height:1.6rem; padding:0;"
-                    @click="openMoveIterationDialog"
-                  />
+                    @click="openMoveIterationDialog" aria-label="Move to a different iteration" />
                 </dd>
               </template>
 
@@ -866,13 +866,7 @@ onMounted(async () => {
 
               <dt>Status</dt>
               <dd style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
-                <AresBadge
-                  :value="statusLabel(finding.statusName)"
-                  :severity="statusSeverity(finding.statusName)"
-                />
-                <AresBadge v-if="!finding.isDraft && finding.remediationStatus === 'open'"
-                  value="Assets open" severity="warn" style="font-size:0.68rem; padding:0.1rem 0.4rem;"
-                />
+                <FindingStatusBadges :finding="finding" />
               </dd>
 
               <dt>Tags</dt>
@@ -887,8 +881,7 @@ onMounted(async () => {
                     severity="secondary"
                     v-tooltip="'Edit tags'"
                     style="width:1.6rem; height:1.6rem; padding:0;"
-                    @click="showTagEditor = true"
-                  />
+                    @click="showTagEditor = true" aria-label="Edit tags" />
                 </div>
               </dd>
 
@@ -906,12 +899,12 @@ onMounted(async () => {
                       {{ finding.dueDate ? new Date(finding.dueDate).toLocaleDateString() : '—' }}
                     </span>
                     <Button v-if="!coreReadonly" icon="pi pi-pencil" text size="small" severity="secondary"
-                      v-tooltip.top="'Edit deadline'" @click="openDuePicker" />
+                      v-tooltip.top="'Edit deadline'" @click="openDuePicker" aria-label="Edit deadline" />
                   </template>
                   <template v-else>
                     <DatePicker v-model="duePickerVal" show-button-bar date-format="yy-mm-dd" :first-day-of-week="1" style="width:160px;" />
-                    <Button icon="pi pi-check" size="small" severity="success" text @click="saveDueDate" />
-                    <Button icon="pi pi-times" size="small" severity="secondary" text @click="editingDue = false" />
+                    <Button icon="pi pi-check" size="small" severity="success" text @click="saveDueDate" aria-label="Confirm" />
+                    <Button icon="pi pi-times" size="small" severity="secondary" text @click="editingDue = false" aria-label="Remove" />
                   </template>
                 </dd>
               </template>
@@ -938,7 +931,7 @@ onMounted(async () => {
             Fields
             <span v-if="sortedFields.length" class="section-badge">{{ sortedFields.length }}</span>
           </span>
-          <Button v-if="!coreReadonly" icon="pi pi-plus" size="small" severity="secondary" text v-tooltip.left="'Add field'" @click="openAddField" />
+          <Button v-if="!coreReadonly" icon="pi pi-plus" size="small" severity="secondary" text v-tooltip.left="'Add field'" @click="openAddField" aria-label="Add field" />
         </div>
         <div class="detail-grid__body">
           <div v-if="sortedFields.length" class="field-list">
@@ -947,12 +940,12 @@ onMounted(async () => {
                 <p class="field-label">{{ field.typeTitle }}</p>
                 <div v-if="!coreReadonly">
                   <span v-if="editingFieldId !== field.id" class="field-block__edit-btn" style="display:flex; gap:0.15rem;">
-                    <Button icon="pi pi-pencil" text size="small" severity="secondary" @click="startEditField(field)" />
-                    <Button v-if="!isFieldRequired(field.typeId)" icon="pi pi-trash" text size="small" severity="danger" @click="deleteField(field)" />
+                    <Button icon="pi pi-pencil" text size="small" severity="secondary" @click="startEditField(field)" aria-label="Edit" />
+                    <Button v-if="!isFieldRequired(field.typeId)" icon="pi pi-trash" text size="small" severity="danger" @click="deleteField(field)" aria-label="Delete" />
                   </span>
                   <span v-else style="display:flex; gap:0.25rem;">
-                    <Button icon="pi pi-check" size="small" severity="success" text @click="saveField(finding.id, field.id)" />
-                    <Button icon="pi pi-times" size="small" severity="secondary" text @click="editingFieldId = null" />
+                    <Button icon="pi pi-check" size="small" severity="success" text @click="saveField(finding.id, field.id)" aria-label="Confirm" />
+                    <Button icon="pi pi-times" size="small" severity="secondary" text @click="editingFieldId = null" aria-label="Remove" />
                   </span>
                 </div>
               </div>
@@ -979,7 +972,7 @@ onMounted(async () => {
             <span v-if="finding.affections.length" class="section-badge">{{ finding.affections.length }}</span>
           </span>
           <Button v-if="!coreReadonly" icon="pi pi-plus" size="small" severity="secondary" text
-            v-tooltip.left="'Add affection'" @click="openAddAffection" />
+            v-tooltip.left="'Add affection'" @click="openAddAffection" aria-label="Add affection" />
         </div>
         <div class="detail-grid__body">
         <div v-if="finding.affections.length" class="aff-list">
@@ -990,17 +983,17 @@ onMounted(async () => {
             <AresBadge
               :value="aff.status === 'closed' ? 'Closed' : 'Open'"
               :severity="aff.status === 'closed' ? 'success' : 'danger'"
-              style="font-size:0.65rem; padding:0.1rem 0.4rem;"
+              style="font-size:max(var(--ares-min-text), 0.65rem); padding:0.1rem 0.4rem;"
             />
             <span class="aff-card__date">{{ aff.createdAt.slice(0, 10) }}</span>
             <div v-if="!coreReadonly" style="display:flex; gap:0.15rem; margin-left:auto; flex-shrink:0;">
               <Button v-if="aff.status === 'open'" icon="pi pi-check-circle" text size="small" severity="success"
                 v-tooltip.top="aff.affects.some(a => a.status === 'open') ? 'Close affection' : 'No affected assets to resolve — add one first'"
                 :disabled="!aff.affects.some(a => a.status === 'open')"
-                @click="openCloseAffectionDialog(aff)" />
-              <Button icon="pi pi-pencil" text size="small" severity="secondary" @click="openEditAffection(aff)" />
+                @click="openCloseAffectionDialog(aff)" :aria-label="aff.affects.some(a => a.status === 'open') ? 'Close affection' : 'No affected assets to resolve — add one first'" />
+              <Button icon="pi pi-pencil" text size="small" severity="secondary" @click="openEditAffection(aff)" aria-label="Edit" />
               <Button v-if="auth.isAdmin" icon="pi pi-trash" text size="small" severity="danger"
-                v-tooltip.top="'Delete affection'" @click="deleteAffection(aff)" />
+                v-tooltip.top="'Delete affection'" @click="deleteAffection(aff)" aria-label="Delete affection" />
             </div>
           </div>
           <MarkdownView v-if="aff.description" :source="aff.description" class="aff-card__body" />
@@ -1016,7 +1009,7 @@ onMounted(async () => {
                   <span class="asset-type-badge">{{ ASSET_TYPE_LABELS[d.type] ?? d.type }}</span>
                   <span class="asset-rel-ident">{{ d.identifier }}</span>
                   <span v-if="d.observedAt" class="asset-rel-date">
-                    <i class="pi pi-calendar" style="font-size:0.65rem;" />
+                    <i class="pi pi-calendar" style="font-size:max(var(--ares-min-text), 0.65rem);" />
                     {{ new Date(d.observedAt).toLocaleDateString() }}
                   </span>
                 </div>
@@ -1054,7 +1047,7 @@ onMounted(async () => {
                       @click.stop="!readonly && openStatusDialog(aff.id, Number(af.id), af.status, (ASSET_TYPE_LABELS[af.type] ?? af.type) + ' — ' + af.identifier)"
                     >
                       {{ affectStatusLabel(af.status) }}
-                      <i v-if="!readonly" class="pi pi-chevron-down" style="font-size:0.55rem;" />
+                      <i v-if="!readonly" class="pi pi-chevron-down" style="font-size:max(var(--ares-min-text), 0.55rem);" />
                     </button>
                   </div>
                 </template>
@@ -1198,7 +1191,7 @@ onMounted(async () => {
           <Select v-model="closeFindingTargetStatus"
             :options="(['resolved', 'accepted_risk', 'false_positive'] as const).map(s => ({ label: statusLabel(s), value: s }))"
             option-label="label" option-value="value" style="width:100%;" />
-          <p v-if="closeFindingTargetStatus === 'false_positive'" style="font-size:0.72rem; color:var(--ares-text-muted); margin:0.35rem 0 0;">
+          <p v-if="closeFindingTargetStatus === 'false_positive'" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin:0.35rem 0 0;">
             This status has no reopen path — use it only when the finding is confirmed to not be a real issue.
           </p>
         </div>
@@ -1365,7 +1358,7 @@ onMounted(async () => {
   border-radius: var(--ares-radius);
   background: var(--ares-surface-raised);
   border: 1px solid var(--ares-border);
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   font-weight: 600;
   color: var(--ares-text-muted);
   line-height: 1;
@@ -1409,19 +1402,19 @@ onMounted(async () => {
   flex-shrink: 0;
 }
 .score-type { font-size: 0.8rem; font-weight: 600; color: var(--ares-text-2); }
-.score-breakdown { font-size: 0.7rem; font-weight: 600; color: var(--ares-text-muted); }
+.score-breakdown { font-size: max(var(--ares-min-text), 0.7rem); font-weight: 600; color: var(--ares-text-muted); }
 .score-vector {
   font-family: monospace;
-  font-size: 0.65rem;
+  font-size: max(var(--ares-min-text), 0.65rem);
   color: var(--ares-text-muted);
   overflow-wrap: break-word;
   word-break: break-all;
 }
 .score-comment { font-size: 0.75rem; color: var(--ares-text-muted); font-style: italic; margin-top: 0.1rem; }
 .default-badge {
-  font-size: 0.65rem;
+  font-size: max(var(--ares-min-text), 0.65rem);
   font-weight: 700;
-  color: var(--p-primary-400);
+  color: var(--ares-link);
   border: 1px solid color-mix(in srgb, var(--p-primary-500) 35%, transparent);
   border-radius: var(--ares-radius);
   padding: 0.1em 0.4em;
@@ -1447,7 +1440,7 @@ onMounted(async () => {
 }
 .field-list > .field-block:first-child .field-block__header { margin-top: -1rem; }
 .field-label {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.07em;
@@ -1495,7 +1488,7 @@ onMounted(async () => {
 }
 .asset-rel-head {
   display: flex;
-  font-size: 0.62rem;
+  font-size: max(var(--ares-min-text), 0.62rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -1531,7 +1524,7 @@ onMounted(async () => {
   min-width: 0;
 }
 .asset-rel-asset--link { cursor: pointer; }
-.asset-rel-asset--link:hover .asset-rel-ident { color: var(--p-primary-400); }
+.asset-rel-asset--link:hover .asset-rel-ident { color: var(--ares-link); }
 .asset-rel-ident {
   font-size: 0.82rem;
   font-weight: 600;
@@ -1546,7 +1539,7 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   color: var(--ares-text-muted);
   flex-shrink: 0;
   margin-left: auto;
@@ -1554,7 +1547,7 @@ onMounted(async () => {
 .asset-rel-empty { font-size: 0.78rem; color: var(--ares-text-muted); font-style: italic; }
 
 .asset-type-badge {
-  font-size: 0.6rem;
+  font-size: max(var(--ares-min-text), 0.6rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -1572,7 +1565,7 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 600;
   padding: 0.2rem 0.6rem;
   border-radius: var(--ares-radius);
@@ -1586,17 +1579,17 @@ onMounted(async () => {
 
 .aff-status-btn--open {
   background: color-mix(in srgb, #ef4444 12%, transparent);
-  color: #ef4444;
+  color: var(--ares-tone-red);
   border-color: color-mix(in srgb, #ef4444 30%, transparent);
 }
 .aff-status-btn--resolved {
   background: color-mix(in srgb, #22c55e 12%, transparent);
-  color: #22c55e;
+  color: var(--ares-tone-green);
   border-color: color-mix(in srgb, #22c55e 30%, transparent);
 }
 .aff-status-btn--accepted_risk {
   background: color-mix(in srgb, #f97316 12%, transparent);
-  color: #f97316;
+  color: var(--ares-tone-orange);
   border-color: color-mix(in srgb, #f97316 30%, transparent);
 }
 .aff-status-btn--false_positive {
@@ -1622,9 +1615,9 @@ onMounted(async () => {
   transition: background 0.1s;
 }
 .det-row:hover { background: color-mix(in srgb, var(--p-primary-500) 6%, transparent); }
-.det-row-icon { font-size: 0.6rem; color: var(--ares-text-muted); flex-shrink: 0; }
+.det-row-icon { font-size: max(var(--ares-min-text), 0.6rem); color: var(--ares-text-muted); flex-shrink: 0; }
 .det-row-code {
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   font-weight: 700;
   font-family: monospace;
   color: var(--ares-accent);
@@ -1639,7 +1632,7 @@ onMounted(async () => {
   white-space: nowrap;
 }
 .det-row-status {
-  font-size: 0.62rem;
+  font-size: max(var(--ares-min-text), 0.62rem);
   font-weight: 600;
   padding: 0.12rem 0.4rem;
   border-radius: var(--ares-radius);
@@ -1647,11 +1640,11 @@ onMounted(async () => {
   white-space: nowrap;
   flex-shrink: 0;
 }
-.det-status--new                 { background: color-mix(in srgb, #3b82f6 12%, transparent); color: #3b82f6; border-color: color-mix(in srgb, #3b82f6 30%, transparent); }
-.det-status--under_investigation { background: color-mix(in srgb, #a855f7 12%, transparent); color: #a855f7; border-color: color-mix(in srgb, #a855f7 30%, transparent); }
-.det-status--affected            { background: color-mix(in srgb, #f97316 12%, transparent); color: #f97316; border-color: color-mix(in srgb, #f97316 30%, transparent); }
-.det-status--reopened            { background: color-mix(in srgb, #ef4444 12%, transparent); color: #ef4444; border-color: color-mix(in srgb, #ef4444 30%, transparent); }
-.det-status--fixed               { background: color-mix(in srgb, #22c55e 12%, transparent); color: #22c55e; border-color: color-mix(in srgb, #22c55e 30%, transparent); }
+.det-status--new                 { background: color-mix(in srgb, #3b82f6 12%, transparent); color: var(--ares-tone-blue); border-color: color-mix(in srgb, #3b82f6 30%, transparent); }
+.det-status--under_investigation { background: color-mix(in srgb, #a855f7 12%, transparent); color: var(--ares-tone-purple); border-color: color-mix(in srgb, #a855f7 30%, transparent); }
+.det-status--affected            { background: color-mix(in srgb, #f97316 12%, transparent); color: var(--ares-tone-orange); border-color: color-mix(in srgb, #f97316 30%, transparent); }
+.det-status--reopened            { background: color-mix(in srgb, #ef4444 12%, transparent); color: var(--ares-tone-red); border-color: color-mix(in srgb, #ef4444 30%, transparent); }
+.det-status--fixed               { background: color-mix(in srgb, #22c55e 12%, transparent); color: var(--ares-tone-green); border-color: color-mix(in srgb, #22c55e 30%, transparent); }
 .det-status--not_affected,
 .det-status--ignored             { background: color-mix(in srgb, var(--ares-text-muted) 10%, transparent); color: var(--ares-text-muted); border-color: color-mix(in srgb, var(--ares-text-muted) 20%, transparent); }
 
@@ -1666,10 +1659,10 @@ onMounted(async () => {
   background: none;
   color: var(--ares-text-muted);
   cursor: pointer;
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   transition: color 0.1s, border-color 0.1s;
 }
-.aff-history-btn:hover { color: var(--p-primary-400); border-color: var(--p-primary-400); }
+.aff-history-btn:hover { color: var(--ares-link); border-color: var(--p-primary-400); }
 
 
 /* ── History ─────────────────────────────────────────────────────── */
@@ -1695,5 +1688,12 @@ onMounted(async () => {
   color: var(--ares-text-muted);
   letter-spacing: 0.02em;
   margin-bottom: 0.35rem;
+}
+
+@media (max-width: 767px) {
+  .aff-card__header { flex-wrap: wrap; row-gap: 0.25rem; }
+  /* code, status and date share a line; the title takes its own */
+  .aff-card__title { order: 1; flex: 1 1 100%; min-width: 0; overflow-wrap: anywhere; }
+  .aff-card__header > div { order: 0; }
 }
 </style>

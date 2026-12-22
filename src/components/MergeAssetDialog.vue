@@ -280,11 +280,11 @@ async function doMerge() {
                   <div v-for="(item, idx) in (row.value as string[])" :key="idx" class="merge-list-item">
                     <code>{{ item }}</code>
                     <span v-if="idx === 0 && (row.editor === 'url-list' || row.editor === 'hostname-list')" class="merge-list-primary">Primary</span>
-                    <Button icon="pi pi-times" text rounded size="small" severity="danger" @click="removeListItem(row, idx)" />
+                    <Button icon="pi pi-times" text rounded size="small" severity="danger" @click="removeListItem(row, idx)" aria-label="Remove" />
                   </div>
                   <div class="merge-list-add">
                     <InputText v-model="row.newItem" placeholder="Add…" size="small" @keyup.enter="addListItem(row)" />
-                    <Button icon="pi pi-plus" text size="small" :disabled="!row.newItem.trim()" @click="addListItem(row)" />
+                    <Button icon="pi pi-plus" text size="small" :disabled="!row.newItem.trim()" @click="addListItem(row)" aria-label="Add" />
                   </div>
                   <p v-if="row.error" class="merge-list-error">{{ row.error }}</p>
                 </div>
@@ -295,7 +295,7 @@ async function doMerge() {
       </div>
 
       <div class="merge-warning">
-        <i class="pi pi-exclamation-triangle" style="color:#f59e0b;" />
+        <i class="pi pi-exclamation-triangle" style="color:var(--ares-tone-amber);" />
         <div>
           All relationships, detections and finding affections linked to
           <strong>{{ source.code }}</strong> will be transferred to
@@ -344,7 +344,7 @@ async function doMerge() {
 .merge-strip-source { background: color-mix(in srgb, #ef4444 6%, transparent); }
 .merge-strip-target { background: color-mix(in srgb, #22c55e 6%, transparent); }
 .merge-strip-role {
-  font-size: 0.65rem;
+  font-size: max(var(--ares-min-text), 0.65rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -375,7 +375,7 @@ async function doMerge() {
   top: 0;
   background: var(--ares-surface);
   text-align: left;
-  font-size: 0.65rem;
+  font-size: max(var(--ares-min-text), 0.65rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -427,7 +427,7 @@ async function doMerge() {
   border: 1px solid var(--ares-border);
   border-radius: var(--ares-radius);
   padding: 0.25rem 0.55rem;
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   color: var(--ares-text-2);
   cursor: pointer;
   margin-bottom: 0.4rem;
@@ -461,12 +461,12 @@ async function doMerge() {
   word-break: break-all;
 }
 .merge-list-primary {
-  font-size: 0.62rem;
+  font-size: max(var(--ares-min-text), 0.62rem);
   color: var(--ares-accent);
   flex-shrink: 0;
 }
 .merge-list-add { display: flex; align-items: center; gap: 0.3rem; }
-.merge-list-error { margin: 0; font-size: 0.7rem; color: #ef4444; }
+.merge-list-error { margin: 0; font-size: max(var(--ares-min-text), 0.7rem); color: var(--ares-tone-red); }
 
 /* ── Warning + footer ──────────────────────────────────────────── */
 .merge-warning {

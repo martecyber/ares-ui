@@ -945,7 +945,7 @@ function showAll()     { hiddenTypes.value = new Set(); applyVisibility(); cy?.l
         v-if="pickSourceAsset && pick?.kind === 'merge'"
         style="position:absolute; top:48px; left:12px; z-index:10; max-width:360px;
                background:rgba(60,10,60,0.92); border:1px solid rgba(217,70,239,0.35);
-               border-radius: var(--ares-radius); padding:8px 12px; font-size:0.72rem; color:rgba(255,255,255,0.85);
+               border-radius: var(--ares-radius); padding:8px 12px; font-size:max(var(--ares-min-text), 0.72rem); color:rgba(255,255,255,0.85);
                display:flex; align-items:flex-start; gap:8px; backdrop-filter:blur(6px);"
       >
         <i class="pi pi-arrows-h" style="color:#e879f9; margin-top:1px; flex-shrink:0;" />
@@ -968,7 +968,7 @@ function showAll()     { hiddenTypes.value = new Set(); applyVisibility(); cy?.l
         v-if="pickSourceAsset && pick?.kind === 'link'"
         style="position:absolute; top:48px; left:12px; z-index:10; max-width:360px;
                background:rgba(8,40,60,0.92); border:1px solid rgba(14,165,233,0.35);
-               border-radius: var(--ares-radius); padding:8px 12px; font-size:0.72rem; color:rgba(255,255,255,0.85);
+               border-radius: var(--ares-radius); padding:8px 12px; font-size:max(var(--ares-min-text), 0.72rem); color:rgba(255,255,255,0.85);
                display:flex; align-items:flex-start; gap:8px; backdrop-filter:blur(6px);"
       >
         <i class="pi pi-link" style="color:#38bdf8; margin-top:1px; flex-shrink:0;" />
@@ -995,10 +995,10 @@ function showAll()     { hiddenTypes.value = new Set(); applyVisibility(); cy?.l
         v-if="assets.length > LARGE_GRAPH_THRESHOLD && !largeBannerDismissed"
         style="position:absolute; top:48px; left:12px; z-index:10; max-width:340px;
                background:rgba(20,18,40,0.92); border:1px solid rgba(140,120,255,0.25);
-               border-radius: var(--ares-radius); padding:8px 12px; font-size:0.72rem; color:rgba(255,255,255,0.7);
+               border-radius: var(--ares-radius); padding:8px 12px; font-size:max(var(--ares-min-text), 0.72rem); color:rgba(255,255,255,0.7);
                display:flex; align-items:flex-start; gap:8px; backdrop-filter:blur(6px);"
       >
-        <i class="pi pi-info-circle" style="color:#a78bfa; margin-top:1px; flex-shrink:0;" />
+        <i class="pi pi-info-circle" style="color:var(--ares-tone-purple); margin-top:1px; flex-shrink:0;" />
         <span>
           Large graph ({{ assets.length }} nodes) — auto-grouping and isolated node hiding
           have been enabled automatically. Use the <i class="pi pi-sitemap" /> and
@@ -1057,7 +1057,7 @@ function showAll()     { hiddenTypes.value = new Set(); applyVisibility(); cy?.l
               }"
             />
             <span>{{ ASSET_TYPE_LABELS[type] ?? type }}</span>
-            <i v-if="hiddenTypes.has(type)" class="pi pi-eye-slash" style="font-size:0.6rem; margin-left:auto; opacity:0.5;" />
+            <i v-if="hiddenTypes.has(type)" class="pi pi-eye-slash" style="font-size:max(var(--ares-min-text), 0.6rem); margin-left:auto; opacity:0.5;" />
           </button>
         </div>
         <div class="graph-legend-divider" />
@@ -1073,7 +1073,7 @@ function showAll()     { hiddenTypes.value = new Set(); applyVisibility(); cy?.l
               :style="{ borderRadius: '50%', background: hideThirdParty ? 'transparent' : '#38bdf8', borderColor: '#38bdf8' }"
             />
             <span>3rd party</span>
-            <i v-if="hideThirdParty" class="pi pi-eye-slash" style="font-size:0.6rem; margin-left:auto; opacity:0.5;" />
+            <i v-if="hideThirdParty" class="pi pi-eye-slash" style="font-size:max(var(--ares-min-text), 0.6rem); margin-left:auto; opacity:0.5;" />
           </button>
           <button
             v-if="hasScopeStatuses"
@@ -1087,7 +1087,7 @@ function showAll()     { hiddenTypes.value = new Set(); applyVisibility(); cy?.l
               :style="{ borderRadius: '50%', background: hideOutOfScope ? 'transparent' : '#ef4444', borderColor: '#ef4444' }"
             />
             <span>Out of scope</span>
-            <i v-if="hideOutOfScope" class="pi pi-eye-slash" style="font-size:0.6rem; margin-left:auto; opacity:0.5;" />
+            <i v-if="hideOutOfScope" class="pi pi-eye-slash" style="font-size:max(var(--ares-min-text), 0.6rem); margin-left:auto; opacity:0.5;" />
           </button>
         </div>
         <div class="graph-legend-hint">
@@ -1181,7 +1181,7 @@ function showAll()     { hiddenTypes.value = new Set(); applyVisibility(); cy?.l
   font-size:0.82rem; transition:background 0.15s, color 0.15s; backdrop-filter:blur(4px);
 }
 .graph-ctrl-btn:hover { background:rgba(40,40,70,0.9); color:#fff; }
-.graph-ctrl-btn--sm   { width:26px; height:26px; font-size:0.72rem; }
+.graph-ctrl-btn--sm   { width:26px; height:26px; font-size:max(var(--ares-min-text), 0.72rem); }
 .graph-ctrl-btn--active {
   background: color-mix(in srgb, var(--p-primary-500) 30%, rgba(8,8,20,0.85));
   border-color: color-mix(in srgb, var(--p-primary-500) 50%, transparent);
@@ -1190,7 +1190,7 @@ function showAll()     { hiddenTypes.value = new Set(); applyVisibility(); cy?.l
 
 .graph-badge {
   background:rgba(8,8,20,0.85); border:1px solid rgba(255,255,255,0.08);
-  border-radius: var(--ares-radius); padding:4px 10px; font-size:0.72rem;
+  border-radius: var(--ares-radius); padding:4px 10px; font-size:max(var(--ares-min-text), 0.72rem);
   color:rgba(255,255,255,0.3); backdrop-filter:blur(4px);
 }
 
@@ -1212,12 +1212,12 @@ function showAll()     { hiddenTypes.value = new Set(); applyVisibility(); cy?.l
   display:flex; align-items:center; justify-content:center;
   width:16px; height:16px; flex-shrink:0;
   background:none; border:none; cursor:pointer; padding:0; border-radius: var(--ares-radius);
-  color:rgba(255,255,255,0.35); font-size:0.62rem; transition:background 0.12s, color 0.12s;
+  color:rgba(255,255,255,0.35); font-size:max(var(--ares-min-text), 0.62rem); transition:background 0.12s, color 0.12s;
 }
 .graph-legend-collapse-btn:hover { background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.75); }
-.graph-legend-title { font-size:0.6rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:rgba(255,255,255,0.22); }
+.graph-legend-title { font-size:max(var(--ares-min-text), 0.6rem); font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:rgba(255,255,255,0.22); }
 .graph-legend-showall {
-  font-size:0.58rem; color:rgba(140,160,255,0.7); background:none; border:none;
+  font-size:max(var(--ares-min-text), 0.58rem); color:rgba(140,160,255,0.7); background:none; border:none;
   cursor:pointer; padding:0; text-decoration:underline;
 }
 .graph-legend-showall:hover { color:rgba(160,180,255,1); }
@@ -1225,7 +1225,7 @@ function showAll()     { hiddenTypes.value = new Set(); applyVisibility(); cy?.l
 .graph-legend-list { display:flex; flex-direction:column; gap:3px; }
 .graph-legend-item {
   display:flex; align-items:center; gap:6px;
-  font-size:0.68rem; color:rgba(255,255,255,0.55);
+  font-size:max(var(--ares-min-text), 0.68rem); color:rgba(255,255,255,0.55);
   background:none; border:none; cursor:pointer; padding:3px 4px; border-radius: var(--ares-radius);
   text-align:left; transition:background 0.12s, color 0.12s; width:100%;
 }
@@ -1237,7 +1237,7 @@ function showAll()     { hiddenTypes.value = new Set(); applyVisibility(); cy?.l
 }
 .graph-legend-hint {
   margin-top:7px; padding-top:7px; border-top:1px solid rgba(255,255,255,0.07);
-  font-size:0.6rem; color:rgba(255,255,255,0.2); display:flex; align-items:center; gap:4px;
+  font-size:max(var(--ares-min-text), 0.6rem); color:rgba(255,255,255,0.2); display:flex; align-items:center; gap:4px;
 }
 
 /* ── Tooltip ───────────────────────────────────────────────────────────── */
@@ -1247,9 +1247,9 @@ function showAll()     { hiddenTypes.value = new Set(); applyVisibility(); cy?.l
   border-radius: var(--ares-radius); padding:7px 12px; max-width:280px; word-break:break-all;
   backdrop-filter:blur(4px); box-shadow:0 4px 20px rgba(0,0,0,0.6);
 }
-.graph-tooltip-type  { font-size:0.65rem; color:rgba(255,255,255,0.28); margin-bottom:2px; text-transform:uppercase; letter-spacing:0.06em; }
+.graph-tooltip-type  { font-size:max(var(--ares-min-text), 0.65rem); color:rgba(255,255,255,0.28); margin-bottom:2px; text-transform:uppercase; letter-spacing:0.06em; }
 .graph-tooltip-label { font-size:0.82rem; color:#fff; font-family:ui-monospace,monospace; font-weight:500; }
-.graph-tooltip-hint  { font-size:0.68rem; color:rgba(255,200,80,0.8); margin-top:4px; }
+.graph-tooltip-hint  { font-size:max(var(--ares-min-text), 0.68rem); color:rgba(255,200,80,0.8); margin-top:4px; }
 
 .graph-empty {
   position:absolute; inset:0; display:flex; align-items:center;
@@ -1289,8 +1289,8 @@ function showAll()     { hiddenTypes.value = new Set(); applyVisibility(); cy?.l
 }
 .ctx-item:hover             { background: rgba(255,255,255,0.07); color: #fff; }
 .ctx-item--warn             { color: rgba(243,156,18,0.85); }
-.ctx-item--warn:hover       { background: rgba(243,156,18,0.1); color: #f39c12; }
+.ctx-item--warn:hover       { background: rgba(243,156,18,0.1); color: var(--ares-tone-amber); }
 .ctx-item--danger           { color: rgba(231,76,60,0.85); }
-.ctx-item--danger:hover     { background: rgba(231,76,60,0.1); color: #e74c3c; }
+.ctx-item--danger:hover     { background: rgba(231,76,60,0.1); color: var(--ares-tone-red); }
 .ctx-separator              { height: 1px; background: rgba(255,255,255,0.07); margin: 3px 0; }
 </style>

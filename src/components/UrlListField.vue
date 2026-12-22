@@ -100,7 +100,7 @@ watch(() => props.saving, (isSaving, wasSaving) => {
         <div class="url-list-field__list">
           <div v-for="(url, idx) in modelValue" :key="url" class="url-list-field__item">
             <code class="url-list-field__chip">{{ url }}</code>
-            <AresBadge v-if="idx === 0" value="Primary" severity="info" style="font-size:0.68rem;" />
+            <AresBadge v-if="idx === 0" value="Primary" severity="info" style="font-size:max(var(--ares-min-text), 0.68rem);" />
           </div>
         </div>
         <Button
@@ -111,8 +111,7 @@ watch(() => props.saving, (isSaving, wasSaving) => {
           severity="secondary"
           class="url-list-field__edit-btn"
           v-tooltip.top="'Edit'"
-          @click="startEdit"
-        />
+          @click="startEdit" aria-label="Edit" />
       </div>
       <div v-else key="edit">
         <div
@@ -126,8 +125,8 @@ watch(() => props.saving, (isSaving, wasSaving) => {
         >
           <i class="pi pi-bars url-list-row__handle" v-tooltip.top="'Drag to reorder'" />
           <InputText v-model="draft[idx]" class="url-list-row__input" />
-          <AresBadge v-if="idx === 0" value="Primary" severity="info" style="font-size:0.68rem; flex-shrink:0;" />
-          <Button icon="pi pi-trash" text severity="danger" size="small" :disabled="draft.length <= props.minItems" @click="removeUrl(idx)" />
+          <AresBadge v-if="idx === 0" value="Primary" severity="info" style="font-size:max(var(--ares-min-text), 0.68rem); flex-shrink:0;" />
+          <Button icon="pi pi-trash" text severity="danger" size="small" :disabled="draft.length <= props.minItems" @click="removeUrl(idx)" aria-label="Delete" />
         </div>
         <div class="url-list-row url-list-row--add">
           <i class="pi pi-plus url-list-row__handle" style="opacity:0.4;" />
@@ -137,7 +136,7 @@ watch(() => props.saving, (isSaving, wasSaving) => {
             class="url-list-row__input"
             @keyup.enter="addUrl"
           />
-          <Button icon="pi pi-plus" text severity="secondary" size="small" :disabled="!newUrl.trim()" @click="addUrl" />
+          <Button icon="pi pi-plus" text severity="secondary" size="small" :disabled="!newUrl.trim()" @click="addUrl" aria-label="Add" />
         </div>
         <p v-if="error" class="url-list-field__error">{{ error }}</p>
         <div class="url-list-field__actions">
@@ -192,8 +191,8 @@ dd:hover .url-list-field__edit-btn,
 }
 .url-list-field__error {
   margin: 0.25rem 0 0;
-  font-size: 0.72rem;
-  color: #ef4444;
+  font-size: max(var(--ares-min-text), 0.72rem);
+  color: var(--ares-tone-red);
 }
 .url-list-field__actions {
   display: flex;

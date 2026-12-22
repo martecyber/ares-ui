@@ -112,7 +112,7 @@ function confirm() {
           </table>
         </div>
 
-        <AppPagination :page="page" :total-pages="totalPages" :total="total" @prev="page--" @next="page++" />
+        <AppPagination :page="page" :total-pages="totalPages" :total="total" @prev="page--" @next="page++" @go="page = $event" />
       </template>
 
       <Message v-if="error" severity="error" :closable="false">{{ error }}</Message>

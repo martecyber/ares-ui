@@ -130,7 +130,7 @@ function pick(opt: PickerOption) {
 }
 
 .picker-soon {
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   color: var(--ares-text-muted);
   font-weight: 400;
   text-transform: uppercase;

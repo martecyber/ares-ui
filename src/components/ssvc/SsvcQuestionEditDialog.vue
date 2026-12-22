@@ -110,7 +110,7 @@ function remove() { emit('delete'); }
 <style scoped>
 .field-label {
   display: block;
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -155,11 +155,11 @@ function remove() { emit('delete'); }
   font-size: 0.9rem;
   line-height: 1;
 }
-.remove-btn:hover { color: #ef4444; border-color: #ef4444; }
+.remove-btn:hover { color: var(--ares-tone-red); border-color: #ef4444; }
 .add-btn {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--p-primary-400);
+  color: var(--ares-link);
   background: none;
   border: 1px dashed var(--ares-border);
   border-radius: var(--ares-radius);
@@ -167,5 +167,5 @@ function remove() { emit('delete'); }
   cursor: pointer;
 }
 .add-btn:hover { border-color: var(--p-primary-400); }
-.editor-error { font-size: 0.78rem; color: #ef4444; margin: 0; }
+.editor-error { font-size: 0.78rem; color: var(--ares-tone-red); margin: 0; }
 </style>

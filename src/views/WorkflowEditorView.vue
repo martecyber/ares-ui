@@ -225,7 +225,7 @@ onMounted(load);
     <div v-if="loading" style="padding:2rem; color:var(--ares-text-muted);">Loading…</div>
     <template v-else-if="workflow">
       <div class="wf-editor__header">
-        <Button icon="pi pi-arrow-left" severity="secondary" text @click="router.back()" style="flex-shrink:0;" />
+        <Button icon="pi pi-arrow-left" severity="secondary" text @click="router.back()" style="flex-shrink:0;" aria-label="Back" />
 
         <div v-if="!editingTitle" class="title-row">
           <span class="wf-editor__name">{{ workflow.name }}</span>
@@ -239,9 +239,9 @@ onMounted(load);
           <InputText v-model="titleDraft" class="title-input"
             @keyup.enter="saveTitle" @keyup.escape="editingTitle = false" autofocus />
           <Button icon="pi pi-check" size="small" severity="success" text
-            :loading="savingTitle" @click="saveTitle" v-tooltip.top="'Save (Enter)'" />
+            :loading="savingTitle" @click="saveTitle" v-tooltip.top="'Save (Enter)'" aria-label="Save (Enter)" />
           <Button icon="pi pi-times" size="small" severity="secondary" text
-            :disabled="savingTitle" @click="editingTitle = false" v-tooltip.top="'Cancel (Esc)'" />
+            :disabled="savingTitle" @click="editingTitle = false" v-tooltip.top="'Cancel (Esc)'" aria-label="Cancel (Esc)" />
         </div>
 
         <StatusCheckIcon :status="statusIcon(workflow.status)" :tooltip="statusLabel(workflow.status)" />
@@ -387,5 +387,14 @@ onMounted(load);
   flex-direction: column;
   min-height: 0;
   padding: 1.25rem;
+}
+
+@media (max-width: 767px) {
+  .wf-editor { margin: -0.75rem; }
+  .wf-editor__header { flex-wrap: wrap; padding: 0.5rem 0.75rem; }
+  .wf-editor__name { max-width: 60vw; }
+  .wf-editor__body { position: relative; }
+  /* the node panel covers the canvas rather than squeezing it to nothing */
+  .wf-editor__body > :deep(.node-panel) { position: absolute; inset: 0; width: auto !important; z-index: 5; }
 }
 </style>

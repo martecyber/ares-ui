@@ -246,13 +246,13 @@ onMounted(loadSchedule);
 }
 .dash-nav-btn:hover { background: var(--ares-surface-2); color: var(--ares-text); }
 .dash-today-btn {
-  background: transparent; border: none; color: var(--ares-accent-muted); font-size: 0.72rem; cursor: pointer; font-family: inherit;
+  background: transparent; border: none; color: var(--ares-accent-muted); font-size: max(var(--ares-min-text), 0.72rem); cursor: pointer; font-family: inherit;
 }
 
 .cal-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; table-layout: fixed; }
 .cal-table th {
   padding: 0.4rem; border-bottom: 1px solid var(--ares-border); text-align: center;
-  font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+  font-size: max(var(--ares-min-text), 0.68rem); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
   color: var(--ares-text-muted); background: var(--ares-surface);
 }
 .cal-th--weekend { background: color-mix(in srgb, var(--ares-surface) 80%, black); }
@@ -267,19 +267,19 @@ onMounted(loadSchedule);
   height: 4.4rem;
 }
 .cal-cell:last-child { border-right: none; }
-.cal-cell--faded { background: color-mix(in srgb, var(--ares-bg) 70%, transparent); opacity: 0.5; }
+.cal-cell--faded { background: color-mix(in srgb, var(--ares-bg) 70%, transparent); opacity: 0.85; }
 .cal-cell--weekend:not(.cal-cell--faded) { background: color-mix(in srgb, var(--ares-bg) 40%, transparent); }
 
 .cal-day-row { display: flex; align-items: center; gap: 0.3rem; margin-bottom: 0.2rem; }
 .cal-day-num {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 1.3rem; height: 1.3rem; border-radius: 50%; font-size: 0.68rem; color: var(--ares-text-muted);
+  width: 1.3rem; height: 1.3rem; border-radius: 50%; font-size: max(var(--ares-min-text), 0.68rem); color: var(--ares-text-muted);
 }
 .cal-day-num--today { background: var(--ares-accent-bg); color: #fff; font-weight: 700; }
-.cal-holiday-dot { font-size: 0.45rem; color: var(--ares-info); flex-shrink: 0; }
+.cal-holiday-dot { font-size: max(var(--ares-min-text), 0.45rem); color: var(--ares-info); flex-shrink: 0; }
 
 .cal-line {
-  font-size: 0.63rem; line-height: 1.3; min-height: 1.3rem;
+  font-size: max(var(--ares-min-text), 0.63rem); line-height: 1.3; min-height: 1.3rem;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   border-radius: 3px; padding: 0.1rem 0.3rem; margin-bottom: 0.15rem; box-sizing: border-box;
 }

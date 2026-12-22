@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AresEmptyState from '@/components/AresEmptyState.vue';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { GridLayout } from 'grid-layout-plus';
 import Button from 'primevue/button';
@@ -8,6 +9,7 @@ import Select from 'primevue/select';
 import { useToast } from 'primevue/usetoast';
 import { useAuthStore } from '@/stores/auth';
 import { confirmDialog } from '@/composables/useConfirmDialog';
+import { useBreakpoint } from '@/composables/useBreakpoint';
 import { saveAsTemplate as saveAsTemplateFlow } from '@/composables/useSaveAsTemplate';
 import {
   dashboardsApi, type DashboardLevel, type DashboardSummary, type DashboardDto,
@@ -128,6 +130,18 @@ function applyLayoutChanges(items: { i: string | number; x: number; y: number; w
     const w = widgets.value.find((w) => w.tempKey === String(item.i));
     if (w) { w.posX = item.x; w.posY = item.y; w.width = item.w; w.height = item.h; }
   }
+}
+
+// Phones read the dashboard as one column in reading order; arranging widgets stays on the grid.
+const { isMobile } = useBreakpoint();
+const stacked = computed(() => isMobile.value && !editMode.value);
+const stackItems = computed(() => [...widgets.value]
+  .sort((a, b) => a.posY - b.posY || a.posX - b.posX)
+  .map((w) => ({ i: w.tempKey })));
+const TILES = ['AQL_COUNT', 'MONITOR_STATS'];
+function stackClass(key: string) {
+  const type = widgetByKey(key)?.type;
+  return { 'dashboard-stack__item--tile': TILES.includes(type ?? ''), 'dashboard-stack__item--chart': type === 'AQL_CHART' };
 }
 
 function widgetByKey(key: string | number): EditableWidget | undefined {
@@ -449,8 +463,23 @@ defineExpose({
       <Button label="Retry" icon="pi pi-refresh" size="small" severity="secondary" @click="retryLoad" />
     </div>
 
+    <div v-if="!loading && !loadError && dashboard && stacked" class="dashboard-stack">
+      <div v-for="item in stackItems" :key="item.i" class="dashboard-stack__item" :class="stackClass(item.i)">
+        <DashboardWidgetRenderer
+          v-if="widgetByKey(item.i)"
+          :widget="toDto(widgetByKey(item.i)!)"
+          :data="widgetByKey(item.i)!.id != null ? (widgetData[widgetByKey(item.i)!.id!] ?? null) : null"
+          :loading="widgetByKey(item.i)!.id != null ? !!widgetLoading[widgetByKey(item.i)!.id!] : false"
+          :error="widgetByKey(item.i)!.id != null ? (widgetErrors[widgetByKey(item.i)!.id!] ?? null) : null"
+          :level="level"
+          :scope-id="scopeId"
+          :org-id="orgId ?? null"
+        />
+      </div>
+    </div>
+
     <GridLayout
-      v-else-if="dashboard"
+      v-else-if="dashboard && !stacked"
       v-model:layout="layout"
       :col-num="COL_NUM"
       :row-height="ROW_HEIGHT"
@@ -472,9 +501,8 @@ defineExpose({
             <Button
               v-if="widgetCatalogEntry(widgetByKey(item.i)!.type).configurable"
               icon="pi pi-cog" text rounded size="small" class="widget-remove"
-              v-tooltip.top="'Configure'" @click="openEditWidgetDialog(String(item.i))"
-            />
-            <Button icon="pi pi-times" text rounded size="small" class="widget-remove" @click="removeWidget(String(item.i))" />
+              v-tooltip.top="'Configure'" @click="openEditWidgetDialog(String(item.i))" aria-label="Configure" />
+            <Button icon="pi pi-times" text rounded size="small" class="widget-remove" @click="removeWidget(String(item.i))" aria-label="Remove" />
           </div>
           <div class="widget-content">
             <DashboardWidgetRenderer
@@ -492,9 +520,8 @@ defineExpose({
       </template>
     </GridLayout>
 
-    <p v-if="!loading && !widgets.length" style="color:var(--ares-text-muted); font-size:0.85rem;">
-      This dashboard has no widgets yet.<span v-if="canEdit"> Click "Edit dashboard" to add some.</span>
-    </p>
+    <AresEmptyState v-if="!loading && !widgets.length" message="This dashboard has no widgets yet."
+      :action-label="canEdit && !editMode ? 'Edit dashboard' : undefined" action-icon="pi-pencil" @action="toggleEditMode" />
 
     <DashboardEditorAddWidgetDialog
       :visible="showAddDialog" @update:visible="onDialogVisibleChange"
@@ -517,7 +544,7 @@ defineExpose({
             <template #option="{ option }">
               <div>
                 <div style="font-size:0.85rem;">{{ option.name }}</div>
-                <div v-if="option.description" style="font-size:0.72rem; color:var(--ares-text-muted);">{{ option.description }}</div>
+                <div v-if="option.description" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">{{ option.description }}</div>
               </div>
             </template>
           </Select>
@@ -559,6 +586,12 @@ defineExpose({
   overflow-y: auto;
 }
 
+.dashboard-stack { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.dashboard-stack__item { grid-column: 1 / -1; min-width: 0; max-height: 75vh; overflow: auto; }
+.dashboard-stack__item--tile { grid-column: span 1; }
+/* charts size themselves from their box, so it needs a height of its own */
+.dashboard-stack__item--chart { height: 18rem; overflow: hidden; }
+
 .widget-shell {
   height: 100%; box-sizing: border-box; display: flex; flex-direction: column;
 }
@@ -577,9 +610,9 @@ defineExpose({
   border-radius: var(--ares-radius) var(--ares-radius) 0 0;
   cursor: move;
 }
-.widget-drag-handle { font-size: 0.7rem; color: var(--ares-text-muted); flex-shrink: 0; }
+.widget-drag-handle { font-size: max(var(--ares-min-text), 0.7rem); color: var(--ares-text-muted); flex-shrink: 0; }
 .widget-edit-title {
-  flex: 1; min-width: 0; font-size: 0.72rem; color: var(--ares-text-muted);
+  flex: 1; min-width: 0; font-size: max(var(--ares-min-text), 0.72rem); color: var(--ares-text-muted);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .widget-remove { width: 22px !important; height: 22px !important; flex-shrink: 0; }

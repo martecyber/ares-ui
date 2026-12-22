@@ -147,10 +147,9 @@ onMounted(async () => {
             severity="secondary"
             text
             @click="router.back()"
-            style="flex-shrink:0;"
-          />
+            style="flex-shrink:0;" aria-label="Back" />
           <div style="min-width:0;">
-            <h2 class="ares-page-title" style="margin:0;">{{ entry.name }}</h2>
+            <h1 class="ares-page-title" style="margin:0;">{{ entry.name }}</h1>
           </div>
         </div>
         <div style="display:flex; gap:0.5rem; flex-shrink:0;">
@@ -330,9 +329,9 @@ onMounted(async () => {
         <div class="detail-grid__body">
           <div v-for="(c, i) in entry.consequences" :key="i" class="consequence-item">
             <div class="badge-row" style="margin-bottom:0.25rem;">
-              <AresBadge v-for="s in c.scopes" :key="s" :value="s" severity="secondary" style="font-size:0.65rem;" />
-              <AresBadge v-for="imp in c.impacts" :key="imp" :value="imp" severity="info" style="font-size:0.65rem;" />
-              <span v-if="c.likelihood" style="font-size:0.72rem; color:var(--ares-text-muted); align-self:center;">{{ c.likelihood }}</span>
+              <AresBadge v-for="s in c.scopes" :key="s" :value="s" severity="secondary" style="font-size:max(var(--ares-min-text), 0.65rem);" />
+              <AresBadge v-for="imp in c.impacts" :key="imp" :value="imp" severity="info" style="font-size:max(var(--ares-min-text), 0.65rem);" />
+              <span v-if="c.likelihood" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); align-self:center;">{{ c.likelihood }}</span>
             </div>
             <p v-if="c.note" class="body-text note-text">{{ c.note }}</p>
           </div>
@@ -347,9 +346,9 @@ onMounted(async () => {
         <div class="detail-grid__body">
           <div v-for="(m, i) in entry.mitigations" :key="i" class="consequence-item">
             <div class="badge-row" style="margin-bottom:0.25rem;">
-              <AresBadge v-for="ph in m.phases" :key="ph" :value="ph" severity="secondary" style="font-size:0.65rem;" />
-              <AresBadge v-if="m.strategy" :value="m.strategy" severity="info" style="font-size:0.65rem;" />
-              <AresBadge v-if="m.effectiveness" :value="m.effectiveness" severity="warn" style="font-size:0.65rem;" />
+              <AresBadge v-for="ph in m.phases" :key="ph" :value="ph" severity="secondary" style="font-size:max(var(--ares-min-text), 0.65rem);" />
+              <AresBadge v-if="m.strategy" :value="m.strategy" severity="info" style="font-size:max(var(--ares-min-text), 0.65rem);" />
+              <AresBadge v-if="m.effectiveness" :value="m.effectiveness" severity="warn" style="font-size:max(var(--ares-min-text), 0.65rem);" />
             </div>
             <p v-if="m.description" class="body-text" style="font-size:0.8rem; margin:0;">{{ m.description }}</p>
           </div>
@@ -364,8 +363,8 @@ onMounted(async () => {
         <div class="detail-grid__body">
           <div v-for="(d, i) in entry.detectionMethods" :key="i" class="consequence-item">
             <div class="badge-row" style="margin-bottom:0.25rem;">
-              <AresBadge v-if="d.method" :value="d.method" severity="secondary" style="font-size:0.65rem;" />
-              <AresBadge v-if="d.effectiveness" :value="d.effectiveness" severity="warn" style="font-size:0.65rem;" />
+              <AresBadge v-if="d.method" :value="d.method" severity="secondary" style="font-size:max(var(--ares-min-text), 0.65rem);" />
+              <AresBadge v-if="d.effectiveness" :value="d.effectiveness" severity="warn" style="font-size:max(var(--ares-min-text), 0.65rem);" />
             </div>
             <p v-if="d.description" class="body-text" style="font-size:0.8rem; margin:0;">{{ d.description }}</p>
           </div>
@@ -379,7 +378,7 @@ onMounted(async () => {
         </div>
         <div class="detail-grid__body">
           <div v-for="(n, i) in entry.notes" :key="i" class="consequence-item">
-            <AresBadge v-if="n.type" :value="n.type" severity="secondary" style="font-size:0.65rem; margin-bottom:0.3rem;" />
+            <AresBadge v-if="n.type" :value="n.type" severity="secondary" style="font-size:max(var(--ares-min-text), 0.65rem); margin-bottom:0.3rem;" />
             <p class="body-text" style="font-size:0.8rem; margin:0;">{{ n.text }}</p>
           </div>
         </div>
@@ -404,7 +403,7 @@ onMounted(async () => {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--ares-radius);
   background: var(--ares-surface-raised); border: 1px solid var(--ares-border);
-  font-size: 0.68rem; font-weight: 600; color: var(--ares-text-muted); line-height: 1;
+  font-size: max(var(--ares-min-text), 0.68rem); font-weight: 600; color: var(--ares-text-muted); line-height: 1;
 }
 .entry-code { font-family:monospace; font-size:0.78rem; font-weight:700; background:var(--ares-surface-raised); border:1px solid var(--ares-border); border-radius: var(--ares-radius); padding:0.1em 0.55em; color:var(--ares-text-2); }
 .body-text { font-size:0.88rem; line-height:1.75; color:var(--ares-text-2); }
@@ -449,7 +448,7 @@ onMounted(async () => {
 .ref-group-title {
   display: inline-flex;
   align-items: center;
-  font-size: 0.66rem;
+  font-size: max(var(--ares-min-text), 0.66rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -460,7 +459,7 @@ onMounted(async () => {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.ref-group-count { font-size: 0.66rem; font-weight: 600; color: var(--ares-text-muted); flex-shrink: 0; }
+.ref-group-count { font-size: max(var(--ares-min-text), 0.66rem); font-weight: 600; color: var(--ares-text-muted); flex-shrink: 0; }
 
 .ref-group-items { display: flex; flex-direction: column; }
 
@@ -477,7 +476,7 @@ onMounted(async () => {
 .ref-group-items .ref-item:first-child { border-top: none; }
 .ref-item--nav { cursor: pointer; }
 .ref-item--nav:hover { background: color-mix(in srgb, var(--ares-text) 4%, transparent); }
-.ref-item--nav:hover .ref-item-code { color: var(--p-primary-400); }
+.ref-item--nav:hover .ref-item-code { color: var(--ares-link); }
 
 .ref-item-code {
   font-family: monospace;
@@ -506,7 +505,7 @@ onMounted(async () => {
   max-width: 100%;
 }
 .nature-badge {
-  font-size: 0.6rem;
+  font-size: max(var(--ares-min-text), 0.6rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -517,7 +516,7 @@ onMounted(async () => {
   white-space: nowrap;
 }
 .ref-item-arrow {
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   color: var(--ares-text-muted);
   flex-shrink: 0;
   margin-left: auto;

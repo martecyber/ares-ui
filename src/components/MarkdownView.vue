@@ -109,7 +109,7 @@ function onClick(event: MouseEvent) {
   border-bottom: 1px solid var(--ares-border);
 }
 .rich-text :deep(.md-code-block__lang) {
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -169,7 +169,7 @@ function onClick(event: MouseEvent) {
   border-radius: var(--ares-radius);
 }
 .rich-text :deep(a) {
-  color: var(--p-primary-400);
+  color: var(--ares-link);
 }
 .rich-text :deep(table) {
   border-collapse: collapse;

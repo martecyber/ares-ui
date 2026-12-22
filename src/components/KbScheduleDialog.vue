@@ -98,7 +98,7 @@ async function remove(s: KbSyncSchedule) {
                 <span v-if="humanCron(s.cronExpression) !== s.cronExpression"
                   style="color:var(--ares-text-muted);"> · {{ s.cronExpression }}</span>
               </div>
-              <div style="font-size:0.7rem; color:var(--ares-text-muted); margin-top:0.1rem;">
+              <div style="font-size:max(var(--ares-min-text), 0.7rem); color:var(--ares-text-muted); margin-top:0.1rem;">
                 <span v-if="s.lastRunAt">Last: {{ new Date(s.lastRunAt).toLocaleString() }} · </span>
                 <span v-if="s.nextRunAt">Next: {{ new Date(s.nextRunAt).toLocaleString() }}</span>
               </div>
@@ -109,9 +109,8 @@ async function remove(s: KbSyncSchedule) {
                 text size="small"
                 :severity="s.enabled ? 'warn' : 'secondary'"
                 :title="s.enabled ? 'Pause' : 'Resume'"
-                @click="toggleEnabled(s)"
-              />
-              <Button icon="pi pi-trash" text size="small" severity="danger" @click="remove(s)" />
+                @click="toggleEnabled(s)" :aria-label="s.enabled ? 'Pause' : 'Resume'" />
+              <Button icon="pi pi-trash" text size="small" severity="danger" @click="remove(s)" aria-label="Delete" />
             </div>
           </div>
         </div>
@@ -149,7 +148,7 @@ async function remove(s: KbSyncSchedule) {
 
         <div v-else>
           <input v-model="customCron" class="cron-input" placeholder="e.g. 0 3 * * 0" />
-          <div style="font-size:0.7rem; color:var(--ares-text-muted); margin-top:0.3rem;">
+          <div style="font-size:max(var(--ares-min-text), 0.7rem); color:var(--ares-text-muted); margin-top:0.3rem;">
             5 fields: minute hour day-of-month month day-of-week
           </div>
         </div>
@@ -189,7 +188,7 @@ async function remove(s: KbSyncSchedule) {
 .cap-option--selected {
   border-color: var(--p-primary-500);
   background: color-mix(in srgb, var(--p-primary-500) 12%, transparent);
-  color: var(--p-primary-300); font-weight: 600;
+  color: var(--ares-link); font-weight: 600;
 }
 .cron-input {
   width: 100%; background: var(--ares-surface); border: 1px solid var(--ares-border);

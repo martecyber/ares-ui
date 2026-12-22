@@ -21,7 +21,7 @@ defineEmits<{ (e: 'open', id: number): void }>();
       <tbody>
         <tr v-for="f in findings" :key="f.id" style="cursor:pointer;" @click="$emit('open', f.id)">
           <td style="font-size:0.8rem; font-family:var(--ares-font-mono); color:var(--ares-text-muted);">{{ f.code }}</td>
-          <td style="font-weight:500;">{{ f.title }}</td>
+          <td style="font-weight:500;"><button type="button" class="row-link" @click.stop="$emit('open', f.id)">{{ f.title }}</button></td>
           <td><SeverityTag :level="f.severity" scale="priority" /></td>
           <td style="font-size:0.82rem; color:var(--ares-text-muted);">
             <template v-if="f.defaultScore">{{ f.defaultScore.score.toFixed(1) }}</template>

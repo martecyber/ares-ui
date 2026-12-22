@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AresEmptyState from '@/components/AresEmptyState.vue';
+import { useRowLink } from '@/composables/useRowLink';
 import { projectRef } from '@/api/project-refs';
 import { orgSlug } from '@/api/org-refs';
 import { computed, onMounted, ref } from 'vue';
@@ -45,6 +47,7 @@ async function load() {
   }
 }
 
+const rowClick = useRowLink();
 function editorRoute(workflowId: number) {
   if (props.scopeKind === 'platform') return { name: 'workflow-detail', params: { workflowId } };
   if (props.scopeKind === 'organization') return { name: 'organization-workflow-detail', params: { orgSlug: orgSlug(props.orgId), workflowId } };
@@ -215,7 +218,7 @@ defineExpose({ reload: load });
   <div>
     <div class="ares-page-header" style="margin-bottom:1.5rem;">
       <div>
-        <h2 class="ares-page-title">{{ title }}</h2>
+        <h1 class="ares-page-title">{{ title }}</h1>
         <p class="ares-page-subtitle">{{ subtitle }}</p>
       </div>
       <div style="display:flex; gap:0.5rem;">
@@ -257,14 +260,14 @@ defineExpose({ reload: load });
           </tr>
         </thead>
         <tbody>
-          <tr v-for="wf in processed" :key="wf.id" style="cursor:pointer;" @click="router.push(editorRoute(wf.id))">
+          <tr v-for="wf in processed" :key="wf.id" style="cursor:pointer;" @click="rowClick($event, editorRoute(wf.id))">
             <td>
               <div style="font-weight:500; display:flex; align-items:center; gap:0.4rem;">
-                {{ wf.name }}
+                <RouterLink class="row-link" :to="editorRoute(wf.id)">{{ wf.name }}</RouterLink>
                 <i v-if="wf.locked" class="pi pi-lock" style="font-size:0.75rem; color:var(--ares-text-muted);"
                   :title="`Managed automatically (${wf.managedBy}) — edit it from its origin page.`" />
               </div>
-              <div v-if="wf.description" style="font-size:0.72rem; color:var(--ares-text-muted); margin-top:0.1rem;">{{ wf.description }}</div>
+              <div v-if="wf.description" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin-top:0.1rem;">{{ wf.description }}</div>
             </td>
             <td><StatusCheckIcon :status="statusIcon(wf.status)" :tooltip="statusLabel(wf.status)" /></td>
             <td style="font-size:0.8rem; color:var(--ares-text-muted);">
@@ -272,24 +275,25 @@ defineExpose({ reload: load });
             </td>
             <td style="font-size:0.8rem; color:var(--ares-text-muted);">{{ wf.updatedAt.slice(0, 10) }}</td>
             <td>
-              <div v-if="wf.locked" style="text-align:right; padding-right:0.75rem; font-size:0.72rem; color:var(--ares-text-muted);" @click.stop>
+              <div v-if="wf.locked" style="text-align:right; padding-right:0.75rem; font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);" @click.stop>
                 System
               </div>
               <div v-else style="display:flex; align-items:center; gap:0.2rem; justify-content:flex-end; padding-right:0.5rem;" @click.stop>
                 <Button icon="pi pi-pencil" size="small" severity="secondary" text
-                  title="Open editor" style="padding:0.25rem;" @click="router.push(editorRoute(wf.id))" />
+                  title="Open editor" style="padding:0.25rem;" @click="router.push(editorRoute(wf.id))" aria-label="Open editor" />
                 <Button :icon="wf.status === 'disabled' ? 'pi pi-play' : 'pi pi-pause'" size="small" severity="secondary" text
-                  :title="wf.status === 'disabled' ? 'Enable' : 'Disable'" style="padding:0.25rem;" @click="toggleStatus(wf)" />
+                  :title="wf.status === 'disabled' ? 'Enable' : 'Disable'" style="padding:0.25rem;" @click="toggleStatus(wf)" :aria-label="wf.status === 'disabled' ? 'Enable' : 'Disable'" />
                 <Button icon="pi pi-trash" size="small" severity="danger" text
-                  title="Delete" style="padding:0.25rem;" @click="deleteWorkflow(wf)" />
+                  title="Delete" style="padding:0.25rem;" @click="deleteWorkflow(wf)" aria-label="Delete" />
               </div>
             </td>
           </tr>
-          <tr v-if="!processed.length">
-            <td colspan="5" class="ares-table-empty">No workflows yet. Click "New workflow" to create one.</td>
-          </tr>
         </tbody>
       </table>
+      <AresEmptyState v-if="!items.length" message="No workflows yet. Build one, or start from a template with “New from template” above."
+        action-label="New workflow" @action="openCreate" />
+      <AresEmptyState v-else-if="!processed.length" message="No workflows match these filters."
+        action-label="Clear filters" action-icon="pi-filter-slash" @action="filterStatus = []" />
     </div>
 
     <Dialog v-model:visible="showCreate" modal header="New workflow" :style="{ width: 'min(480px, 95vw)' }">

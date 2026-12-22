@@ -77,7 +77,7 @@ function projectColor(status: string): string {
         </button>
 
         <span v-for="o in oooOn(d)" :key="'o-' + o.id" class="agenda-pill agenda-pill--ooo">
-          <i class="pi pi-calendar-times" style="font-size:0.65rem; margin-right:0.25rem;" />
+          <i class="pi pi-calendar-times" style="font-size:max(var(--ares-min-text), 0.65rem); margin-right:0.25rem;" />
           OoO{{ o.reason ? ': ' + o.reason : '' }}
         </span>
 
@@ -124,7 +124,7 @@ function projectColor(status: string): string {
   text-transform: capitalize;
 }
 .agenda-day__date {
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   color: var(--ares-text-muted);
 }
 .agenda-day__pills {
@@ -137,7 +137,7 @@ function projectColor(status: string): string {
   align-items: center;
   padding: 0.18rem 0.55rem;
   border-radius: var(--ares-radius);
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   border: none;
   font-family: inherit;
   white-space: nowrap;
@@ -158,7 +158,7 @@ function projectColor(status: string): string {
   color: rgba(255, 255, 255, 0.9);
 }
 .agenda-empty {
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   color: var(--ares-text-muted);
   opacity: 0.6;
 }

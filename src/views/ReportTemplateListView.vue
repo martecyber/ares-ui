@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AresErrorState from '@/components/AresErrorState.vue';
+import { toLoadError, type LoadError } from '@/utils/loadError';
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import Button from 'primevue/button';
@@ -16,6 +18,7 @@ const router = useRouter();
 const toast = useToast();
 const items = ref<ReportTemplate[]>([]);
 const loading = ref(true);
+const loadError = ref<LoadError | null>(null);
 
 // ── Upload dialog ───────────────���────────────────────────────────────────────
 const showUpload = ref(false);
@@ -133,12 +136,20 @@ async function confirmDelete() {
   }
 }
 
-onMounted(async () => {
+async function load() {
+  loading.value = true;
+  loadError.value = null;
   try {
     items.value = await reportTemplatesApi.list();
+  } catch (e) {
+    loadError.value = toLoadError(e);
   } finally {
     loading.value = false;
   }
+}
+
+onMounted(async () => {
+  await load();
 });
 </script>
 
@@ -146,16 +157,17 @@ onMounted(async () => {
   <div>
     <div class="ares-page-header">
       <div>
-        <h2 class="ares-page-title">Report Templates</h2>
+        <h1 class="ares-page-title">Report Templates</h1>
         <p class="ares-page-subtitle">Manage DOCX templates for report generation. Use <code>&#123;&#123;variable&#125;&#125;</code> placeholders.</p>
       </div>
       <div style="display:flex; gap:0.5rem;">
-        <Button icon="pi pi-book" text severity="secondary" v-tooltip.top="'Authoring guide'" @click="router.push({ name: 'kb-report-template-help-detail' })" />
-        <Button icon="pi pi-upload" text v-tooltip.top="'Upload template'" @click="showUpload = true" />
+        <Button icon="pi pi-book" text severity="secondary" v-tooltip.top="'Authoring guide'" @click="router.push({ name: 'kb-report-template-help-detail' })" aria-label="Authoring guide" />
+        <Button icon="pi pi-upload" text v-tooltip.top="'Upload template'" @click="showUpload = true" aria-label="Upload template" />
       </div>
     </div>
 
     <div v-if="loading" class="ares-table-empty">Loading…</div>
+    <AresErrorState v-else-if="loadError" :error="loadError" what="report templates" @retry="load" />
     <div v-else class="ares-table-wrap">
       <table class="ares-table">
         <thead>
@@ -175,7 +187,7 @@ onMounted(async () => {
             <td>
               <span style="font-weight:500;">{{ t.name }}</span>
               <div v-if="t.description" style="font-size:0.75rem; color:var(--ares-text-muted); margin-top:0.15rem;">{{ t.description }}</div>
-              <div style="font-size:0.7rem; color:var(--ares-text-muted);">{{ t.originalFilename }}</div>
+              <div style="font-size:max(var(--ares-min-text), 0.7rem); color:var(--ares-text-muted);">{{ t.originalFilename }}</div>
             </td>
             <td><AresBadge value="DOCX" severity="secondary" /></td>
             <td>
@@ -192,10 +204,10 @@ onMounted(async () => {
             <td style="color:var(--ares-text-muted); font-size:0.8rem;">{{ t.variables.length }}</td>
             <td style="font-size:0.8rem;">{{ t.createdAt.slice(0, 10) }}</td>
             <td style="white-space:nowrap; display:flex; gap:0.25rem;">
-              <Button icon="pi pi-search" size="small" severity="secondary" text style="padding:0.25rem;" title="Analyze variables" :loading="analyzing && analyzeTarget?.id === t.id" @click="openAnalyze(t)" />
-              <Button icon="pi pi-download" size="small" severity="secondary" text style="padding:0.25rem;" title="Download template" @click="downloadTemplate(t)" />
-              <Button icon="pi pi-pencil" size="small" severity="secondary" text style="padding:0.25rem;" @click="editTarget = t" />
-              <Button icon="pi pi-trash" size="small" severity="danger" text style="padding:0.25rem;" @click="deleteTarget = t" />
+              <Button icon="pi pi-search" size="small" severity="secondary" text style="padding:0.25rem;" title="Analyze variables" :loading="analyzing && analyzeTarget?.id === t.id" @click="openAnalyze(t)" aria-label="Analyze variables" />
+              <Button icon="pi pi-download" size="small" severity="secondary" text style="padding:0.25rem;" title="Download template" @click="downloadTemplate(t)" aria-label="Download template" />
+              <Button icon="pi pi-pencil" size="small" severity="secondary" text style="padding:0.25rem;" @click="editTarget = t" aria-label="Edit" />
+              <Button icon="pi pi-trash" size="small" severity="danger" text style="padding:0.25rem;" @click="deleteTarget = t" aria-label="Delete" />
             </td>
           </tr>
           <tr v-if="!items.length">
@@ -279,13 +291,13 @@ onMounted(async () => {
             style="display:flex; align-items:center; gap:0.65rem; padding:0.4rem 0.75rem; border:1px solid var(--ares-border); border-radius: var(--ares-radius); background:var(--ares-surface-raised);">
             <code style="font-size:0.8rem; font-weight:600; color:var(--ares-accent); flex:1;">{{ wrapBraces(v.variable) }}</code>
             <span v-if="v.fieldLabel" style="font-size:0.75rem; color:var(--ares-text-muted);">{{ v.fieldLabel }}</span>
-            <AresBadge :value="analyzeVarLabel(v.type)" :severity="analyzeVarSeverity(v.type)" style="font-size:0.65rem;" />
+            <AresBadge :value="analyzeVarLabel(v.type)" :severity="analyzeVarSeverity(v.type)" style="font-size:max(var(--ares-min-text), 0.65rem);" />
           </div>
           <p v-if="!analyzeVars.length" style="font-size:0.82rem; color:var(--ares-text-muted); padding:0.5rem;">
             No <code v-pre>{{'...'}}</code> variables found in the template.
           </p>
         </div>
-        <div v-if="analyzeVars.some(v => v.type === 'unknown')" style="margin-top:0.75rem; padding:0.65rem 0.85rem; background:color-mix(in srgb,#f97316 10%,transparent); border:1px solid color-mix(in srgb,#f97316 30%,transparent); border-radius: var(--ares-radius); font-size:0.78rem; color:#f97316;">
+        <div v-if="analyzeVars.some(v => v.type === 'unknown')" style="margin-top:0.75rem; padding:0.65rem 0.85rem; background:color-mix(in srgb,#f97316 10%,transparent); border:1px solid color-mix(in srgb,#f97316 30%,transparent); border-radius: var(--ares-radius); font-size:0.78rem; color:var(--ares-tone-orange);">
           ⚠ Some variables are unknown — they won't be filled in unless you add a mapping in the template editor.
         </div>
       </div>

@@ -74,12 +74,12 @@ async function doMerge() {
       </div>
 
       <div style="padding:0 1.25rem;">
-        <label style="font-size:0.72rem; font-weight:600; color:var(--ares-text-muted); text-transform:uppercase; letter-spacing:0.05em;">New title</label>
+        <label style="font-size:max(var(--ares-min-text), 0.72rem); font-weight:600; color:var(--ares-text-muted); text-transform:uppercase; letter-spacing:0.05em;">New title</label>
         <InputText v-model="title" style="width:100%; margin-top:0.3rem;" @input="titleTouched = true" />
       </div>
 
       <div v-if="target" class="merge-warning">
-        <i class="pi pi-exclamation-triangle" style="color:#f59e0b;" />
+        <i class="pi pi-exclamation-triangle" style="color:var(--ares-tone-amber);" />
         <div>
           All detections and assigned users on <strong>{{ sourceBoard.title }}</strong> move to
           <strong>{{ target.title }}</strong>; their notes are concatenated (each under its own
@@ -102,7 +102,7 @@ async function doMerge() {
 .merge-strip-side { flex: 1; display: flex; flex-direction: column; gap: 0.4rem; padding: 0.6rem 0.75rem; border-radius: var(--ares-radius); }
 .merge-strip-source { background: color-mix(in srgb, #ef4444 6%, transparent); }
 .merge-strip-target { background: color-mix(in srgb, #22c55e 6%, transparent); }
-.merge-strip-role { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ares-text-muted); }
+.merge-strip-role { font-size: max(var(--ares-min-text), 0.65rem); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ares-text-muted); }
 .merge-strip-main { font-size: 0.85rem; color: var(--ares-text-1); font-weight: 600; }
 .merge-strip-arrow { color: var(--ares-text-muted); flex-shrink: 0; }
 

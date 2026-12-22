@@ -151,10 +151,10 @@ onMounted(async () => {
   <div>
     <div class="ares-page-header">
       <div>
-        <h2 class="ares-page-title">Report Field Types</h2>
+        <h1 class="ares-page-title">Report Field Types</h1>
         <p class="ares-page-subtitle">Configure custom fields that appear in the report creation dialog.</p>
       </div>
-      <Button icon="pi pi-plus" text v-tooltip.top="'New field type'" @click="openCreateType" />
+      <Button icon="pi pi-plus" label="New field type" @click="openCreateType" />
     </div>
 
     <div v-if="loading" style="display:flex; justify-content:center; padding:3rem;"><i class="pi pi-spin pi-spinner" /></div>
@@ -166,21 +166,21 @@ onMounted(async () => {
           <div>
             <div style="display:flex; align-items:center; gap:0.6rem;">
               <span style="font-size:0.95rem; font-weight:600;">{{ ft.label }}</span>
-              <code style="font-size:0.7rem; color:var(--ares-text-muted);">{{ ft.name }}</code>
-              <AresBadge v-if="ft.required" value="Required" severity="warn" style="font-size:0.65rem;" />
+              <code style="font-size:max(var(--ares-min-text), 0.7rem); color:var(--ares-text-muted);">{{ ft.name }}</code>
+              <AresBadge v-if="ft.required" value="Required" severity="warn" style="font-size:max(var(--ares-min-text), 0.65rem);" />
             </div>
             <p v-if="ft.description" style="margin:0.2rem 0 0; font-size:0.78rem; color:var(--ares-text-muted);">{{ ft.description }}</p>
           </div>
           <div style="display:flex; gap:0.3rem; flex-shrink:0;">
-            <Button icon="pi pi-pencil" size="small" severity="secondary" text @click="openEditType(ft)" />
-            <Button icon="pi pi-trash" size="small" severity="danger" text @click="deleteType(ft)" />
+            <Button icon="pi pi-pencil" size="small" severity="secondary" text @click="openEditType(ft)" aria-label="Edit" />
+            <Button icon="pi pi-trash" size="small" severity="danger" text @click="deleteType(ft)" aria-label="Delete" />
           </div>
         </div>
 
         <!-- Templates sub-section -->
         <div class="ft-templates">
           <div class="ft-templates-header">
-            <span style="font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--ares-text-muted);">
+            <span style="font-size:max(var(--ares-min-text), 0.7rem); font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--ares-text-muted);">
               Content templates ({{ ft.templates.length }})
             </span>
             <Button icon="pi pi-plus" label="Add template" size="small" severity="secondary" text
@@ -188,7 +188,7 @@ onMounted(async () => {
           </div>
           <div v-if="ft.templates.length" style="display:flex; flex-wrap:wrap; gap:0.5rem; padding:0 1rem 0.85rem;">
             <div v-for="tpl in ft.templates" :key="tpl.id" class="tpl-chip">
-              <i v-if="tpl.isDefault" class="pi pi-star-fill" style="font-size:0.65rem; color:#f59e0b;" />
+              <i v-if="tpl.isDefault" class="pi pi-star-fill" style="font-size:max(var(--ares-min-text), 0.65rem); color:var(--ares-tone-amber);" />
               <span>{{ tpl.name }}</span>
               <button class="tpl-edit" @click="openEditTpl(ft, tpl)"><i class="pi pi-pencil" /></button>
               <button class="tpl-del" @click="deleteTpl(ft, tpl)"><i class="pi pi-times" /></button>
@@ -332,11 +332,11 @@ onMounted(async () => {
 /* ── Variable picker popover ────────────────────────────────────── */
 .var-picker { width: 300px; }
 .var-picker-title {
-  font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+  font-size: max(var(--ares-min-text), 0.72rem); font-weight: 700; text-transform: uppercase;
   letter-spacing: 0.06em; color: var(--ares-text-muted); padding: 0.5rem 0.75rem 0.25rem;
 }
 .var-group-label {
-  font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+  font-size: max(var(--ares-min-text), 0.68rem); font-weight: 700; text-transform: uppercase;
   letter-spacing: 0.06em; color: var(--ares-text-muted);
   padding: 0.4rem 0.75rem 0.15rem;
   border-top: 1px solid var(--ares-border); margin-top: 0.25rem;
@@ -347,8 +347,8 @@ onMounted(async () => {
   padding: 0.4rem 0.75rem; text-align: left; transition: background 0.1s;
 }
 .var-option:hover { background: var(--ares-surface-2); }
-.var-token { font-size: 0.72rem; color: var(--p-primary-400); font-family: monospace; }
-.var-desc  { font-size: 0.72rem; color: var(--ares-text-muted); }
+.var-token { font-size: max(var(--ares-min-text), 0.72rem); color: var(--ares-link); font-family: monospace; }
+.var-desc  { font-size: max(var(--ares-min-text), 0.72rem); color: var(--ares-text-muted); }
 
 .dlg-label {
   display: block;
@@ -385,8 +385,8 @@ onMounted(async () => {
 }
 .tpl-edit, .tpl-del {
   background: none; border: none; cursor: pointer;
-  color: var(--ares-text-muted); font-size: 0.65rem; padding: 0;
+  color: var(--ares-text-muted); font-size: max(var(--ares-min-text), 0.65rem); padding: 0;
 }
-.tpl-edit:hover { color: var(--p-primary-400); }
-.tpl-del:hover  { color: #ef4444; }
+.tpl-edit:hover { color: var(--ares-link); }
+.tpl-del:hover  { color: var(--ares-tone-red); }
 </style>

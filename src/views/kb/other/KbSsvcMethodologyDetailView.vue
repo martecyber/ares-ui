@@ -213,10 +213,10 @@ onMounted(load);
     <template v-else-if="methodology">
       <div class="ares-page-header">
         <div>
-          <h2 class="ares-page-title">
+          <h1 class="ares-page-title">
             {{ methodology.name }}
             <span v-if="methodology.isSystem" class="ares-badge-system">System</span>
-          </h2>
+          </h1>
           <p class="ares-page-subtitle">{{ methodology.description || 'No description.' }}</p>
         </div>
         <div style="display:flex; gap:0.5rem;">
@@ -228,16 +228,15 @@ onMounted(load);
             size="small"
             :disabled="!simulationTree"
             v-tooltip.top="'Simulate'"
-            @click="showSimulate = true"
-          />
+            @click="showSimulate = true" aria-label="Simulate" />
           <template v-if="canEditStructure">
             <template v-if="editMode">
-              <Button icon="pi pi-times" text severity="danger" size="small" v-tooltip.top="'Cancel'" @click="topCancel" />
-              <Button icon="pi pi-check" text size="small" :loading="topSaving" v-tooltip.top="'Save'" @click="topSave" />
+              <Button icon="pi pi-times" text severity="danger" size="small" v-tooltip.top="'Cancel'" @click="topCancel" aria-label="Cancel" />
+              <Button icon="pi pi-check" text size="small" :loading="topSaving" v-tooltip.top="'Save'" @click="topSave" aria-label="Save" />
             </template>
             <template v-else>
-              <Button icon="pi pi-pencil" text severity="secondary" size="small" v-tooltip.top="'Edit Roles'" @click="editMode = true" />
-              <Button icon="pi pi-plus" text size="small" v-tooltip.top="'New Role'" @click="openAddRole" />
+              <Button icon="pi pi-pencil" text severity="secondary" size="small" v-tooltip.top="'Edit Roles'" @click="editMode = true" aria-label="Edit Roles" />
+              <Button icon="pi pi-plus" label="New role" @click="openAddRole" />
             </template>
           </template>
         </div>
@@ -337,11 +336,11 @@ onMounted(load);
 
 <style scoped>
 .ares-badge-system {
-  font-size: 0.62rem;
+  font-size: max(var(--ares-min-text), 0.62rem);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--p-primary-400);
+  color: var(--ares-link);
   border: 1px solid color-mix(in srgb, var(--p-primary-500) 40%, transparent);
   border-radius: var(--ares-radius);
   padding: 0.1rem 0.4rem;
@@ -356,7 +355,7 @@ onMounted(load);
   margin-bottom: 0.3rem;
 }
 .section-label {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -378,16 +377,16 @@ onMounted(load);
   cursor: pointer;
 }
 .role-chip:hover { border-color: var(--p-primary-400); }
-.role-chip--active { border-color: var(--p-primary-500); color: var(--p-primary-300); background: color-mix(in srgb, var(--p-primary-500) 12%, transparent); }
+.role-chip--active { border-color: var(--p-primary-500); color: var(--ares-link); background: color-mix(in srgb, var(--p-primary-500) 12%, transparent); }
 .role-chip-tag {
-  font-size: 0.62rem;
+  font-size: max(var(--ares-min-text), 0.62rem);
   font-weight: 600;
   color: var(--ares-text-muted);
   border: 1px solid var(--ares-border);
   border-radius: var(--ares-radius);
   padding: 0.05rem 0.3rem;
 }
-.role-chip-tag--warn { color: #ca8a04; border-color: #ca8a04; }
+.role-chip-tag--warn { color: var(--ares-tone-amber); border-color: #ca8a04; }
 .ref-badge {
   display: inline-flex;
   align-items: center;
@@ -395,7 +394,7 @@ onMounted(load);
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  font-size: 0.62rem;
+  font-size: max(var(--ares-min-text), 0.62rem);
   font-weight: 700;
   color: var(--ares-text-muted);
   border: 1px solid var(--ares-border);
@@ -409,9 +408,9 @@ onMounted(load);
   height: 18px;
   border-radius: var(--ares-radius);
   color: var(--ares-text-muted);
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
 }
-.role-chip-delete:hover { color: #ef4444; background: color-mix(in srgb, #ef4444 16%, transparent); }
+.role-chip-delete:hover { color: var(--ares-tone-red); background: color-mix(in srgb, #ef4444 16%, transparent); }
 .role-chip-edit {
   display: inline-flex;
   align-items: center;
@@ -420,9 +419,9 @@ onMounted(load);
   height: 18px;
   border-radius: var(--ares-radius);
   color: var(--ares-text-muted);
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
 }
-.role-chip-edit:hover { color: var(--p-primary-400); background: color-mix(in srgb, var(--p-primary-500) 16%, transparent); }
+.role-chip-edit:hover { color: var(--ares-link); background: color-mix(in srgb, var(--p-primary-500) 16%, transparent); }
 
 .role-detail {
   border-top: 1px solid var(--ares-border);

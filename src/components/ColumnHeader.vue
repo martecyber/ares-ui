@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue';
 
 const props = withDefaults(defineProps<{
   label: string;
@@ -57,6 +57,21 @@ function openPopup() {
   }
   popupStyle.value = style;
   open.value = true;
+  nextTick(keepOnScreen);
+}
+
+/** A header near the edge of a phone screen would otherwise open its popover partly outside it. */
+function keepOnScreen() {
+  const popup = document.getElementById('col-header-popup');
+  if (!popup) return;
+  const box = popup.getBoundingClientRect();
+  const margin = 8;
+  const left = Math.max(margin, Math.min(box.left, window.innerWidth - box.width - margin));
+  const room = window.innerHeight - box.top - margin;
+  const style: Record<string, string> = { ...popupStyle.value, left: `${left}px`, 'max-width': `${window.innerWidth - 2 * margin}px` };
+  delete style.right;
+  if (room < box.height) style['max-height'] = `${Math.max(room, 160)}px`;
+  popupStyle.value = style;
 }
 
 function togglePopup() {
@@ -109,6 +124,9 @@ onUnmounted(() => document.removeEventListener('mousedown', onClickOutside));
       ref="triggerRef"
       class="col-header__btn"
       :class="{ 'col-header__btn--active': open, 'col-header__btn--filtered': filterActive }"
+      type="button"
+      :aria-label="`${sortable ? (hasFilter ? 'Sort and filter' : 'Sort') : 'Filter'} by ${label || 'this column'}`"
+      :aria-expanded="open"
       @click.stop="togglePopup"
     >
       <i
@@ -203,7 +221,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onClickOutside));
 }
 .col-header__label {
   color: var(--ares-text-muted);
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -228,7 +246,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onClickOutside));
 .col-header__btn:hover,
 .col-header__btn--active { background: var(--ares-surface-2); color: var(--ares-text-1); }
 .col-header__btn--filtered { color: var(--ares-accent); }
-.col-header__icon { font-size: 11px; }
+.col-header__icon { font-size: max(var(--ares-min-text), 11px); }
 .col-header__dot {
   position: absolute;
   top: 2px;
@@ -308,8 +326,8 @@ onUnmounted(() => document.removeEventListener('mousedown', onClickOutside));
   accent-color: var(--ares-accent);
   cursor: pointer;
 }
-.col-popup__option-icon { font-size: 10px; opacity: 0.7; flex-shrink: 0; }
-.col-popup__check { font-size: 10px; margin-left: auto; color: var(--ares-accent); flex-shrink: 0; }
+.col-popup__option-icon { font-size: max(var(--ares-min-text), 10px); opacity: 0.7; flex-shrink: 0; }
+.col-popup__check { font-size: max(var(--ares-min-text), 10px); margin-left: auto; color: var(--ares-accent); flex-shrink: 0; }
 .col-popup__divider { height: 1px; background: var(--ares-border); margin: 4px 0; }
 
 .col-popup__search-wrap {
@@ -319,7 +337,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onClickOutside));
   padding: 6px 8px 4px;
 }
 .col-popup__search-icon {
-  font-size: 11px;
+  font-size: max(var(--ares-min-text), 11px);
   color: var(--ares-text-muted);
   flex-shrink: 0;
 }

@@ -273,7 +273,7 @@ onMounted(async () => {
 
 <style scoped>
 .section-label {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.07em;
@@ -304,7 +304,7 @@ onMounted(async () => {
 .scope-btn--active, .cap-btn--active {
   border-color: var(--p-primary-500);
   background: color-mix(in srgb, var(--p-primary-500) 12%, transparent);
-  color: var(--p-primary-300);
+  color: var(--ares-link);
   font-weight: 600;
 }
 </style>

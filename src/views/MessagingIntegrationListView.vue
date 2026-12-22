@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AresEmptyState from '@/components/AresEmptyState.vue';
+import AresErrorState from '@/components/AresErrorState.vue';
+import { toLoadError, type LoadError } from '@/utils/loadError';
 import { onMounted, ref } from 'vue';
 import { useToast } from 'primevue/usetoast';
 import Button from 'primevue/button';
@@ -23,6 +26,7 @@ import { confirmDialog } from '@/composables/useConfirmDialog';
 const toast = useToast();
 const items   = ref<MessagingIntegration[]>([]);
 const loading = ref(true);
+const loadError = ref<LoadError | null>(null);
 
 // ── Picker + create/edit dialogs ──────────────────────────────────────
 const showPicker = ref(false);
@@ -118,8 +122,14 @@ async function runTest(i: MessagingIntegration, extra: { to?: string[] }) {
 
 async function load() {
   loading.value = true;
-  try { items.value = await messagingApi.list(); }
-  finally { loading.value = false; }
+  loadError.value = null;
+  try {
+    items.value = await messagingApi.list();
+  } catch (e) {
+    loadError.value = toLoadError(e);
+  } finally {
+    loading.value = false;
+  }
 }
 
 onMounted(load);
@@ -129,16 +139,17 @@ onMounted(load);
   <div>
     <div class="ares-page-header" style="margin-bottom:1.5rem;">
       <div>
-        <h2 class="ares-page-title">Notifications</h2>
+        <h1 class="ares-page-title">Notifications</h1>
         <p class="ares-page-subtitle">
           Outbound notification channels (Discord, Slack, Microsoft Teams, Telegram, Matrix, Generic Webhook, Email).
           Bind them to events from a project (detection created) or an organization (SLA due soon).
         </p>
       </div>
-      <Button icon="pi pi-plus" text size="small" v-tooltip.top="'New integration'" @click="openCreate" />
+      <Button icon="pi pi-plus" label="New integration" @click="openCreate" />
     </div>
 
     <div v-if="loading" class="ares-table-empty">Loading…</div>
+    <AresErrorState v-else-if="loadError" :error="loadError" what="messaging integrations" @retry="load" />
     <template v-else>
       <div class="ares-table-wrap">
         <table class="ares-table">
@@ -171,19 +182,18 @@ onMounted(load);
               <td>
                 <div style="display:flex; gap:0.4rem; justify-content:flex-end;">
                   <Button icon="pi pi-send" size="small" severity="secondary" text
-                    v-tooltip.left="'Send test'" @click="sendTest(i)" />
+                    v-tooltip.left="'Send test'" @click="sendTest(i)" aria-label="Send test" />
                   <Button icon="pi pi-pencil" size="small" severity="secondary" text
-                    v-tooltip.left="'Edit'" @click="openEdit(i)" />
+                    v-tooltip.left="'Edit'" @click="openEdit(i)" aria-label="Edit" />
                   <Button icon="pi pi-trash" size="small" severity="danger" text
-                    v-tooltip.left="'Delete'" @click="remove(i)" />
+                    v-tooltip.left="'Delete'" @click="remove(i)" aria-label="Delete" />
                 </div>
               </td>
             </tr>
-            <tr v-if="!items.length">
-              <td colspan="5" class="ares-table-empty">No integrations yet. Click "New integration" to add one.</td>
-            </tr>
           </tbody>
         </table>
+        <AresEmptyState v-if="!items.length" message="No messaging integrations yet."
+          action-label="New integration" @action="openCreate" />
       </div>
     </template>
 

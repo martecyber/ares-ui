@@ -202,13 +202,13 @@ async function onSubmit() {
 }
 .form-optional { font-weight: 400; opacity: 0.6; }
 .form-hint {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   color: var(--ares-text-muted);
   margin: 0.35rem 0 0;
 }
 .form-error {
-  font-size: 0.72rem;
-  color: var(--p-red-400, #f87171);
+  font-size: max(var(--ares-min-text), 0.72rem);
+  color: var(--ares-tone-red);
   margin: 0.35rem 0 0;
 }
 .form-hint code {

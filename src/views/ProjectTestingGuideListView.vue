@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AresEmptyState from '@/components/AresEmptyState.vue';
 import { projectIdFromRef } from '@/api/project-refs';
 import { ref, computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
@@ -186,10 +187,10 @@ onMounted(load);
   <div>
     <div class="ares-page-header">
       <div>
-        <h2 class="ares-page-title">Testing Guides</h2>
+        <h1 class="ares-page-title">Testing Guides</h1>
         <p class="ares-page-subtitle">Track test coverage for this assessment.</p>
       </div>
-      <Button icon="pi pi-plus" text size="small" v-tooltip.top="'Assign guide'" @click="openAssign" />
+      <Button icon="pi pi-plus" label="Assign guide" @click="openAssign" />
     </div>
 
     <div v-if="err" class="ares-alert ares-alert--error" style="margin-bottom:0.75rem;">{{ err }}</div>
@@ -197,10 +198,8 @@ onMounted(load);
     <div v-if="loading" class="ares-table-empty">Loading…</div>
 
     <template v-else-if="!assignments.length">
-      <div class="ares-table-empty" style="margin-top:3rem;">
-        <i class="pi pi-list-check" style="font-size:2rem; margin-bottom:0.75rem; display:block;" />
-        No guides assigned yet. Click <strong>Assign guide</strong> to start.
-      </div>
+      <AresEmptyState message="No testing guides assigned yet. Assign one to track what has been tested."
+        action-label="Assign guide" @action="openAssign" />
     </template>
 
     <div v-else style="display:flex; flex-direction:column; gap:1.25rem;">
@@ -228,9 +227,9 @@ onMounted(load);
           <!-- Actions -->
           <div style="display:flex; gap:0.25rem;" @click.stop>
             <Button v-if="ptg.guideId" icon="pi pi-refresh" text size="small" severity="secondary"
-              title="Re-sync from KB guide" @click="resync(ptg.id)" />
+              title="Re-sync from KB guide" @click="resync(ptg.id)" aria-label="Re-sync from KB guide" />
             <Button icon="pi pi-times" text size="small" severity="danger"
-              title="Remove from project" @click="remove(ptg.id)" />
+              title="Remove from project" @click="remove(ptg.id)" aria-label="Remove from project" />
           </div>
         </div>
 
@@ -273,7 +272,7 @@ onMounted(load);
                 <template v-if="item.guidePointId">
                   <Button icon="pi pi-book" text size="small" severity="secondary"
                     title="View linked procedures"
-                    @click="openProcedures(item)" />
+                    @click="openProcedures(item)" aria-label="View linked procedures" />
                   <div v-if="proceduresOpen.get(item.id)" class="procs-panel">
                     <div v-if="proceduresLoad.has(item.id)"
                       style="font-size:0.78rem; color:var(--ares-text-muted); padding:0.5rem;">
@@ -365,15 +364,15 @@ onMounted(load);
   border-radius: var(--ares-radius);
   border: 1px solid var(--ares-border);
   background: var(--ares-surface-raised);
-  font-size: 0.7rem; font-weight: 600;
+  font-size: max(var(--ares-min-text), 0.7rem); font-weight: 600;
   cursor: pointer; font-family: inherit;
   color: var(--ares-text-muted);
   transition: border-color 0.1s, color 0.1s;
   white-space: nowrap;
 }
-.status-btn:hover { border-color: var(--p-primary-400); color: var(--p-primary-400); }
-.status-btn--success { border-color: var(--p-green-500); color: var(--p-green-400); background: color-mix(in srgb, var(--p-green-500) 8%, var(--ares-surface)); }
-.status-btn--warn    { border-color: var(--p-orange-400); color: var(--p-orange-400); background: color-mix(in srgb, var(--p-orange-400) 8%, var(--ares-surface)); }
+.status-btn:hover { border-color: var(--p-primary-400); color: var(--ares-link); }
+.status-btn--success { border-color: var(--p-green-500); color: var(--ares-tone-green); background: color-mix(in srgb, var(--p-green-500) 8%, var(--ares-surface)); }
+.status-btn--warn    { border-color: var(--p-orange-400); color: var(--ares-tone-orange); background: color-mix(in srgb, var(--p-orange-400) 8%, var(--ares-surface)); }
 
 .procs-panel {
   position: absolute; right: 0; top: calc(100% + 4px); z-index: 50;

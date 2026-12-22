@@ -1,3 +1,4 @@
+import { tabAcceptsSuggestion } from './aqlAutocomplete';
 import { describe, it, expect } from 'vitest';
 import { computeAqlSuggestions, applyAqlSuggestion } from './aqlAutocomplete';
 import type { AqlFieldInfo } from '@/api/aql';
@@ -95,4 +96,14 @@ describe('computeAqlSuggestions', () => {
     ({ text, cursor } = applyAqlSuggestion(text, s));
     expect(text).toBe('priority == P0 ');
   });
+});
+
+describe('tabAcceptsSuggestion', () => {
+  it('completes a half-typed word', () => expect(tabAcceptsSuggestion('prio', false, false)).toBe(true));
+  it('lets Tab leave an empty field or a finished clause', () => {
+    expect(tabAcceptsSuggestion('', false, false)).toBe(false);
+    expect(tabAcceptsSuggestion('priority == P0 ', false, false)).toBe(false);
+  });
+  it('takes a suggestion chosen with the arrows', () => expect(tabAcceptsSuggestion('', false, true)).toBe(true));
+  it('never swallows Shift+Tab', () => expect(tabAcceptsSuggestion('prio', true, true)).toBe(false));
 });

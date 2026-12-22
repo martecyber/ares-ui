@@ -340,9 +340,8 @@ watch(visible, (v) => {
               </div>
               <Button
                 :icon="r.enabled ? 'pi pi-pause' : 'pi pi-play'" text size="small" :severity="r.enabled ? 'warn' : 'secondary'"
-                :title="r.enabled ? 'Disable' : 'Enable'" @click="toggleRepoEnabled(r)"
-              />
-              <Button v-if="!r.official" icon="pi pi-trash" text size="small" severity="danger" title="Remove" @click="removeRepo(r)" />
+                :title="r.enabled ? 'Disable' : 'Enable'" @click="toggleRepoEnabled(r)" :aria-label="r.enabled ? 'Disable' : 'Enable'" />
+              <Button v-if="!r.official" icon="pi pi-trash" text size="small" severity="danger" title="Remove" @click="removeRepo(r)" aria-label="Remove" />
             </div>
           </div>
 

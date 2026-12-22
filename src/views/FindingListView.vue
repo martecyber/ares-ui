@@ -1,33 +1,35 @@
 <script setup lang="ts">
+import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
+import { useRowLink } from '@/composables/useRowLink';
+import FindingStatusBadges from '@/components/FindingStatusBadges.vue';
+import AresErrorState from '@/components/AresErrorState.vue';
+import { toLoadError, type LoadError } from '@/utils/loadError';
 import { useAuthStore } from '@/stores/auth';
 import { byId } from '@/api/entity-refs';
 import { orgIdFromSlug, orgSlug } from '@/api/org-refs';
 import { computed, onMounted, ref, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-import AresBadge from '@/components/AresBadge.vue';
+import { useRoute } from 'vue-router';
 import ColumnHeader from '@/components/ColumnHeader.vue';
 import QueryBar from '@/components/QueryBar.vue';
 import AresLoadingState from '@/components/AresLoadingState.vue';
-import { findingsApi, statusLabel, statusSeverity, SEVERITIES, type Finding } from '@/api/findings';
+import { findingsApi, SEVERITIES, type Finding } from '@/api/findings';
 import { severityToPriorityLabel } from '@/utils/cvss';
 import { findingStatusesApi } from '@/api/finding-statuses';
 import { projectsApi, type Project } from '@/api/projects';
 import { useContextStore } from '@/stores/context';
 import SeverityTag from '@/components/SeverityTag.vue';
 import AppPagination from '@/components/AppPagination.vue';
-import Message from 'primevue/message';
 
 const auth = useAuthStore();
 const route = useRoute();
-const router = useRouter();
 const context = useContextStore();
 
 const orgId = computed(() => orgIdFromSlug(route.params.orgSlug)!);
 
-const PAGE_SIZE = 50;
+const pageSize = usePageSize();
 const items = ref<Finding[]>([]);
 const loading = ref(false);
-const err = ref<string | null>(null);
+const loadError = ref<LoadError | null>(null);
 const page = ref(0);
 const totalPages = ref(0);
 const total = ref(0);
@@ -83,7 +85,7 @@ const sortedItems = computed(() => {
 
 async function load() {
   loading.value = true;
-  err.value = null;
+  loadError.value = null;
   try {
     const res = await findingsApi.list({
       organizationId: orgId.value,
@@ -94,13 +96,15 @@ async function load() {
       q: searchState.value.mode === 'basic' && searchState.value.value ? searchState.value.value : undefined,
       aql: searchState.value.mode === 'aql' && searchState.value.value ? searchState.value.value : undefined,
       page: page.value,
-      size: PAGE_SIZE,
+      size: pageSize.value,
     });
     items.value = res.items;
     total.value = res.total;
     totalPages.value = res.totalPages;
+    // a shared or restored link can point past the end
+    if (!res.items.length && page.value > 0) page.value = Math.max(0, res.totalPages - 1);
   } catch (e: any) {
-    err.value = e?.response?.data?.detail ?? e?.response?.data?.message ?? e?.message ?? 'Failed to load findings';
+    loadError.value = toLoadError(e);
     items.value = [];
     total.value = 0;
     totalPages.value = 0;
@@ -108,6 +112,17 @@ async function load() {
     loading.value = false;
   }
 }
+
+useUrlState({
+  search: searchState, project: projectFilter, severity: severityFilter, status: statusFilter,
+  sort: sortCol, dir: sortDir, page, size: pageSize,
+});
+useScrollMemory(loading);
+const rowClick = useRowLink();
+function findingRoute(findingId: number) {
+  return { name: 'organization-finding-detail', params: { orgSlug: orgSlug(orgId.value), findingRef: byId(findingId) } };
+}
+watch(pageSize, () => { if (page.value === 0) load(); else page.value = 0; });
 
 function onFilter() { page.value = 0; load(); }
 
@@ -119,10 +134,6 @@ function onSort(col: string, dir: 'asc' | 'desc' | null) {
 watch(page, load);
 
 onMounted(async () => {
-  // Apply filter from query param if coming from dashboard stats
-  const sev = route.query.severity as string | undefined;
-  if (sev) severityFilter.value = [sev];
-
   const [statuses, engs] = await Promise.all([
     auth.isClient ? [] : findingStatusesApi.list().catch(() => []),
     projectsApi.list({ organizationId: orgId.value, size: 200 }).catch(() => ({ items: [] as Project[] })),
@@ -138,26 +149,25 @@ onMounted(async () => {
   <div>
     <div class="ares-page-header">
       <div>
-        <h2 class="ares-page-title">Findings</h2>
+        <h1 class="ares-page-title">Findings</h1>
         <p class="ares-page-subtitle">{{ context.org?.name ?? '' }} — vulnerabilities and security findings.</p>
       </div>
-      <span style="font-size:0.8rem; color:var(--ares-text-muted);">
+      <span v-if="!loading && !loadError" style="font-size:0.8rem; color:var(--ares-text-muted);">
         {{ total }} finding{{ total !== 1 ? 's' : '' }}
       </span>
     </div>
 
-    <Message v-if="err" severity="error" :closable="false" style="margin-bottom:1rem;">{{ err }}</Message>
-
     <div style="margin-bottom:1rem;">
-      <QueryBar entity="finding" placeholder="Search title, code…" :organization-id="orgId" :initial-aql="typeof route.query.aql === 'string' ? route.query.aql : undefined" @search="onSearch" />
+      <QueryBar entity="finding" placeholder="Search title, code…" :organization-id="orgId" :initial-search="searchState" @search="onSearch" />
     </div>
 
     <template v-if="loading">
       <AresLoadingState />
     </template>
+    <AresErrorState v-else-if="loadError" :error="loadError" what="findings" @retry="load" />
     <template v-else>
       <div class="ares-table-wrap">
-        <table class="ares-table ares-table--clickable">
+        <table class="ares-table ares-table--clickable ares-table--rows">
           <thead>
             <tr>
               <th style="width:120px;">Code</th>
@@ -221,22 +231,19 @@ onMounted(async () => {
             <tr
               v-for="f in sortedItems"
               :key="f.id"
-              @click="router.push({ name: 'organization-finding-detail', params: { orgSlug: orgSlug(orgId), findingRef: byId(f.id) } })"
+              @click="rowClick($event, findingRoute(f.id))"
             >
-              <td>
-                <code v-if="f.code" style="font-size:0.72rem; color:var(--ares-accent);">{{ f.code }}</code>
+              <td data-cell="meta">
+                <code v-if="f.code" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-accent);">{{ f.code }}</code>
                 <span v-else style="color:var(--ares-text-muted);">—</span>
               </td>
-              <td style="font-size:0.8rem; color:var(--ares-text-muted);">{{ projectNameById[f.projectId] ?? '—' }}</td>
-              <td>{{ f.title }}</td>
-              <td style="text-align:center;"><SeverityTag :level="f.severity" scale="priority" /></td>
-              <td style="text-align:center;">
-                <AresBadge v-if="f.isDraft" :value="statusLabel(f.statusName)" :severity="statusSeverity(f.statusName)" />
-                <AresBadge v-else-if="f.remediationStatus"
-                  :value="f.remediationStatus === 'closed' ? 'Remediated' : 'Open'"
-                  :severity="f.remediationStatus === 'closed' ? 'success' : 'danger'" />
+              <td data-cell="meta" style="font-size:0.8rem; color:var(--ares-text-muted);">{{ projectNameById[f.projectId] ?? '—' }}</td>
+              <td data-cell="title"><RouterLink class="row-link" :to="findingRoute(f.id)">{{ f.title }}</RouterLink></td>
+              <td data-cell="priority" style="text-align:center;"><SeverityTag :level="f.severity" scale="priority" /></td>
+              <td data-cell="status" style="text-align:center;">
+                <FindingStatusBadges :finding="f" />
               </td>
-              <td style="font-size:0.8rem;"
+              <td data-cell="meta" data-label="Due" style="font-size:0.8rem;"
                 :style="{ color: f.dueDate && new Date(f.dueDate) < new Date() ? 'var(--ares-error)' : 'var(--ares-text-muted)' }">
                 {{ f.dueDate ? new Date(f.dueDate).toLocaleDateString() : '—' }}
               </td>
@@ -247,7 +254,7 @@ onMounted(async () => {
           </tbody>
         </table>
       </div>
-      <AppPagination :page="page" :total-pages="totalPages" :total="total" @prev="page--" @next="page++" />
+      <AppPagination :page="page" :total-pages="totalPages" :total="total" @prev="page--" @next="page++" @go="page = $event" :page-size="pageSize" @update:page-size="pageSize = $event" />
     </template>
   </div>
 </template>

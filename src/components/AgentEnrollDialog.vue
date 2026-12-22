@@ -120,26 +120,26 @@ function close() {
       <div>
         <label class="ares-field-label">Enrollment code</label>
         <div style="display:flex; gap:0.4rem; align-items:center;">
-          <code style="flex:1; padding:0.55rem 0.8rem; background:var(--p-surface-800);
+          <code style="flex:1; padding:0.55rem 0.8rem; background:var(--ares-surface-sunken);
                        border:1px solid var(--ares-border); border-radius: var(--ares-radius);
                        font-family:monospace; font-size:0.85rem; word-break:break-all;">
             {{ enrollmentCode }}
           </code>
-          <Button icon="pi pi-copy" text size="small" @click="copy(enrollmentCode!)" />
+          <Button icon="pi pi-copy" text size="small" @click="copy(enrollmentCode!)" aria-label="Copy" />
         </div>
       </div>
 
       <div>
         <label class="ares-field-label">On the agent host, run</label>
         <div style="display:flex; gap:0.4rem; align-items:center;">
-          <code style="flex:1; padding:0.55rem 0.8rem; background:var(--p-surface-800);
+          <code style="flex:1; padding:0.55rem 0.8rem; background:var(--ares-surface-sunken);
                        border:1px solid var(--ares-border); border-radius: var(--ares-radius);
                        font-family:monospace; font-size:0.78rem; word-break:break-all;">
             {{ enrollCommand }}
           </code>
-          <Button icon="pi pi-copy" text size="small" @click="copy(enrollCommand)" />
+          <Button icon="pi pi-copy" text size="small" @click="copy(enrollCommand)" aria-label="Copy" />
         </div>
-        <p style="font-size:0.72rem; color:var(--ares-text-muted); margin:0.4rem 0 0;">
+        <p style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin:0.4rem 0 0;">
           Need an installer? Visit the <router-link :to="{ name: 'agent-new' }">Agent installer</router-link> page.
         </p>
       </div>

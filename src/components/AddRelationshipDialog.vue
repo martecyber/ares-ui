@@ -204,7 +204,7 @@ async function submit() {
 .muted { color: var(--ares-text-muted); font-size: 0.85rem; margin: 0; }
 .mono { font-family: monospace; font-size: 0.82rem; overflow-wrap: anywhere; }
 .link-chip {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   padding: 0.05em 0.5em;
   border-radius: var(--ares-radius);
   border: 1px solid var(--ares-border);
@@ -249,7 +249,7 @@ async function submit() {
 .result:hover { background: var(--ares-surface-2); }
 .result--active { background: color-mix(in srgb, var(--ares-accent) 12%, transparent); }
 .result__id { flex: 1; min-width: 0; }
-.result__code { font-size: 0.7rem; color: var(--ares-text-muted); }
+.result__code { font-size: max(var(--ares-min-text), 0.7rem); color: var(--ares-text-muted); }
 .preview {
   display: flex;
   align-items: center;

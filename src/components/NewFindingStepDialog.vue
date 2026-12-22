@@ -399,12 +399,12 @@ onMounted(async () => {
                 <i class="pi pi-file" style="color:var(--ares-accent-muted);" />
                 <div>
                   <div style="font-weight:600; font-size:0.88rem;">{{ selectedTemplate?.title }}</div>
-                  <div style="font-size:0.73rem; color:var(--ares-text-muted);">{{ selectedTemplate?.fields.length ?? 0 }} fields imported</div>
+                  <div style="font-size:max(var(--ares-min-text), 0.73rem); color:var(--ares-text-muted);">{{ selectedTemplate?.fields.length ?? 0 }} fields imported</div>
                 </div>
               </div>
               <div style="display:flex; align-items:center; gap:0.4rem;">
                 <SeverityTag :level="selectedTemplate?.severity" scale="priority" />
-                <Button icon="pi pi-times" severity="secondary" text size="small" @click="clearTemplate" />
+                <Button icon="pi pi-times" severity="secondary" text size="small" @click="clearTemplate" aria-label="Remove" />
               </div>
             </div>
           </div>
@@ -427,7 +427,7 @@ onMounted(async () => {
               Priorization <span class="badge-opt">optional</span>
               <span v-if="scores.length" class="section-badge">{{ scores.length }}</span>
             </span>
-            <Button icon="pi pi-plus" size="small" severity="secondary" text v-tooltip.left="'Add score'" @click="openAddScore" />
+            <Button icon="pi pi-plus" size="small" severity="secondary" text v-tooltip.left="'Add score'" @click="openAddScore" aria-label="Add score" />
           </div>
           <div class="fs-body">
             <div v-if="defaultScore" class="severity-row">
@@ -454,8 +454,8 @@ onMounted(async () => {
                 </div>
                 <span v-if="s.isDefault" class="default-badge">default</span>
                 <div class="score-row__actions">
-                  <Button icon="pi pi-pencil" text size="small" severity="secondary" @click="openEditScore(idx)" />
-                  <Button icon="pi pi-trash" text size="small" severity="danger" @click="deleteScore(idx)" />
+                  <Button icon="pi pi-pencil" text size="small" severity="secondary" @click="openEditScore(idx)" aria-label="Edit" />
+                  <Button icon="pi pi-trash" text size="small" severity="danger" @click="deleteScore(idx)" aria-label="Delete" />
                 </div>
               </div>
             </div>
@@ -470,7 +470,7 @@ onMounted(async () => {
               References <span class="badge-opt">optional</span>
               <span v-if="selectedRefs.length" class="section-badge">{{ selectedRefs.length }}</span>
             </span>
-            <Button icon="pi pi-plus" size="small" severity="secondary" text v-tooltip.left="'Add reference'" @click="showRefDialog = true" />
+            <Button icon="pi pi-plus" size="small" severity="secondary" text v-tooltip.left="'Add reference'" @click="showRefDialog = true" aria-label="Add reference" />
           </div>
           <div class="fs-body">
             <ReferencesBlock :references="referencesForBlock" removable @remove="(item) => removeRef(item.id)" />
@@ -484,7 +484,7 @@ onMounted(async () => {
               Fields
               <span v-if="mandatoryFields.length + extraFields.length" class="section-badge">{{ mandatoryFields.length + extraFields.length }}</span>
             </span>
-            <Button icon="pi pi-plus" size="small" severity="secondary" text v-tooltip.left="'Add field'" @click="addExtraField" />
+            <Button icon="pi pi-plus" size="small" severity="secondary" text v-tooltip.left="'Add field'" @click="addExtraField" aria-label="Add field" />
           </div>
           <div class="fs-body">
             <div style="display:flex; flex-direction:column; gap:0.85rem;">
@@ -513,7 +513,7 @@ onMounted(async () => {
                     style="width:220px;"
                     @update:model-value="(v) => onExtraFieldTypeChange(idx, v)"
                   />
-                  <Button icon="pi pi-trash" severity="secondary" text size="small" @click="removeExtraField(idx)" />
+                  <Button icon="pi pi-trash" severity="secondary" text size="small" @click="removeExtraField(idx)" aria-label="Delete" />
                 </div>
                 <MarkdownEditor
                   v-model="field.fieldText"
@@ -547,15 +547,15 @@ onMounted(async () => {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--ares-radius);
   background: var(--ares-surface-raised); border: 1px solid var(--ares-border);
-  font-size: 0.68rem; font-weight: 600; color: var(--ares-text-muted); line-height: 1;
+  font-size: max(var(--ares-min-text), 0.68rem); font-weight: 600; color: var(--ares-text-muted); line-height: 1;
 }
 .fs-body { padding: 1rem 1.25rem 1.25rem; display: flex; flex-direction: column; gap: 0.85rem; }
 
 .badge-opt {
-  font-size: 0.65rem; font-weight: 400; color: var(--ares-text-muted);
+  font-size: max(var(--ares-min-text), 0.65rem); font-weight: 400; color: var(--ares-text-muted);
   border: 1px solid var(--ares-border); border-radius: var(--ares-radius); padding: 0.05em 0.4em;
 }
-.req { color: #ef4444; }
+.req { color: var(--ares-tone-red); }
 
 .fl { display: block; font-size: 0.78rem; font-weight: 600; color: var(--ares-text-muted); letter-spacing: 0.02em; margin-bottom: 0.3rem; }
 .hint { font-size: 0.78rem; color: var(--ares-text-muted); margin: 0.2rem 0 0; }
@@ -582,11 +582,11 @@ onMounted(async () => {
 .score-list > .score-row:last-child { padding-bottom: 0; border-bottom: none; }
 .score-row__actions { display: flex; gap: 0.15rem; flex-shrink: 0; }
 .score-type { font-size: 0.8rem; font-weight: 600; color: var(--ares-text-2); }
-.score-breakdown { font-size: 0.7rem; font-weight: 600; color: var(--ares-text-muted); }
-.score-vector { font-family: monospace; font-size: 0.65rem; color: var(--ares-text-muted); overflow-wrap: break-word; word-break: break-all; }
+.score-breakdown { font-size: max(var(--ares-min-text), 0.7rem); font-weight: 600; color: var(--ares-text-muted); }
+.score-vector { font-family: monospace; font-size: max(var(--ares-min-text), 0.65rem); color: var(--ares-text-muted); overflow-wrap: break-word; word-break: break-all; }
 .score-comment { font-size: 0.75rem; color: var(--ares-text-muted); font-style: italic; margin-top: 0.1rem; }
 .default-badge {
-  font-size: 0.65rem; font-weight: 700; color: var(--p-primary-400);
+  font-size: max(var(--ares-min-text), 0.65rem); font-weight: 700; color: var(--ares-link);
   border: 1px solid color-mix(in srgb, var(--p-primary-500) 35%, transparent);
   border-radius: var(--ares-radius); padding: 0.08em 0.4em; flex-shrink: 0;
 }

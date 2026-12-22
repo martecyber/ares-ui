@@ -260,8 +260,9 @@ onMounted(() => { loadTokens(); });
 
       <div class="profile-header__identity">
         <div class="profile-header__name-row">
+          <h1 class="sr-only">Profile settings</h1>
           <InputText v-model="displayName" class="profile-header__name-input" placeholder="Your display name" @keydown.enter="saveName" />
-          <Button icon="pi pi-check" size="small" text :loading="nameLoading" v-tooltip.top="'Save name'" @click="saveName" />
+          <Button icon="pi pi-check" size="small" text :loading="nameLoading" v-tooltip.top="'Save name'" @click="saveName" aria-label="Save name" />
         </div>
         <div class="profile-header__meta">
           <span>{{ auth.user?.email }}</span>
@@ -309,7 +310,7 @@ onMounted(() => { loadTokens(); });
               <i class="pi pi-calendar-times" style="color: var(--ares-warning); font-size: 0.8rem; flex-shrink: 0;" />
               <span class="ooo-dates">{{ o.startDate }} → {{ o.endDate }}</span>
               <span v-if="o.reason" class="ooo-reason">{{ o.reason }}</span>
-              <Button icon="pi pi-times" text severity="danger" size="small" style="margin-left: auto;" @click="deleteOoo(o.id)" />
+              <Button icon="pi pi-times" text severity="danger" size="small" style="margin-left: auto;" @click="deleteOoo(o.id)" aria-label="Remove" />
             </div>
           </div>
           <p v-else class="profile-empty">No out-of-office periods set.</p>
@@ -323,15 +324,15 @@ onMounted(() => { loadTokens(); });
           <div style="display: flex; flex-direction: column; gap: 0.75rem;">
             <div>
               <label class="ares-label">Current password</label>
-              <InputText v-model="currentPassword" type="password" class="w-full" autocomplete="current-password" />
+              <InputText v-model="currentPassword" aria-label="Current password" type="password" class="w-full" autocomplete="current-password" />
             </div>
             <div>
               <label class="ares-label">New password</label>
-              <InputText v-model="newPassword" type="password" class="w-full" autocomplete="new-password" />
+              <InputText v-model="newPassword" aria-label="New password" type="password" class="w-full" autocomplete="new-password" />
             </div>
             <div>
               <label class="ares-label">Confirm new password</label>
-              <InputText v-model="confirmPassword" type="password" class="w-full" autocomplete="new-password" />
+              <InputText v-model="confirmPassword" aria-label="Confirm new password" type="password" class="w-full" autocomplete="new-password" />
             </div>
             <div>
               <Button
@@ -372,18 +373,17 @@ onMounted(() => { loadTokens(); });
             <i class="pi pi-key" style="color:var(--ares-text-muted); font-size:0.85rem;" />
             <div style="flex:1; min-width:0;">
               <div style="font-size:0.85rem; font-weight:600;">{{ t.name }}</div>
-              <div style="font-size:0.72rem; color:var(--ares-text-muted);">
+              <div style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">
                 Created {{ new Date(t.createdAt).toLocaleDateString() }}
                 <span v-if="t.lastUsedAt"> · Last used {{ new Date(t.lastUsedAt).toLocaleDateString() }}</span>
-                <span v-if="t.expiresAt" style="color:#f59e0b;"> · Expires {{ new Date(t.expiresAt).toLocaleDateString() }}</span>
+                <span v-if="t.expiresAt" style="color:var(--ares-tone-amber);"> · Expires {{ new Date(t.expiresAt).toLocaleDateString() }}</span>
               </div>
             </div>
             <Button
               icon="pi pi-trash"
               severity="danger" text size="small"
               v-tooltip.left="'Revoke'"
-              @click="revokeToken(t.id)"
-            />
+              @click="revokeToken(t.id)" aria-label="Revoke" />
           </div>
         </div>
         <p v-else class="profile-empty">No API keys yet.</p>
@@ -424,7 +424,7 @@ onMounted(() => { loadTokens(); });
         </Message>
         <div style="display:flex; gap:0.5rem; align-items:center; background:var(--ares-surface-sunken); border:1px solid var(--ares-border); border-radius: var(--ares-radius); padding:0.6rem 0.9rem;">
           <code style="flex:1; font-size:0.8rem; word-break:break-all; color:var(--ares-accent);">{{ newTokenResult }}</code>
-          <Button icon="pi pi-copy" severity="secondary" text size="small" v-tooltip="'Copy'" @click="copyToken" />
+          <Button icon="pi pi-copy" severity="secondary" text size="small" v-tooltip="'Copy'" @click="copyToken" aria-label="Copy" />
         </div>
         <div style="display:flex; justify-content:flex-end; margin-top:1rem;">
           <Button label="Done" size="small" @click="showNewToken = false; newTokenResult = null" />
@@ -568,5 +568,12 @@ onMounted(() => { loadTokens(); });
   .profile-header { flex-wrap: wrap; }
   .profile-header__avatar-actions { flex-direction: row; width: 100%; }
   .profile-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 767px) {
+  .profile-header { flex-wrap: wrap; }
+  .profile-header__identity { flex: 1 1 12rem; min-width: 0; }
+  .profile-header__name-input { flex: 1; min-width: 0; width: 100%; }
+  .profile-header__meta { flex-wrap: wrap; overflow-wrap: anywhere; }
 }
 </style>

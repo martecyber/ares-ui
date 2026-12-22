@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useRowLink } from '@/composables/useRowLink';
 import { projectRef } from '@/api/project-refs';
 import { orgSlug } from '@/api/org-refs';
 import { onMounted, ref } from 'vue';
@@ -23,8 +24,9 @@ onMounted(async () => {
   }
 });
 
-function goToProject(projectId: number) {
-  if (props.scopeId) router.push({ name: 'organization-project-dashboard-detail', params: { orgSlug: orgSlug(props.scopeId), projectRef: projectRef(projectId) } });
+const rowClick = useRowLink();
+function projectRoute(projectId: number) {
+  return { name: 'organization-project-dashboard-detail', params: { orgSlug: orgSlug(props.scopeId!), projectRef: projectRef(projectId) } };
 }
 </script>
 
@@ -36,15 +38,15 @@ function goToProject(projectId: number) {
     </div>
     <div class="widget-body">
       <WidgetLoading v-if="loading" />
-      <table v-else class="ares-table ares-table--clickable">
+      <table v-else class="ares-table ares-table--clickable ares-table--rows">
         <thead>
           <tr><th>Name</th><th style="width:100px;">Status</th><th style="width:90px;">Start</th></tr>
         </thead>
         <tbody>
-          <tr v-for="eng in activeProjects" :key="eng.id" @click="goToProject(eng.id)">
-            <td>{{ eng.name }}</td>
-            <td><AresBadge :value="statusLabel(eng.status)" :severity="statusSeverity(eng.status)" /></td>
-            <td style="font-size:0.78rem; color:var(--ares-text-muted);">{{ eng.startDate ? new Date(eng.startDate).toLocaleDateString() : '—' }}</td>
+          <tr v-for="eng in activeProjects" :key="eng.id" @click="rowClick($event, projectRoute(eng.id))">
+            <td data-cell="title"><RouterLink class="row-link" :to="projectRoute(eng.id)">{{ eng.name }}</RouterLink></td>
+            <td data-cell="status"><AresBadge :value="statusLabel(eng.status)" :severity="statusSeverity(eng.status)" /></td>
+            <td data-cell="meta" data-label="Start" style="font-size:0.78rem; color:var(--ares-text-muted);">{{ eng.startDate ? new Date(eng.startDate).toLocaleDateString() : '—' }}</td>
           </tr>
           <tr v-if="!activeProjects.length"><td colspan="3" class="ares-table-empty">No active projects.</td></tr>
         </tbody>

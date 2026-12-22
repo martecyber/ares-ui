@@ -336,7 +336,8 @@ router.beforeEach(async (to) => {
     if (to.params.orgSlug && orgIdFromSlug(to.params.orgSlug) !== clientOrgId) {
       return clientHome;
     }
-    if (name.startsWith('organization-project-') && !CLIENT_PROJECT_ALLOWED_ROUTES.has(name)) {
+    // routes inside one project (the organization's project list shares the prefix but has no project)
+    if (name.startsWith('organization-project-') && to.params.projectRef && !CLIENT_PROJECT_ALLOWED_ROUTES.has(name)) {
       return { name: 'organization-project-finding-list', params: to.params };
     }
     return;

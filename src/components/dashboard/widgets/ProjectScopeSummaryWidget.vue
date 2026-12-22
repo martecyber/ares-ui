@@ -68,5 +68,5 @@ onMounted(async () => {
 .widget-body { flex: 1; min-height: 0; overflow: auto; padding: 0.5rem 0.75rem; }
 .widget-link { font-size: 0.75rem; color: var(--ares-accent-muted); cursor: pointer; }
 .widget-link:hover { text-decoration: underline; }
-.scope-section-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ares-text-muted); margin-bottom: 0.3rem; }
+.scope-section-label { font-size: max(var(--ares-min-text), 0.68rem); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ares-text-muted); margin-bottom: 0.3rem; }
 </style>

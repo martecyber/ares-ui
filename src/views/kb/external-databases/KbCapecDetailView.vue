@@ -123,10 +123,9 @@ onMounted(async () => {
             severity="secondary"
             text
             @click="router.back()"
-            style="flex-shrink:0;"
-          />
+            style="flex-shrink:0;" aria-label="Back" />
           <div style="min-width:0;">
-            <h2 class="ares-page-title" style="margin:0;">{{ entry.name }}</h2>
+            <h1 class="ares-page-title" style="margin:0;">{{ entry.name }}</h1>
           </div>
         </div>
         <div style="display:flex; gap:0.5rem; flex-shrink:0;">
@@ -265,9 +264,9 @@ onMounted(async () => {
         <div class="detail-grid__body">
           <div v-for="(c, i) in entry.consequences" :key="i" class="consequence-item">
             <div class="badge-row" style="margin-bottom:0.25rem;">
-              <AresBadge v-for="s in c.scopes" :key="s" :value="s" severity="secondary" style="font-size:0.65rem;" />
-              <AresBadge v-for="imp in c.impacts" :key="imp" :value="imp" severity="info" style="font-size:0.65rem;" />
-              <span v-if="c.likelihood" style="font-size:0.72rem; color:var(--ares-text-muted); align-self:center;">{{ c.likelihood }}</span>
+              <AresBadge v-for="s in c.scopes" :key="s" :value="s" severity="secondary" style="font-size:max(var(--ares-min-text), 0.65rem);" />
+              <AresBadge v-for="imp in c.impacts" :key="imp" :value="imp" severity="info" style="font-size:max(var(--ares-min-text), 0.65rem);" />
+              <span v-if="c.likelihood" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); align-self:center;">{{ c.likelihood }}</span>
             </div>
             <p v-if="c.note" class="body-text note-text">{{ c.note }}</p>
           </div>
@@ -283,7 +282,7 @@ onMounted(async () => {
           <div v-for="(s, i) in entry.executionFlow" :key="i" class="consequence-item">
             <div class="badge-row" style="margin-bottom:0.25rem; align-items:center;">
               <span style="font-weight:700; font-size:0.8rem; color:var(--ares-text-2);">Step {{ s.step }}</span>
-              <AresBadge v-if="s.phase" :value="s.phase" severity="secondary" style="font-size:0.65rem;" />
+              <AresBadge v-if="s.phase" :value="s.phase" severity="secondary" style="font-size:max(var(--ares-min-text), 0.65rem);" />
             </div>
             <p v-if="s.description" class="body-text" style="font-size:0.8rem; margin:0;">{{ s.description }}</p>
             <ul v-if="s.techniques?.length" class="plain-list" style="margin-top:0.4rem;">
@@ -312,7 +311,7 @@ onMounted(async () => {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--ares-radius);
   background: var(--ares-surface-raised); border: 1px solid var(--ares-border);
-  font-size: 0.68rem; font-weight: 600; color: var(--ares-text-muted); line-height: 1;
+  font-size: max(var(--ares-min-text), 0.68rem); font-weight: 600; color: var(--ares-text-muted); line-height: 1;
 }
 .entry-code { font-family:monospace; font-size:0.78rem; font-weight:700; background:var(--ares-surface-raised); border:1px solid var(--ares-border); border-radius: var(--ares-radius); padding:0.1em 0.55em; color:var(--ares-text-2); }
 .body-text { font-size:0.88rem; line-height:1.75; color:var(--ares-text-2); }
@@ -345,16 +344,16 @@ onMounted(async () => {
 }
 .ref-block > .ref-group:first-child .ref-group-header { margin-top: -1rem; border-top: none; }
 .ref-block > .ref-group:last-child .ref-group-items .ref-item:last-child { margin-bottom: -1.25rem; }
-.ref-group-title { display: inline-flex; align-items: center; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ares-text-muted); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ref-group-count { font-size: 0.66rem; font-weight: 600; color: var(--ares-text-muted); flex-shrink: 0; }
+.ref-group-title { display: inline-flex; align-items: center; font-size: max(var(--ares-min-text), 0.66rem); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ares-text-muted); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ref-group-count { font-size: max(var(--ares-min-text), 0.66rem); font-weight: 600; color: var(--ares-text-muted); flex-shrink: 0; }
 .ref-group-items { display: flex; flex-direction: column; }
 .ref-item { display: flex; align-items: center; gap: 0.5rem; border-top: 1px solid var(--ares-border); min-width: 0; margin: 0 -1.25rem; padding: 0.5rem 1.25rem; transition: background 0.1s; }
 .ref-group-items .ref-item:first-child { border-top: none; }
 .ref-item--nav { cursor: pointer; }
 .ref-item--nav:hover { background: color-mix(in srgb, var(--ares-text) 4%, transparent); }
-.ref-item--nav:hover .ref-item-code { color: var(--p-primary-400); }
+.ref-item--nav:hover .ref-item-code { color: var(--ares-link); }
 .ref-item-code { font-family: monospace; font-size: 0.78rem; font-weight: 700; color: var(--ares-text-2); flex-shrink: 0; transition: color 0.15s; }
 .ref-item-main { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; flex: 1; min-width: 0; overflow: hidden; }
 .ref-item-name { font-size: 0.8rem; font-weight: 600; color: var(--ares-text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-.ref-item-arrow { font-size: 0.68rem; color: var(--ares-text-muted); flex-shrink: 0; margin-left: auto; }
+.ref-item-arrow { font-size: max(var(--ares-min-text), 0.68rem); color: var(--ares-text-muted); flex-shrink: 0; margin-left: auto; }
 </style>

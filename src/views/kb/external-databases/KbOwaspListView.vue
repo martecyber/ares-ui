@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AresEmptyState from '@/components/AresEmptyState.vue';
 import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { owaspApi, type OwaspEntry, type OwaspSyncStats } from '@/api/kb';
@@ -93,13 +94,13 @@ onMounted(() => { load(); loadStats(); });
   <div>
     <div class="ares-page-header">
       <div>
-        <h2 class="ares-page-title">OWASP Top 10</h2>
+        <h1 class="ares-page-title">OWASP Top 10</h1>
         <p class="ares-page-subtitle">OWASP Top 10 — the ten most critical web application security risks across all editions.</p>
       </div>
       <div v-if="auth.isAdmin" style="display:flex; gap:0.5rem; align-self:center;">
-        <Button text severity="secondary" size="small" icon="pi pi-calendar" v-tooltip.top="'Schedule'" @click="showSchedule = true" />
-        <Button v-if="!stats?.synced" text size="small" icon="pi pi-download" :loading="seeding" v-tooltip.top="'Load OWASP Data'" @click="triggerSeed" />
-        <Button v-else text severity="secondary" size="small" icon="pi pi-refresh" :loading="seeding" v-tooltip.top="'Re-seed'" @click="triggerSeed" />
+        <Button text severity="secondary" size="small" icon="pi pi-calendar" v-tooltip.top="'Schedule'" @click="showSchedule = true" aria-label="Schedule" />
+        <Button v-if="!stats?.synced" text size="small" icon="pi pi-download" :loading="seeding" v-tooltip.top="'Load OWASP Data'" @click="triggerSeed" aria-label="Load OWASP Data" />
+        <Button v-else text severity="secondary" size="small" icon="pi pi-refresh" :loading="seeding" v-tooltip.top="'Re-seed'" @click="triggerSeed" aria-label="Re-seed" />
       </div>
     </div>
 
@@ -154,9 +155,9 @@ onMounted(() => { load(); loadStats(); });
     <p v-if="err" style="color:var(--ares-error);">{{ err }}</p>
     <AresLoadingState v-if="loading" />
 
-    <div v-else-if="!entries.length" class="ares-table-empty">
-      {{ stats && !stats.synced ? 'Click "Load OWASP Data" to seed all OWASP Top 10 editions.' : 'No categories found.' }}
-    </div>
+    <AresEmptyState v-else-if="!entries.length"
+      :message="stats && !stats.synced ? 'The OWASP Top 10 editions haven’t been loaded yet.' : 'No categories found.'"
+      :action-label="stats && !stats.synced ? 'Load OWASP data' : undefined" action-icon="pi-download" :busy="seeding" @action="triggerSeed" />
 
     <!-- Card grid -->
     <div v-else style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px,1fr)); gap:1rem;">
@@ -171,7 +172,7 @@ onMounted(() => { load(); loadStats(); });
             {{ String(e.rank).padStart(2, '0') }}
           </div>
           <div style="flex:1; min-width:0;">
-            <div style="font-size:0.68rem; color:var(--ares-text-muted); margin-bottom:0.15rem;">{{ e.owaspId }} · {{ e.year }}</div>
+            <div style="font-size:max(var(--ares-min-text), 0.68rem); color:var(--ares-text-muted); margin-bottom:0.15rem;">{{ e.owaspId }} · {{ e.year }}</div>
             <div style="font-size:0.9rem; font-weight:600; line-height:1.3;">{{ e.name }}</div>
           </div>
         </div>
@@ -179,8 +180,8 @@ onMounted(() => { load(); loadStats(); });
           {{ e.description }}
         </p>
         <div style="display:flex; gap:0.3rem; flex-wrap:wrap; margin-top:0.6rem;">
-          <span v-for="cwe in e.cwes.slice(0, 4)" :key="cwe" class="ares-badge" style="font-size:0.62rem;">{{ cwe }}</span>
-          <span v-if="e.cwes.length > 4" class="ares-badge" style="font-size:0.62rem; opacity:0.6;">+{{ e.cwes.length - 4 }}</span>
+          <span v-for="cwe in e.cwes.slice(0, 4)" :key="cwe" class="ares-badge" style="font-size:max(var(--ares-min-text), 0.62rem);">{{ cwe }}</span>
+          <span v-if="e.cwes.length > 4" class="ares-badge" style="font-size:max(var(--ares-min-text), 0.62rem); opacity:0.6;">+{{ e.cwes.length - 4 }}</span>
         </div>
       </div>
     </div>
@@ -257,5 +258,9 @@ onMounted(() => { load(); loadStats(); });
   font-weight: 700;
   color: #fff;
   flex-shrink: 0;
+}
+
+@media (max-width: 767px) {
+  .edition-selector { flex-wrap: wrap; max-width: 100%; }
 }
 </style>

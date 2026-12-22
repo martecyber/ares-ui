@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { useRowLink } from '@/composables/useRowLink';
 import { computed } from 'vue';
-import { useRouter, type RouteLocationRaw } from 'vue-router';
+import { type RouteLocationRaw } from 'vue-router';
 import AresBadge from '@/components/AresBadge.vue';
 import ColumnHeader from '@/components/ColumnHeader.vue';
 import TagChipList from '@/components/TagChipList.vue';
@@ -27,7 +28,7 @@ const props = withDefaults(defineProps<{
   emptyText: 'No assets.',
 });
 
-const router = useRouter();
+const rowClick = useRowLink();
 
 // Destructured so the template auto-unwraps the refs.
 const {
@@ -55,11 +56,11 @@ const colspan = computed(() => {
 
 <template>
   <div class="ares-card" style="padding:0;">
-    <table class="ares-table ares-table--clickable">
+    <table class="ares-table ares-table--clickable ares-table--rows">
       <thead>
         <tr>
           <th v-if="editable" class="check-cell">
-            <input type="checkbox" class="row-check" :checked="allVisibleSelected" @change="toggleSelectAll" />
+            <input type="checkbox" class="row-check" :checked="allVisibleSelected" aria-label="Select all assets on this page" @change="toggleSelectAll" />
           </th>
           <th v-if="typeFilter === null" style="width:140px;">
             <ColumnHeader label="Type" :sortable="true" :sort-dir="sortDirFor('type')"
@@ -133,43 +134,45 @@ const colspan = computed(() => {
       <tbody>
         <tr v-for="a in processedAssets" :key="a.id"
             :class="{ 'row--selected': selectedIds.has(a.id) }"
-            @click="router.push(assetRoute(a.id))">
-          <td v-if="editable" class="check-cell" @click.stop>
-            <input type="checkbox" class="row-check" :checked="selectedIds.has(a.id)" @change="toggleSelect(a.id)" />
+            @click="rowClick($event, assetRoute(a.id))">
+          <td data-cell="select" v-if="editable" class="check-cell" @click.stop>
+            <input type="checkbox" class="row-check" :checked="selectedIds.has(a.id)" :aria-label="`Select ${a.identifier}`" @change="toggleSelect(a.id)" />
           </td>
-          <td v-if="typeFilter === null">
+          <td data-cell="meta" v-if="typeFilter === null">
             <div style="display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap;">
               <span class="type-badge">{{ ASSET_TYPE_LABELS[a.type] ?? a.type }}</span>
               <span v-if="showThirdPartyBadge && a.thirdParty" class="tp-badge">3rd party</span>
             </div>
           </td>
-          <td v-if="!isServiceFilter" style="font-family:monospace; font-size:0.82rem;">
+          <td data-cell="title" v-if="!isServiceFilter" style="font-family:monospace; font-size:0.82rem;">
             <span v-if="showThirdPartyBadge && a.thirdParty && typeFilter !== null" class="tp-badge" style="margin-right:0.4rem;">3rd party</span>
-            <template v-if="a.displayName">
-              <span class="display-name">{{ a.displayName }}</span>
-              <span class="secondary-identifier ident-clamp" :title="a.identifier">
-                {{ a.type === 'web_endpoint' ? endpointPath(a.identifier) : a.identifier }}
-              </span>
-            </template>
-            <template v-else-if="a.type === 'web_endpoint'">{{ endpointPath(a.identifier) }}</template>
-            <span v-else class="ident-clamp" :title="a.identifier.length > 120 ? a.identifier : undefined">{{ a.identifier }}</span>
+            <RouterLink class="row-link" :to="assetRoute(a.id)">
+              <template v-if="a.displayName">
+                <span class="display-name">{{ a.displayName }}</span>
+                <span class="secondary-identifier ident-clamp" :title="a.identifier">
+                  {{ a.type === 'web_endpoint' ? endpointPath(a.identifier) : a.identifier }}
+                </span>
+              </template>
+              <template v-else-if="a.type === 'web_endpoint'">{{ endpointPath(a.identifier) }}</template>
+              <span v-else class="ident-clamp" :title="a.identifier.length > 120 ? a.identifier : undefined">{{ a.identifier }}</span>
+            </RouterLink>
           </td>
-          <td v-if="showSubtypeColumn" style="font-size:0.82rem;">{{ subtypeOf(a) ?? '—' }}</td>
-          <td v-if="typeFilter === 'web_endpoint'" class="muted-mono">{{ endpointApp(a.identifier) }}</td>
+          <td data-cell="meta" v-if="showSubtypeColumn" style="font-size:0.82rem;">{{ subtypeOf(a) ?? '—' }}</td>
+          <td data-cell="meta" v-if="typeFilter === 'web_endpoint'" class="muted-mono">{{ endpointApp(a.identifier) }}</td>
           <template v-if="isServiceFilter">
-            <td style="font-family:monospace; font-size:0.82rem;">{{ ipOf(a.identifier) ?? '—' }}</td>
-            <td style="font-family:monospace; font-size:0.82rem; text-align:right;">{{ portOf(a.identifier) ?? '—' }}</td>
-            <td @click.stop>
+            <td data-cell="meta" data-label="IP" style="font-family:monospace; font-size:0.82rem;">{{ ipOf(a.identifier) ?? '—' }}</td>
+            <td data-cell="meta" data-label="Port" style="font-family:monospace; font-size:0.82rem; text-align:right;"><RouterLink class="row-link" :to="assetRoute(a.id)" :aria-label="a.identifier">{{ portOf(a.identifier) ?? '—' }}</RouterLink></td>
+            <td data-cell="meta" data-label="Host" @click.stop>
               <RouterLink v-if="serviceHosts[a.id]" :to="assetRoute(serviceHosts[a.id].hostId)" class="host-link">
                 {{ serviceHosts[a.id].hostIdentifier }}
               </RouterLink>
               <span v-else class="dash">—</span>
             </td>
-            <td>
+            <td data-cell="meta">
               <span v-if="protocolOf(a.identifier)" class="proto-tag">{{ protocolOf(a.identifier) }}</span>
               <span v-else class="dash">—</span>
             </td>
-            <td @click.stop>
+            <td data-cell="meta" @click.stop>
               <AresBadge v-if="aggregateVisibility[a.id]"
                 :value="aggregateVisibility[a.id]"
                 :severity="visibilitySeverity(aggregateVisibility[a.id])" />
@@ -177,10 +180,10 @@ const colspan = computed(() => {
             </td>
           </template>
           <slot name="extra-cell" :asset="(a as Asset)" />
-          <td @click.stop><TagChipList :tags="a.tags" /></td>
-          <td><code style="font-size:0.72rem; color:var(--ares-text-muted);">{{ a.code }}</code></td>
-          <td style="font-size:0.8rem; color:var(--ares-text-muted);">{{ a.createdAt.slice(0, 10) }}</td>
-          <td v-if="editable" @click.stop>
+          <td data-cell="extra" @click.stop><TagChipList :tags="a.tags" /></td>
+          <td data-cell="meta"><code style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">{{ a.code }}</code></td>
+          <td data-cell="extra" style="font-size:0.8rem; color:var(--ares-text-muted);">{{ a.createdAt.slice(0, 10) }}</td>
+          <td data-cell="actions" v-if="editable" @click.stop>
             <slot name="row-action" :asset="(a as Asset)" />
           </td>
         </tr>
@@ -225,7 +228,7 @@ tr.row--selected td { background: color-mix(in srgb, var(--p-primary-400) 9%, tr
   display: inline-flex;
   align-items: center;
   font-family: inherit;
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   font-weight: 600;
   padding: 0.1em 0.5em;
   border-radius: var(--ares-radius);
@@ -243,7 +246,7 @@ tr.row--selected td { background: color-mix(in srgb, var(--p-primary-400) 9%, tr
 }
 .secondary-identifier {
   display: block;
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   color: var(--ares-text-muted);
 }
 .muted-mono {
@@ -252,7 +255,7 @@ tr.row--selected td { background: color-mix(in srgb, var(--p-primary-400) 9%, tr
   font-family: monospace;
 }
 .host-link {
-  color: var(--p-primary-400);
+  color: var(--ares-link);
   text-decoration: none;
   font-size: 0.85rem;
 }
@@ -265,7 +268,7 @@ tr.row--selected td { background: color-mix(in srgb, var(--p-primary-400) 9%, tr
   padding: 0.1rem 0.5rem;
   border-radius: var(--ares-radius);
   font-family: monospace;
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   letter-spacing: 0.04em;
   background: var(--ares-surface);
   border: 1px solid var(--ares-border);

@@ -40,7 +40,7 @@ onMounted(load);
   <div>
     <div class="ares-page-header">
       <div>
-        <h2 class="ares-page-title">Permissions</h2>
+        <h1 class="ares-page-title">Permissions</h1>
         <p class="ares-page-subtitle">Platform permission codes. Defined by the system, assignable to roles.</p>
       </div>
     </div>
@@ -68,7 +68,7 @@ onMounted(load);
                 <span
                   v-for="role in (usedByRoles.get(perm.code) ?? [])"
                   :key="role"
-                  style="font-size:0.67rem; padding:0.1rem 0.35rem; border-radius: var(--ares-radius);
+                  style="font-size:max(var(--ares-min-text), 0.67rem); padding:0.1rem 0.35rem; border-radius: var(--ares-radius);
                          background:var(--ares-surface); border:1px solid var(--ares-border); color:var(--ares-text-muted);"
                 >{{ role }}</span>
                 <span v-if="!usedByRoles.get(perm.code)?.length" style="color:var(--ares-text-muted); font-size:0.78rem;">—</span>

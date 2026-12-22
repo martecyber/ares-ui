@@ -356,7 +356,7 @@ example.com"
             </label>
           </div>
         </div>
-        <div style="font-size:0.72rem; color:var(--ares-text-muted); margin-top:0.4rem; line-height:1.4;">
+        <div style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin-top:0.4rem; line-height:1.4;">
           Templates aren't bound to a project — selectors resolve against whichever project
           the operator picks when they apply this template to a new task.
         </div>
@@ -389,7 +389,7 @@ example.com"
             No timeout
           </label>
         </div>
-        <div style="font-size:0.72rem; color:var(--ares-text-muted); margin-top:0.3rem;">
+        <div style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin-top:0.3rem;">
           <span v-if="timeoutMinutes === null">Tasks created from this template can run indefinitely.</span>
           <span v-else>Tasks created from this template are auto-cancelled after {{ timeoutMinutes }} minute(s).</span>
         </div>

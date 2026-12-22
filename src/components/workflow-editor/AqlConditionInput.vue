@@ -102,5 +102,5 @@ function apply(s: AqlSuggestion) {
   color: var(--ares-text-1);
 }
 .aql-input-suggestion:hover { background: var(--ares-surface-2); }
-.aql-input-suggestion__detail { color: var(--ares-text-muted); font-size: 0.7rem; }
+.aql-input-suggestion__detail { color: var(--ares-text-muted); font-size: max(var(--ares-min-text), 0.7rem); }
 </style>

@@ -98,7 +98,7 @@ function fmtJson(raw: string | null | undefined) {
 .run-node__status {
   padding: 0.35rem 0.65rem;
   background: var(--ares-surface-2);
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -117,7 +117,7 @@ function fmtJson(raw: string | null | undefined) {
   border-radius: var(--ares-radius);
   box-shadow: 0 4px 14px rgba(0,0,0,0.2);
   padding: 0.55rem 0.65rem;
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 400;
   color: var(--ares-text-2);
 }
@@ -134,6 +134,6 @@ function fmtJson(raw: string | null | undefined) {
   padding: 0.4rem 0.5rem;
   max-height: 160px;
   overflow: auto;
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
 }
 </style>

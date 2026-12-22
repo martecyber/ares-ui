@@ -193,7 +193,7 @@ onMounted(() => { loadInstalled(); loadUpdateInfo(); });
   <div>
     <div class="ares-page-header">
       <div>
-        <h2 class="ares-page-title">Plugins</h2>
+        <h1 class="ares-page-title">Plugins</h1>
         <p class="ares-page-subtitle">
           Plugins package integrations/importers as separate JARs — useful for anything whose API
           docs are private and can't be published in the main repo. Install, enable/disable, and
@@ -201,8 +201,8 @@ onMounted(() => { loadInstalled(); loadUpdateInfo(); });
         </p>
       </div>
       <div style="display:flex; gap:0.5rem;">
-        <Button icon="pi pi-compass" text severity="secondary" v-tooltip.top="'Browse plugins'" @click="showMarketplace = true" />
-        <Button icon="pi pi-upload" text severity="secondary" :loading="uploading" v-tooltip.top="'Upload plugin JAR'" @click="pickFile" />
+        <Button icon="pi pi-compass" text severity="secondary" v-tooltip.top="'Browse plugins'" @click="showMarketplace = true" aria-label="Browse plugins" />
+        <Button icon="pi pi-upload" text severity="secondary" :loading="uploading" v-tooltip.top="'Upload plugin JAR'" @click="pickFile" aria-label="Upload plugin JAR" />
         <input ref="fileInputRef" type="file" accept=".jar" style="display:none;" @change="onFileChosen" />
       </div>
     </div>
@@ -247,9 +247,8 @@ onMounted(() => { loadInstalled(); loadUpdateInfo(); });
                 :icon="p.enabled ? 'pi pi-pause' : 'pi pi-play'"
                 text size="small" :severity="p.enabled ? 'warn' : 'secondary'"
                 :title="p.enabled ? 'Disable' : 'Enable'"
-                @click="toggleEnabled(p)"
-              />
-              <Button icon="pi pi-trash" text size="small" severity="danger" title="Uninstall" @click="uninstall(p)" />
+                @click="toggleEnabled(p)" :aria-label="p.enabled ? 'Disable' : 'Enable'" />
+              <Button icon="pi pi-trash" text size="small" severity="danger" title="Uninstall" @click="uninstall(p)" aria-label="Uninstall" />
             </div>
           </div>
         </div>

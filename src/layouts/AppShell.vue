@@ -559,7 +559,7 @@ watch(mobileNavOpen, (open) => {
           <span class="ares-org-switcher-label">
             {{ (auth.isClient ? auth.clientOrgName : context.org?.name) ?? 'Organization' }}
           </span>
-          <i v-if="!auth.isClient" class="pi pi-chevron-down" style="font-size:0.6rem; opacity:0.65;" />
+          <i v-if="!auth.isClient" class="pi pi-chevron-down" style="font-size:max(var(--ares-min-text), 0.6rem); opacity:0.65;" />
         </button>
 
         <!-- Org switcher popover -->
@@ -586,10 +586,10 @@ watch(mobileNavOpen, (open) => {
                     v-if="org.hasLogo"
                     :src="orgLogoSrc(org.id)"
                     :alt="org.name"
-                    style="width:22px; height:22px; border-radius: var(--ares-radius); object-fit:contain; flex-shrink:0; background:var(--p-surface-700);"
+                    style="width:22px; height:22px; border-radius: var(--ares-radius); object-fit:contain; flex-shrink:0; background:var(--ares-surface-2);"
                   />
-                  <span v-else style="width:22px; height:22px; border-radius: var(--ares-radius); background:var(--p-surface-700); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-                    <i class="pi pi-building" style="font-size:0.65rem; color:var(--ares-text-muted);" />
+                  <span v-else style="width:22px; height:22px; border-radius: var(--ares-radius); background:var(--ares-surface-2); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                    <i class="pi pi-building" style="font-size:max(var(--ares-min-text), 0.65rem); color:var(--ares-text-muted);" />
                   </span>
                   <span style="display:flex; flex-direction:column; min-width:0;">
                     <span class="ares-org-option-name">{{ org.name }}</span>
@@ -615,7 +615,7 @@ watch(mobileNavOpen, (open) => {
           <span class="ares-project-switcher-label">
             {{ context.project ? (context.project.code ?? context.project.name) : 'Project' }}
           </span>
-          <i v-if="hasOrgContext" class="pi pi-chevron-down" style="font-size:0.6rem; opacity:0.65;" />
+          <i v-if="hasOrgContext" class="pi pi-chevron-down" style="font-size:max(var(--ares-min-text), 0.6rem); opacity:0.65;" />
         </button>
         <Popover ref="engPanel">
           <div class="ares-org-popover">
@@ -658,7 +658,7 @@ watch(mobileNavOpen, (open) => {
           <span style="max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
             {{ auth.user?.displayName || auth.user?.email }}
           </span>
-          <i class="pi pi-chevron-down" style="font-size:0.65rem; opacity:0.7;" />
+          <i class="pi pi-chevron-down" style="font-size:max(var(--ares-min-text), 0.65rem); opacity:0.7;" />
         </button>
         <Menu ref="userMenu" :model="userMenuItems" popup />
       </div>
@@ -758,7 +758,7 @@ watch(mobileNavOpen, (open) => {
               {{ context.project?.name ?? 'Project' }}
             </span>
           </div>
-          <div v-if="context.project?.code" style="font-size:0.65rem; color:var(--ares-accent); padding:0 0.85rem 0.6rem; font-family:monospace; letter-spacing:0.03em;">
+          <div v-if="context.project?.code" style="font-size:max(var(--ares-min-text), 0.65rem); color:var(--ares-accent); padding:0 0.85rem 0.6rem; font-family:monospace; letter-spacing:0.03em;">
             {{ context.project.code }}
           </div>
           <nav class="ares-nav">
@@ -800,7 +800,7 @@ watch(mobileNavOpen, (open) => {
           </nav>
         </template>
 
-        <div style="margin-top:auto; padding:0.75rem; border-top:1px solid var(--ares-border); font-size:0.68rem; color:var(--ares-text-muted); line-height:1.5;">
+        <div style="margin-top:auto; padding:0.75rem; border-top:1px solid var(--ares-border); font-size:max(var(--ares-min-text), 0.68rem); color:var(--ares-text-muted); line-height:1.5;">
           <div>Ares ASM · <RouterLink :to="{ name: 'license-detail' }" style="color:inherit;">© {{ new Date().getFullYear() }} Martín Romera</RouterLink></div>
           <div v-if="versions">api {{ versions.api }}</div>
           <div>ui {{ uiVersion }}</div>

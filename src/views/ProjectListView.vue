@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
+import { useRowLink } from '@/composables/useRowLink';
+import AresErrorState from '@/components/AresErrorState.vue';
+import { toLoadError, type LoadError } from '@/utils/loadError';
 import { projectRef } from '@/api/project-refs';
 import { orgIdFromSlug, orgSlug } from '@/api/org-refs';
 import { computed, onMounted, ref, watch } from 'vue';
@@ -20,9 +24,10 @@ const context = useContextStore();
 
 const orgId = computed(() => orgIdFromSlug(route.params.orgSlug)!);
 
-const PAGE_SIZE = 50;
+const pageSize = usePageSize();
 const items = ref<Project[]>([]);
 const loading = ref(false);
+const loadError = ref<LoadError | null>(null);
 const page = ref(0);
 const totalPages = ref(0);
 const total = ref(0);
@@ -31,27 +36,36 @@ const showCreateDialog = ref(false);
 
 async function load() {
   loading.value = true;
+  loadError.value = null;
   try {
     const res = await projectsApi.list({
       organizationId: orgId.value,
       status: statusFilter.value ?? undefined,
       page: page.value,
-      size: PAGE_SIZE,
+      size: pageSize.value,
     });
     items.value = res.items;
     total.value = res.total;
     totalPages.value = res.totalPages;
+    // a shared or restored link can point past the end
+    if (!res.items.length && page.value > 0) page.value = Math.max(0, res.totalPages - 1);
+  } catch (e) {
+    loadError.value = toLoadError(e);
   } finally {
     loading.value = false;
   }
 }
 
+useUrlState({ status: statusFilter, page, size: pageSize });
+useScrollMemory(loading);
+const rowClick = useRowLink();
+watch(pageSize, () => { if (page.value === 0) load(); else page.value = 0; });
+
 function onFilter() { page.value = 0; load(); }
 watch(page, load);
 
-function goToProject(eng: Project) {
-  context.setProject({ id: eng.id, name: eng.name, code: eng.code, typeCode: eng.typeCode ?? null, supertypeCode: eng.supertypeCode ?? null, clientsCanViewDetections: eng.clientsCanViewDetections ?? false });
-  router.push({ name: 'organization-project-dashboard-detail', params: { orgSlug: orgSlug(orgId.value), projectRef: projectRef(eng.id) } });
+function projectRoute(eng: Project) {
+  return { name: 'organization-project-dashboard-detail', params: { orgSlug: orgSlug(orgId.value), projectRef: projectRef(eng.id) } };
 }
 
 onMounted(load);
@@ -61,10 +75,10 @@ onMounted(load);
   <div>
     <div class="ares-page-header">
       <div>
-        <h2 class="ares-page-title">Projects</h2>
+        <h1 class="ares-page-title">Projects</h1>
         <p class="ares-page-subtitle">{{ context.org?.name ?? '' }} — security projects and assessments.</p>
       </div>
-      <Button v-if="auth.isAdmin" icon="pi pi-plus" text v-tooltip.top="'New project'" @click="showCreateDialog = true" />
+      <Button v-if="auth.isAdmin" icon="pi pi-plus" label="New project" @click="showCreateDialog = true" />
     </div>
 
     <div style="display:flex; gap:0.75rem; margin-bottom:1rem; align-items:center;">
@@ -78,13 +92,14 @@ onMounted(load);
         style="width:180px;"
         @change="onFilter"
       />
-      <span style="font-size:0.8rem; color:var(--ares-text-muted);">{{ total }} project{{ total !== 1 ? 's' : '' }}</span>
+      <span v-if="!loading && !loadError" style="font-size:0.8rem; color:var(--ares-text-muted);">{{ total }} project{{ total !== 1 ? 's' : '' }}</span>
     </div>
 
     <div v-if="loading" class="ares-table-empty">Loading…</div>
+    <AresErrorState v-else-if="loadError" :error="loadError" what="projects" @retry="load" />
     <template v-else>
       <div class="ares-table-wrap">
-        <table class="ares-table ares-table--clickable">
+        <table class="ares-table ares-table--clickable ares-table--rows">
           <thead>
             <tr>
               <th style="width:190px;">Code</th>
@@ -99,19 +114,19 @@ onMounted(load);
             </tr>
           </thead>
           <tbody>
-            <tr v-for="eng in items" :key="eng.id" @click="goToProject(eng)">
-              <td>
+            <tr v-for="eng in items" :key="eng.id" @click="rowClick($event, projectRoute(eng))">
+              <td data-cell="meta">
                 <code v-if="eng.code" style="font-size:0.75rem; color:var(--ares-accent);">{{ eng.code }}</code>
                 <span v-else style="color:var(--ares-text-muted);">—</span>
               </td>
-              <td style="font-weight:500;">{{ eng.name }}</td>
-              <td style="color:var(--ares-text-muted); font-size:0.8rem;">{{ eng.typeName ?? '—' }}</td>
-              <td><AresBadge :value="statusLabel(eng.status)" :severity="statusSeverity(eng.status)" /></td>
-              <td>{{ eng.startDate?.slice(0, 10) ?? '—' }}</td>
-              <td>{{ eng.endDate?.slice(0, 10) ?? '—' }}</td>
-              <td>{{ eng.members.length }}</td>
-              <td>{{ eng.createdAt.slice(0, 10) }}</td>
-              <td @click.stop>
+              <td data-cell="title" style="font-weight:500;"><RouterLink class="row-link" :to="projectRoute(eng)">{{ eng.name }}</RouterLink></td>
+              <td data-cell="meta" style="color:var(--ares-text-muted); font-size:0.8rem;">{{ eng.typeName ?? '—' }}</td>
+              <td data-cell="status"><AresBadge :value="statusLabel(eng.status)" :severity="statusSeverity(eng.status)" /></td>
+              <td data-cell="meta" data-label="Start">{{ eng.startDate?.slice(0, 10) ?? '—' }}</td>
+              <td data-cell="meta" data-label="End">{{ eng.endDate?.slice(0, 10) ?? '—' }}</td>
+              <td data-cell="meta" data-label="Members">{{ eng.members.length }}</td>
+              <td data-cell="extra">{{ eng.createdAt.slice(0, 10) }}</td>
+              <td data-cell="actions" @click.stop>
                 <Button
                   v-if="auth.isAdmin"
                   icon="pi pi-pencil"
@@ -120,8 +135,7 @@ onMounted(load);
                   text
                   style="padding:0.25rem;"
                   v-tooltip.left="'Settings'"
-                  @click="router.push({ name: 'organization-project-settings', params: { orgSlug: orgSlug(orgId), projectRef: projectRef(eng.id) } })"
-                />
+                  @click="router.push({ name: 'organization-project-settings', params: { orgSlug: orgSlug(orgId), projectRef: projectRef(eng.id) } })" aria-label="Settings" />
               </td>
             </tr>
             <tr v-if="!items.length">
@@ -130,7 +144,7 @@ onMounted(load);
           </tbody>
         </table>
       </div>
-      <AppPagination :page="page" :total-pages="totalPages" :total="total" @prev="page--" @next="page++" />
+      <AppPagination :page="page" :total-pages="totalPages" :total="total" @prev="page--" @next="page++" @go="page = $event" :page-size="pageSize" @update:page-size="pageSize = $event" />
     </template>
 
     <ProjectCreateDialog

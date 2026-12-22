@@ -140,7 +140,7 @@ watch(grants, async (gs) => {
           style="display:flex; align-items:center; gap:0.6rem; padding:0.5rem 0.75rem;
                  border-bottom:1px solid var(--ares-border); font-size:0.85rem;">
           <span style="flex:1;">{{ grantLabel(g) }}</span>
-          <Button icon="pi pi-trash" text severity="danger" size="small" @click="revoke(g)" />
+          <Button icon="pi pi-trash" text severity="danger" size="small" @click="revoke(g)" aria-label="Delete" />
         </div>
         <div v-if="!grants.length" style="padding:1rem; text-align:center; color:var(--ares-text-muted); font-size:0.85rem;">
           No grants yet.

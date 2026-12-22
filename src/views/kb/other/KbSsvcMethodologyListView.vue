@@ -155,12 +155,12 @@ onMounted(load);
   <div>
     <div class="ares-page-header">
       <div>
-        <h2 class="ares-page-title">SSVC Methodologies</h2>
+        <h1 class="ares-page-title">SSVC Methodologies</h1>
         <p class="ares-page-subtitle">Decision-tree methodologies for SSVC-style scoring.</p>
       </div>
       <div style="display:flex; gap:0.4rem;">
-        <Button icon="pi pi-upload" text size="small" severity="secondary" v-tooltip.top="'Import'" @click="showImport = true" />
-        <Button v-if="canWrite" icon="pi pi-plus" text size="small" v-tooltip.top="'New Methodology'" @click="openCreate" />
+        <Button icon="pi pi-upload" text size="small" severity="secondary" v-tooltip.top="'Import'" @click="showImport = true" aria-label="Import" />
+        <Button v-if="canWrite" icon="pi pi-plus" label="New methodology" @click="openCreate" />
       </div>
     </div>
 
@@ -205,7 +205,7 @@ onMounted(load);
           <thead>
             <tr>
               <th style="width:36px;">
-                <input type="checkbox" class="row-check" :checked="allSelected" @change="toggleSelectAll" />
+                <input type="checkbox" class="row-check" :checked="allSelected" aria-label="Select all methodologies" @change="toggleSelectAll" />
               </th>
               <th>Name</th>
               <th style="width:90px; text-align:center;">Roles</th>
@@ -218,7 +218,7 @@ onMounted(load);
               :class="{ 'row--selected': selectedIds.has(m.id) }"
               @click="router.push({ name: 'kb-ssvc-methodology-detail', params: { methodologyId: m.id } })">
               <td style="padding-right:0;" @click.stop>
-                <input type="checkbox" class="row-check" :checked="selectedIds.has(m.id)" @change="toggleSelect(m.id, $event)" />
+                <input type="checkbox" class="row-check" :checked="selectedIds.has(m.id)" :aria-label="`Select ${m.name}`" @change="toggleSelect(m.id, $event)" />
               </td>
               <td>
                 {{ m.name }}
@@ -232,9 +232,9 @@ onMounted(load);
               <td @click.stop style="text-align:right; padding-right:0.5rem;">
                 <div style="display:flex; gap:0.2rem; justify-content:flex-end;">
                   <Button icon="pi pi-download" text size="small" title="Export"
-                    :loading="exportingId === m.id" @click="exportOne($event, m)" />
+                    :loading="exportingId === m.id" @click="exportOne($event, m)" aria-label="Export" />
                   <Button v-if="!m.isSystem && canWrite" icon="pi pi-trash" text severity="danger" size="small"
-                    :loading="deleting === m.id" @click="remove($event, m)" />
+                    :loading="deleting === m.id" @click="remove($event, m)" aria-label="Delete" />
                 </div>
               </td>
             </tr>
@@ -262,11 +262,11 @@ onMounted(load);
 
 <style scoped>
 .ares-badge-system {
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--p-primary-400);
+  color: var(--ares-link);
   border: 1px solid color-mix(in srgb, var(--p-primary-500) 40%, transparent);
   border-radius: var(--ares-radius);
   padding: 0.1rem 0.4rem;

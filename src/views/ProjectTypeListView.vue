@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AresEmptyState from '@/components/AresEmptyState.vue';
 import { computed, onMounted, ref } from 'vue';
 import Button from 'primevue/button';
 import Dialog from 'primevue/dialog';
@@ -164,7 +165,7 @@ onMounted(load);
   <div>
     <div class="ares-page-header">
       <div>
-        <h2 class="ares-page-title">Project Types</h2>
+        <h1 class="ares-page-title">Project Types</h1>
         <p class="ares-page-subtitle">Configure project types and their subtypes.</p>
       </div>
     </div>
@@ -192,7 +193,7 @@ onMounted(load);
           <div style="display:flex; align-items:center; gap:0.65rem;">
             <AresBadge :value="root.code" severity="info" style="font-family:monospace;" />
             <span style="font-weight:600; font-size:1rem;">{{ root.name }}</span>
-            <AresBadge v-if="root.disabled" value="Disabled" severity="danger" style="font-size:0.68rem;" />
+            <AresBadge v-if="root.disabled" value="Disabled" severity="danger" style="font-size:max(var(--ares-min-text), 0.68rem);" />
           </div>
           <div style="display:flex; align-items:center; gap:0.5rem;">
             <Button
@@ -248,20 +249,18 @@ onMounted(load);
                       size="small"
                       :severity="sub.disabled ? 'secondary' : 'warn'"
                       :title="sub.disabled ? 'Enable' : 'Disable'"
-                      @click="toggleDisabled(sub)"
-                    />
+                      @click="toggleDisabled(sub)" :aria-label="sub.disabled ? 'Enable' : 'Disable'" />
                     <template v-if="!sub.system">
-                      <Button icon="pi pi-pencil" text size="small" @click="openEdit(sub)" />
-                      <Button icon="pi pi-trash" text severity="danger" size="small" @click="confirmDelete(sub)" />
+                      <Button icon="pi pi-pencil" text size="small" @click="openEdit(sub)" aria-label="Edit" />
+                      <Button icon="pi pi-trash" text severity="danger" size="small" @click="confirmDelete(sub)" aria-label="Delete" />
                     </template>
                   </div>
                 </td>
               </tr>
-              <tr v-if="!subtypesByRoot.get(root.id)?.length">
-                <td colspan="4" class="ares-table-empty">No subtypes defined. Click "Add subtype" to create one.</td>
-              </tr>
             </tbody>
           </table>
+          <AresEmptyState v-if="!subtypesByRoot.get(root.id)?.length" message="No subtypes defined."
+            :action-label="!root.requiredPluginId && !root.disabled ? 'Add subtype' : undefined" @action="openCreate(root.id)" />
         </div>
       </div>
     </div>
@@ -281,7 +280,7 @@ onMounted(load);
             class="w-full"
             :disabled="!!editTarget"
           />
-          <span v-if="editTarget" style="font-size:0.72rem; color:var(--ares-text-muted);">Root type cannot be changed after creation.</span>
+          <span v-if="editTarget" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">Root type cannot be changed after creation.</span>
         </div>
 
         <div class="form-field">
@@ -292,7 +291,7 @@ onMounted(load);
         <div class="form-field">
           <label>
             Code *
-            <span style="font-weight:400; text-transform:none; font-size:0.72rem; margin-left:0.25rem;">(used in project identifiers)</span>
+            <span style="font-weight:400; text-transform:none; font-size:max(var(--ares-min-text), 0.72rem); margin-left:0.25rem;">(used in project identifiers)</span>
           </label>
           <InputText
             v-model="form.code"

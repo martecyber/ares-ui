@@ -27,7 +27,7 @@ const overflowNames = computed(() => (props.tags ?? []).slice(props.limit).map((
 .tag-overflow {
   display: inline-flex;
   align-items: center;
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   font-weight: 600;
   color: var(--ares-text-muted);
   background: var(--ares-surface-sunken, rgba(0,0,0,0.12));

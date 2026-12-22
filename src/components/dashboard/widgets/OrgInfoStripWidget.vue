@@ -35,7 +35,7 @@ onMounted(async () => {
 .org-info-strip { height: 100%; display: flex; align-items: center; gap: 0.75rem; }
 .org-info-strip__logo {
   flex-shrink: 0; width: 48px; height: 48px; border-radius: var(--ares-radius);
-  background: var(--p-surface-700); display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: var(--ares-surface-2); display: flex; align-items: center; justify-content: center; overflow: hidden;
 }
 .org-info-strip__logo img { width: 100%; height: 100%; object-fit: contain; }
 .org-info-strip__logo .pi { font-size: 1.3rem; color: var(--ares-text-muted); }

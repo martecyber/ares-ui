@@ -292,7 +292,7 @@ async function submit() {
         <label class="dlg-label">Iteration to</label>
         <InputText v-model="iterationTo" placeholder="e.g. 26-W04" style="width:100%;" />
       </div>
-      <p style="grid-column:1/-1; font-size:0.72rem; color:var(--ares-text-muted); margin:0;">
+      <p style="grid-column:1/-1; font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin:0;">
         Leave blank to use the manual finding selection below instead.
       </p>
     </div>
@@ -315,7 +315,7 @@ async function submit() {
         <span v-for="s in extraSections" :key="s.variable" class="section-chip"
           :class="{ active: activeSection === s.variable }" @click="activeSection = s.variable">
           {{ s.label }} <code>{{ s.variable }}</code> · {{ s.ids.size }}
-          <i class="pi pi-times" style="font-size:0.65rem; margin-left:0.35rem;" @click.stop="removeSection(s.variable)" />
+          <i class="pi pi-times" style="font-size:max(var(--ares-min-text), 0.65rem); margin-left:0.35rem;" @click.stop="removeSection(s.variable)" />
         </span>
       </div>
       <div class="section-add">
@@ -324,8 +324,8 @@ async function submit() {
         <Button type="button" icon="pi pi-plus" label="Add section" size="small" severity="secondary"
           :disabled="!newSectionLabel.trim() || !newSectionVariable || !!newSectionError" @click="addSection" />
       </div>
-      <p v-if="newSectionError" style="font-size:0.72rem; color:#ef4444; margin:0 0 0.5rem;">{{ newSectionError }}</p>
-      <p v-else-if="newSectionVariable" style="font-size:0.72rem; color:var(--ares-text-muted); margin:0 0 0.5rem;">
+      <p v-if="newSectionError" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-tone-red); margin:0 0 0.5rem;">{{ newSectionError }}</p>
+      <p v-else-if="newSectionVariable" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin:0 0 0.5rem;">
         Use <code>{{ sectionLoopTag }}</code> in the template; <code>{{ sectionTitleTag }}</code> prints the section name.
       </p>
       <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
@@ -341,7 +341,7 @@ async function submit() {
               <th style="width:36px;"></th>
               <th style="width:120px;">Code</th>
               <th>Title</th>
-              <th style="width:90px;">Severity</th>
+              <th style="width:90px;">Priority</th>
               <th style="width:70px;">Ready</th>
             </tr>
           </thead>
@@ -353,11 +353,11 @@ async function submit() {
                 <input type="checkbox" :checked="selectedFindingIds.has(f.id)"
                   style="pointer-events:none; cursor:pointer;" />
               </td>
-              <td><code style="font-size:0.72rem; color:var(--ares-accent);">{{ f.code ?? '—' }}</code></td>
+              <td><code style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-accent);">{{ f.code ?? '—' }}</code></td>
               <td style="font-size:0.85rem;">{{ f.title }}</td>
               <td><SeverityTag :level="f.severity" scale="priority" /></td>
               <td style="text-align:center;">
-                <i v-if="f.isReadyToReport" class="pi pi-check-circle" style="color:#22c55e; font-size:0.9rem;" />
+                <i v-if="f.isReadyToReport" class="pi pi-check-circle" style="color:var(--ares-tone-green); font-size:0.9rem;" />
               </td>
             </tr>
             <tr v-if="!findings.length && !findingsLoading">
@@ -369,7 +369,7 @@ async function submit() {
         </table>
       </div>
       <AppPagination :page="page" :total-pages="totalPages" :total="total"
-        @prev="page--; loadPage()" @next="page++; loadPage()" />
+        @prev="page--; loadPage()" @next="page++; loadPage()" @go="page = $event; loadPage()" />
     </div>
 
     <!-- Custom fields -->
@@ -388,7 +388,7 @@ async function submit() {
           />
           <Button icon="pi pi-plus" size="small" severity="secondary"
             :disabled="fieldToAdd == null"
-            @click="addField" />
+            @click="addField" aria-label="Add" />
         </div>
       </div>
 
@@ -421,8 +421,7 @@ async function submit() {
                 text
                 title="Remove field"
                 style="padding:0.25rem;"
-                @click="removeField(ft.id)"
-              />
+                @click="removeField(ft.id)" aria-label="Remove field" />
             </div>
           </div>
           <MarkdownEditor
@@ -460,7 +459,7 @@ async function submit() {
   font-size:0.78rem; padding:0.25rem 0.65rem; border-radius:var(--ares-radius);
   border:1px solid var(--ares-border); background:transparent; color:var(--ares-text-2);
 }
-.section-chip code { font-size:0.68rem; color:var(--ares-accent); }
+.section-chip code { font-size:max(var(--ares-min-text), 0.68rem); color:var(--ares-accent); }
 .section-chip.active { border-color:var(--ares-accent); background:color-mix(in srgb, var(--p-primary-500) 10%, transparent); }
 .section-add { display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem; }
 .findings-table-wrap {
@@ -477,7 +476,7 @@ async function submit() {
 }
 .findings-table th {
   padding: 0.45rem 0.75rem;
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;

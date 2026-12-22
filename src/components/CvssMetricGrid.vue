@@ -62,12 +62,12 @@ function select(key: string, value: string) {
   border-radius: 50%;
   border: 1px solid var(--ares-text-muted);
   color: var(--ares-text-muted);
-  font-size: 0.62rem;
+  font-size: max(var(--ares-min-text), 0.62rem);
   font-weight: 700;
   cursor: help;
   flex-shrink: 0;
 }
-.metric-help:hover { border-color: var(--p-primary-400); color: var(--p-primary-400); }
+.metric-help:hover { border-color: var(--p-primary-400); color: var(--ares-link); }
 .metric-btns { display: flex; gap: 0.3rem; flex-wrap: wrap; }
 .metric-btn {
   font-size: 0.75rem;
@@ -80,11 +80,11 @@ function select(key: string, value: string) {
   transition: border-color 0.1s, background 0.1s, color 0.1s;
   color: var(--ares-text-2);
 }
-.metric-btn:hover { border-color: var(--p-primary-400); color: var(--p-primary-400); }
+.metric-btn:hover { border-color: var(--p-primary-400); color: var(--ares-link); }
 .metric-btn--active {
   border-color: var(--p-primary-500);
   background: color-mix(in srgb, var(--p-primary-500) 14%, transparent);
-  color: var(--p-primary-300);
+  color: var(--ares-link);
   font-weight: 700;
 }
 </style>

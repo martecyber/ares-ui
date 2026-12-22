@@ -63,7 +63,7 @@ async function submit() {
         mfaError.value = null;
         mfaVisible.value = true;
       } else {
-        error.value = 'Invalid credentials.';
+        error.value = 'Wrong email or password. If you can’t sign in, ask your administrator to reset your password.';
       }
     }
   } finally {

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AresErrorState from '@/components/AresErrorState.vue';
+import { toLoadError, type LoadError } from '@/utils/loadError';
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useToast } from 'primevue/usetoast';
@@ -17,6 +19,7 @@ const toast = useToast();
 const router = useRouter();
 const items = ref<AgentPool[]>([]);
 const loading = ref(false);
+const loadError = ref<LoadError | null>(null);
 
 // Sort
 const sortCol = ref<string | null>(null);
@@ -53,8 +56,11 @@ const grantsPool = ref<AgentPool | null>(null);
 
 async function load() {
   loading.value = true;
+  loadError.value = null;
   try {
     items.value = await agentPoolsApi.list();
+  } catch (e) {
+    loadError.value = toLoadError(e);
   } finally { loading.value = false; }
 }
 
@@ -116,13 +122,14 @@ onMounted(load);
   <div>
     <div class="ares-page-header" style="margin-bottom:1.5rem;">
       <div>
-        <h2 class="ares-page-title">Agent pools</h2>
+        <h1 class="ares-page-title">Agent pools</h1>
         <p class="ares-page-subtitle">Group agents into pools. Projects subscribe to pools, not individual agents.</p>
       </div>
-      <Button icon="pi pi-plus" text size="small" v-tooltip.top="'New pool'" @click="openCreate" />
+      <Button icon="pi pi-plus" label="New pool" @click="openCreate" />
     </div>
 
     <div v-if="loading" style="color:var(--ares-text-muted);">Loading…</div>
+    <AresErrorState v-else-if="loadError" :error="loadError" what="agent pools" @retry="load" />
     <div v-else class="ares-card" style="padding:0;">
       <table class="ares-table">
         <thead>
@@ -142,22 +149,22 @@ onMounted(load);
           <tr v-for="p in processed" :key="p.id">
             <td>
               <div style="font-weight:600;">{{ p.name }}</div>
-              <div v-if="p.description" style="font-size:0.72rem; color:var(--ares-text-muted); margin-top:0.15rem;">{{ p.description }}</div>
+              <div v-if="p.description" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin-top:0.15rem;">{{ p.description }}</div>
             </td>
             <td style="text-align:right; font-family:monospace; font-size:0.85rem;">{{ p.memberCount }}</td>
             <td><AresBadge :value="p.enabled ? 'enabled' : 'disabled'" :severity="p.enabled ? 'success' : 'secondary'" /></td>
             <td style="text-align:right;">
               <Button icon="pi pi-chart-bar" text size="small" v-tooltip.left="'Timeline (last 24h)'"
-                @click="router.push({ name: 'agent-pool-timeline-detail', params: { agentPoolId: p.id } })" />
+                @click="router.push({ name: 'agent-pool-timeline-detail', params: { agentPoolId: p.id } })" aria-label="Timeline (last 24h)" />
               <Button icon="pi pi-users" text size="small" v-tooltip.left="'Members'"
-                @click="membersPool = p; showMembers = true" />
+                @click="membersPool = p; showMembers = true" aria-label="Members" />
               <Button icon="pi pi-key" text size="small" v-tooltip.left="'Grants'"
-                @click="grantsPool = p; showGrants = true" />
-              <Button icon="pi pi-pencil" text size="small" v-tooltip.left="'Edit'" @click="openEdit(p)" />
+                @click="grantsPool = p; showGrants = true" aria-label="Grants" />
+              <Button icon="pi pi-pencil" text size="small" v-tooltip.left="'Edit'" @click="openEdit(p)" aria-label="Edit" />
               <Button :icon="p.enabled ? 'pi pi-pause' : 'pi pi-play'" text size="small"
-                v-tooltip.left="p.enabled ? 'Disable' : 'Enable'" @click="toggleEnabled(p)" />
+                v-tooltip.left="p.enabled ? 'Disable' : 'Enable'" @click="toggleEnabled(p)" :aria-label="p.enabled ? 'Disable' : 'Enable'" />
               <Button icon="pi pi-trash" text severity="danger" size="small"
-                v-tooltip.left="'Delete'" @click="deletePool(p)" />
+                v-tooltip.left="'Delete'" @click="deletePool(p)" aria-label="Delete" />
             </td>
           </tr>
           <tr v-if="!processed.length">

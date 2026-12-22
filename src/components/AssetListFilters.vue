@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useRoute } from 'vue-router';
 import ToggleSwitch from 'primevue/toggleswitch';
 import QueryBar from '@/components/QueryBar.vue';
 import { ASSET_TYPES, ASSET_TYPE_LABELS } from '@/api/assets';
@@ -11,9 +10,7 @@ const props = defineProps<{
   projectId?: number;
 }>();
 
-const route = useRoute();
-const { typeFilter, typeCounts, allCount, showThirdParty, setType, onSearch } = props.list;
-const initialAql = typeof route.query.aql === 'string' ? route.query.aql : undefined;
+const { searchState, typeFilter, typeCounts, allCount, showThirdParty, setType, onSearch } = props.list;
 </script>
 
 <template>
@@ -42,7 +39,7 @@ const initialAql = typeof route.query.aql === 'string' ? route.query.aql : undef
   <div style="margin-bottom:1.25rem;">
     <QueryBar entity="asset" placeholder="Search by identifier, name…"
       :organization-id="organizationId" :project-id="projectId"
-      :initial-aql="initialAql" @search="onSearch" />
+      :initial-search="searchState" @search="onSearch" />
   </div>
 </template>
 
@@ -77,10 +74,10 @@ const initialAql = typeof route.query.aql === 'string' ? route.query.aql : undef
 .type-pill:hover { background: var(--ares-surface-2); color: var(--ares-text); }
 .type-pill--active { background: var(--ares-accent-bg); border-color: transparent; color: #fff; }
 .type-pill-count {
-  background: rgba(255,255,255,0.15);
+  background: rgba(127,127,160,0.14);
   border-radius: var(--ares-radius);
   padding: 0 0.4em;
-  font-size: 0.7em;
+  font-size: max(var(--ares-min-text), 0.7em);
   font-weight: 700;
 }
 .type-pill--active .type-pill-count { background: rgba(255,255,255,0.2); }

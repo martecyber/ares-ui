@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useRowLink } from '@/composables/useRowLink';
 import { ref, computed, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import {
@@ -201,8 +202,12 @@ async function triggerSync() {
 
 // ── Actions ───────────────────────────────────────────────────────────────
 
+const rowClick = useRowLink();
 function goTechnique(t: AttackTechnique) {
-  router.push({ name: 'kb-attack-technique-detail', params: { techniqueId: t.attackId }, query: { matrix: t.matrix } });
+  router.push(techniqueRoute(t));
+}
+function techniqueRoute(t: AttackTechnique) {
+  return { name: 'kb-attack-technique-detail', params: { techniqueId: t.attackId }, query: { matrix: t.matrix } };
 }
 
 function handleParentClick(grp: TechGroup) {
@@ -249,13 +254,13 @@ onMounted(() => {
     <!-- Header -->
     <div class="ares-page-header">
       <div>
-        <h2 class="ares-page-title">
+        <h1 class="ares-page-title">
           <i class="pi pi-sitemap" style="margin-right:0.4rem;" />MITRE ATT&amp;CK
-        </h2>
+        </h1>
         <p class="ares-page-subtitle">Adversarial tactics, techniques, and common knowledge framework.</p>
       </div>
       <div v-if="auth.isAdmin" style="display:flex; gap:0.5rem; align-self:center;">
-        <Button size="small" icon="pi pi-sync" text v-tooltip.top="'Sync'" @click="showSyncManager = true" />
+        <Button size="small" icon="pi pi-sync" text v-tooltip.top="'Sync'" @click="showSyncManager = true" aria-label="Sync" />
       </div>
     </div>
 
@@ -407,23 +412,23 @@ onMounted(() => {
             </tr>
           </thead>
           <tbody>
-            <tr v-for="t in techniques" :key="t.id" class="clickable-row" @click="goTechnique(t)">
-              <td><code style="font-size:0.72rem;">{{ t.attackId }}</code></td>
+            <tr v-for="t in techniques" :key="t.id" class="clickable-row" @click="rowClick($event, techniqueRoute(t))">
+              <td><RouterLink class="row-link" :to="techniqueRoute(t)"><code style="font-size:max(var(--ares-min-text), 0.72rem);">{{ t.attackId }}</code></RouterLink></td>
               <td style="font-size:0.82rem;">
                 {{ t.name }}
-                <span v-if="t.subtechnique" class="ares-badge" style="font-size:0.6rem; margin-left:0.35rem;">sub</span>
-                <span v-if="t.deprecated || t.revoked" class="ares-badge" style="font-size:0.6rem; margin-left:0.35rem; opacity:0.6;">
+                <span v-if="t.subtechnique" class="ares-badge" style="font-size:max(var(--ares-min-text), 0.6rem); margin-left:0.35rem;">sub</span>
+                <span v-if="t.deprecated || t.revoked" class="ares-badge" style="font-size:max(var(--ares-min-text), 0.6rem); margin-left:0.35rem; opacity:0.6;">
                   {{ t.deprecated ? 'deprecated' : 'revoked' }}
                 </span>
               </td>
               <td style="font-size:0.75rem; color:var(--ares-text-muted);">{{ t.matrix }}</td>
               <td>
-                <span v-for="tc in t.tactics.slice(0, 2)" :key="tc" class="ares-badge" style="font-size:0.62rem; margin-right:0.25rem;">{{ tc }}</span>
-                <span v-if="t.tactics.length > 2" class="ares-badge" style="font-size:0.62rem; opacity:0.6;">+{{ t.tactics.length - 2 }}</span>
+                <span v-for="tc in t.tactics.slice(0, 2)" :key="tc" class="ares-badge" style="font-size:max(var(--ares-min-text), 0.62rem); margin-right:0.25rem;">{{ tc }}</span>
+                <span v-if="t.tactics.length > 2" class="ares-badge" style="font-size:max(var(--ares-min-text), 0.62rem); opacity:0.6;">+{{ t.tactics.length - 2 }}</span>
               </td>
               <td>
-                <span v-for="p in t.platforms.slice(0, 2)" :key="p" class="ares-badge" style="font-size:0.62rem; margin-right:0.25rem;">{{ p }}</span>
-                <span v-if="t.platforms.length > 2" class="ares-badge" style="font-size:0.62rem; opacity:0.6;">+{{ t.platforms.length - 2 }}</span>
+                <span v-for="p in t.platforms.slice(0, 2)" :key="p" class="ares-badge" style="font-size:max(var(--ares-min-text), 0.62rem); margin-right:0.25rem;">{{ p }}</span>
+                <span v-if="t.platforms.length > 2" class="ares-badge" style="font-size:max(var(--ares-min-text), 0.62rem); opacity:0.6;">+{{ t.platforms.length - 2 }}</span>
               </td>
             </tr>
           </tbody>
@@ -431,9 +436,9 @@ onMounted(() => {
       </div>
 
       <div v-if="techTotalPages > 1" style="display:flex; align-items:center; gap:0.75rem; margin-top:0.75rem; font-size:0.82rem;">
-        <Button text size="small" icon="pi pi-chevron-left" :disabled="techPage === 0" @click="techPrevPage" />
+        <Button text size="small" icon="pi pi-chevron-left" :disabled="techPage === 0" @click="techPrevPage" aria-label="Previous" />
         <span style="color:var(--ares-text-muted);">Page {{ techPage + 1 }} / {{ techTotalPages }} &nbsp;({{ techTotalElements.toLocaleString() }} total)</span>
-        <Button text size="small" icon="pi pi-chevron-right" :disabled="techPage >= techTotalPages - 1" @click="techNextPage" />
+        <Button text size="small" icon="pi pi-chevron-right" :disabled="techPage >= techTotalPages - 1" @click="techNextPage" aria-label="Expand" />
       </div>
     </div>
 
@@ -536,15 +541,15 @@ onMounted(() => {
   border-radius: var(--ares-radius) var(--ares-radius) 0 0; padding: 0.55rem 0.65rem;
   display: flex; flex-direction: column; gap: 3px;
 }
-.tactic-id   { font-family: monospace; font-size: 0.6rem; opacity: 0.7; }
-.tactic-name { font-size: 0.72rem; font-weight: 700; line-height: 1.25; }
+.tactic-id   { font-family: monospace; font-size: max(var(--ares-min-text), 0.6rem); opacity: 0.7; }
+.tactic-name { font-size: max(var(--ares-min-text), 0.72rem); font-weight: 700; line-height: 1.25; }
 .tactic-count {
-  font-size: 0.58rem; background: rgba(255,255,255,0.18);
+  font-size: max(var(--ares-min-text), 0.58rem); background: rgba(255,255,255,0.18);
   border-radius: var(--ares-radius); padding: 1px 6px; align-self: flex-start; white-space: nowrap;
 }
 
 .tactic-body { display: flex; flex-direction: column; gap: 2px; }
-.tech-empty  { font-size: 0.72rem; color: var(--ares-text-muted); padding: 0.5rem; text-align: center; }
+.tech-empty  { font-size: max(var(--ares-min-text), 0.72rem); color: var(--ares-text-muted); padding: 0.5rem; text-align: center; }
 
 .tech-cell {
   background: var(--ares-surface); border: 1px solid var(--ares-border);
@@ -563,13 +568,13 @@ onMounted(() => {
 }
 
 .cell-main { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.tech-id   { font-family: monospace; font-size: 0.58rem; color: var(--ares-text-muted); white-space: nowrap; }
-.tech-name { font-size: 0.68rem; font-weight: 500; line-height: 1.3; word-break: break-word; }
+.tech-id   { font-family: monospace; font-size: max(var(--ares-min-text), 0.58rem); color: var(--ares-text-muted); white-space: nowrap; }
+.tech-name { font-size: max(var(--ares-min-text), 0.68rem); font-weight: 500; line-height: 1.3; word-break: break-word; }
 
 .cell-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0; }
 .act-btn {
   background: none; border: none; cursor: pointer;
-  border-radius: var(--ares-radius); padding: 2px 3px; font-size: 0.6rem; line-height: 1;
+  border-radius: var(--ares-radius); padding: 2px 3px; font-size: max(var(--ares-min-text), 0.6rem); line-height: 1;
   transition: background 0.1s, color 0.1s; white-space: nowrap;
 }
 .nav-btn { color: var(--ares-text-muted); opacity: 0; transition: opacity 0.12s, color 0.12s; }
@@ -596,7 +601,7 @@ onMounted(() => {
 .mit-card:hover { border-color: var(--ares-primary); }
 .mit-card.deprecated { opacity: 0.5; }
 .mit-header { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.3rem; }
-.mit-id   { font-family: monospace; font-size: 0.72rem; color: var(--ares-primary); flex-shrink: 0; }
+.mit-id   { font-family: monospace; font-size: max(var(--ares-min-text), 0.72rem); color: var(--ares-primary); flex-shrink: 0; }
 .mit-name { font-size: 0.85rem; font-weight: 600; flex: 1; }
 .mit-ext  { color: var(--ares-text-muted); font-size: 0.8rem; text-decoration: none; transition: color 0.12s; }
 .mit-ext:hover { color: var(--ares-primary); }
@@ -608,4 +613,8 @@ onMounted(() => {
 /* ── Techniques search tab ── */
 .clickable-row { cursor: pointer; }
 .clickable-row:hover td { background: var(--ares-surface); }
+
+@media (max-width: 767px) {
+  .pill-group { flex-wrap: wrap; max-width: 100%; }
+}
 </style>

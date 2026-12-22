@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useRowLink } from '@/composables/useRowLink';
 import { entityIdFromRoute } from '@/api/entity-refs';
 import { byId } from '@/api/entity-refs';
 import { projectRef, projectIdFromRef } from '@/api/project-refs';
@@ -440,19 +441,27 @@ async function unassignTag(tagId: number) {
   asset.value = await assetsApi.unassignTag(asset.value.id, tagId);
 }
 
-function goToFinding(findingId: number) {
+const rowClick = useRowLink();
+function openRelatedAsset(assetId: number) {
+  const to = relatedAssetRoute(assetId);
+  if (to) router.push(to);
+}
+function followRow(e: MouseEvent, to: ReturnType<typeof findingRoute> | ReturnType<typeof detectionRoute> | ReturnType<typeof relatedAssetRoute>) {
+  if (to) rowClick(e, to);
+}
+function findingRoute(findingId: number) {
   if (orgId.value && projectId.value) {
-    router.push({ name: 'organization-project-finding-detail', params: { orgSlug: orgSlug(orgId.value), projectRef: projectRef(projectId.value), findingRef: byId(findingId) } });
+    return { name: 'organization-project-finding-detail', params: { orgSlug: orgSlug(orgId.value), projectRef: projectRef(projectId.value), findingRef: byId(findingId) } };
   } else if (orgId.value) {
-    router.push({ name: 'organization-finding-detail', params: { orgSlug: orgSlug(orgId.value), findingRef: byId(findingId) } });
+    return { name: 'organization-finding-detail', params: { orgSlug: orgSlug(orgId.value), findingRef: byId(findingId) } };
   }
 }
 
-function goToDetection(id: number) {
+function detectionRoute(id: number) {
   if (projectId.value && orgId.value) {
-    router.push({ name: 'organization-project-detection-detail', params: { orgSlug: orgSlug(orgId.value), projectRef: projectRef(projectId.value), detectionId: id } });
+    return { name: 'organization-project-detection-detail', params: { orgSlug: orgSlug(orgId.value), projectRef: projectRef(projectId.value), detectionId: id } };
   } else {
-    router.push({ name: 'organization-detection-detail', params: { orgSlug: orgSlug(orgId.value), detectionId: id } });
+    return { name: 'organization-detection-detail', params: { orgSlug: orgSlug(orgId.value), detectionId: id } };
   }
 }
 
@@ -469,11 +478,11 @@ function formatVisibilityTs(ts: string) {
   return new Date(ts).toLocaleString();
 }
 
-function goToRelatedAsset(relatedAssetId: number) {
+function relatedAssetRoute(relatedAssetId: number) {
   if (orgId.value && projectId.value) {
-    router.push({ name: 'organization-project-asset-detail', params: { orgSlug: orgSlug(orgId.value), projectRef: projectRef(projectId.value), assetRef: byId(relatedAssetId) } });
+    return { name: 'organization-project-asset-detail', params: { orgSlug: orgSlug(orgId.value), projectRef: projectRef(projectId.value), assetRef: byId(relatedAssetId) } };
   } else if (orgId.value) {
-    router.push({ name: 'organization-asset-detail', params: { orgSlug: orgSlug(orgId.value), assetRef: byId(relatedAssetId) } });
+    return { name: 'organization-asset-detail', params: { orgSlug: orgSlug(orgId.value), assetRef: byId(relatedAssetId) } };
   }
 }
 
@@ -558,9 +567,9 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
       <!-- Header -->
       <div class="ares-page-header" style="align-items:flex-start; margin-bottom:1.5rem;">
         <div style="display:flex; align-items:center; gap:0.75rem; min-width:0;">
-          <Button icon="pi pi-arrow-left" severity="secondary" text @click="router.back()" />
+          <Button icon="pi pi-arrow-left" severity="secondary" text @click="router.back()" aria-label="Back" />
           <div style="min-width:0;">
-            <h2 class="ares-page-title title-clamp" style="margin:0;" :title="asset.identifier.length > 80 ? asset.identifier : undefined">{{ asset.displayName || asset.identifier }}</h2>
+            <h1 class="ares-page-title title-clamp" style="margin:0;" :title="asset.identifier.length > 80 ? asset.identifier : undefined">{{ asset.displayName || asset.identifier }}</h1>
             <div v-if="asset.displayName" class="title-clamp" style="font-family:monospace; font-size:0.8rem; color:var(--ares-text-muted);">{{ asset.identifier }}</div>
           </div>
         </div>
@@ -573,8 +582,7 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
             size="small"
             severity="secondary"
             v-tooltip.left="'Hide from this project'"
-            @click="hideDialog = true"
-          />
+            @click="hideDialog = true" aria-label="Hide from this project" />
           <!-- Delete button — org context only -->
           <Button
             v-if="!projectId"
@@ -583,8 +591,7 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
             size="small"
             severity="danger"
             v-tooltip.left="'Permanently delete this asset'"
-            @click="deleteDialog = true"
-          />
+            @click="deleteDialog = true" aria-label="Permanently delete this asset" />
         </div>
       </div>
 
@@ -610,8 +617,7 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
                     severity="secondary"
                     v-tooltip="'Edit tags'"
                     style="width:1.6rem; height:1.6rem; padding:0;"
-                    @click="showTagEditor = true"
-                  />
+                    @click="showTagEditor = true" aria-label="Edit tags" />
                 </div>
               </dd>
               <template v-if="projectId && scopeEntry">
@@ -622,7 +628,7 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
                     v-tooltip="auth.isClient ? undefined : (scopeEntry.override ? 'Manual override — click to change' : 'Auto-classified — click to override')"
                     @click="openOverrideDialog"
                   >
-                    <i v-if="scopeEntry.override" class="pi pi-pencil" style="font-size:0.58rem; opacity:0.75;" />
+                    <i v-if="scopeEntry.override" class="pi pi-pencil" style="font-size:max(var(--ares-min-text), 0.58rem); opacity:0.75;" />
                     <AresBadge :value="scopeLabel(scopeEntry.status)" :severity="scopeSeverity(scopeEntry.status)" />
                   </span>
                   <Button
@@ -633,8 +639,7 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
                     severity="secondary"
                     v-tooltip="'Clear override'"
                     style="width:1.4rem; height:1.4rem; padding:0; vertical-align:middle;"
-                    @click="clearOverride"
-                  />
+                    @click="clearOverride" aria-label="Clear override" />
                 </dd>
               </template>
               <dt>Detections</dt>
@@ -695,10 +700,10 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
                     </span>
                     <Button v-if="asset.nameOverride" icon="pi pi-replay" text rounded size="small" severity="secondary"
                       :loading="savingNameMode" v-tooltip.top="'Unpin — derive the name from Hostnames again'"
-                      @click="setHostNamePinned(false)" />
+                      @click="setHostNamePinned(false)" aria-label="Unpin — derive the name from Hostnames again" />
                     <Button v-else icon="pi pi-thumbtack" text rounded size="small" severity="secondary"
                       :loading="savingNameMode" v-tooltip.top="'Pin the current name so imports and hostname changes never rename it'"
-                      @click="setHostNamePinned(true)" />
+                      @click="setHostNamePinned(true)" aria-label="Pin the current name so imports and hostname changes never rename it" />
                   </div>
                   <UrlListField
                     v-else-if="f.editor === 'url-list'"
@@ -884,10 +889,10 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
             <span class="section-header-label">Findings <span v-if="findings.length" class="section-badge">{{ findings.length }}</span></span>
           </div>
           <div class="lists-row__table-wrap">
-            <table class="ares-table">
+            <table class="ares-table ares-table--rows">
               <thead>
                 <tr>
-                  <th style="width:70px;">Sev.</th>
+                  <th style="width:70px;">Pri.</th>
                   <th>Title</th>
                   <th style="width:110px;">Status</th>
                 </tr>
@@ -897,14 +902,14 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
                   v-for="f in findPagedItems"
                   :key="f.id"
                   style="cursor:pointer;"
-                  @click="goToFinding(f.id)"
+                  @click="followRow($event, findingRoute(f.id))"
                 >
-                  <td><SeverityTag :level="f.severity" short scale="priority" /></td>
-                  <td>
-                    <div>{{ f.title }}</div>
-                    <div v-if="f.code" style="font-size:0.72rem; color:var(--ares-text-muted); font-family:monospace;">{{ f.code }}</div>
+                  <td data-cell="priority"><SeverityTag :level="f.severity" short scale="priority" /></td>
+                  <td data-cell="title">
+                    <div><RouterLink class="row-link" :to="findingRoute(f.id) ?? ''">{{ f.title }}</RouterLink></div>
+                    <div v-if="f.code" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); font-family:monospace;">{{ f.code }}</div>
                   </td>
-                  <td><AresBadge :value="statusLabel(f.statusName)" :severity="statusSeverity(f.statusName)" /></td>
+                  <td data-cell="status"><AresBadge :value="statusLabel(f.statusName)" :severity="statusSeverity(f.statusName)" /></td>
                 </tr>
                 <tr v-if="!findings.length">
                   <td colspan="3" class="ares-table-empty">No findings linked to this asset.</td>
@@ -912,7 +917,7 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
               </tbody>
             </table>
           </div>
-          <AppPagination :page="findPage" :total-pages="findPageCount" :total="findings.length" @prev="findPage--" @next="findPage++" />
+          <AppPagination :page="findPage" :total-pages="findPageCount" :total="findings.length" @prev="findPage--" @next="findPage++" @go="findPage = $event" />
         </div>
 
         <!-- Detections (project context only) -->
@@ -921,10 +926,10 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
             <span class="section-header-label">Detections <span v-if="detections.length" class="section-badge">{{ detections.length }}</span></span>
           </div>
           <div class="lists-row__table-wrap">
-            <table class="ares-table">
+            <table class="ares-table ares-table--rows">
               <thead>
                 <tr>
-                  <th style="width:70px;">Sev.</th>
+                  <th style="width:70px;">Pri.</th>
                   <th>Title</th>
                   <th style="width:110px;">Status</th>
                   <th style="width:100px;">Last seen</th>
@@ -935,15 +940,15 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
                   v-for="d in detPagedItems"
                   :key="d.id"
                   style="cursor:pointer;"
-                  @click="goToDetection(d.id)"
+                  @click="followRow($event, detectionRoute(d.id))"
                 >
-                  <td><SeverityTag :level="d.severity" short scale="priority" /></td>
-                  <td>
-                    <div>{{ d.title }}</div>
-                    <div v-if="d.sourceTemplateId" style="font-size:0.72rem; color:var(--ares-text-muted);">{{ d.sourceTemplateId }}</div>
+                  <td data-cell="priority"><SeverityTag :level="d.severity" short scale="priority" /></td>
+                  <td data-cell="title">
+                    <div><RouterLink class="row-link" :to="detectionRoute(d.id)">{{ d.title }}</RouterLink></div>
+                    <div v-if="d.sourceTemplateId" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">{{ d.sourceTemplateId }}</div>
                   </td>
-                  <td><AresBadge :value="detectionStatusLabel(d.status)" :severity="detectionStatusSeverity(d.status)" /></td>
-                  <td style="font-size:0.8rem; color:var(--ares-text-muted);">{{ d.lastSeen ? d.lastSeen.slice(0, 10) : '—' }}</td>
+                  <td data-cell="status"><AresBadge :value="detectionStatusLabel(d.status)" :severity="detectionStatusSeverity(d.status)" /></td>
+                  <td data-cell="meta" data-label="Seen" style="font-size:0.8rem; color:var(--ares-text-muted);">{{ d.lastSeen ? d.lastSeen.slice(0, 10) : '—' }}</td>
                 </tr>
                 <tr v-if="!detections.length">
                   <td colspan="4" class="ares-table-empty">No detections linked to this asset.</td>
@@ -951,7 +956,7 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
               </tbody>
             </table>
           </div>
-          <AppPagination :page="detPage" :total-pages="detPageCount" :total="detections.length" @prev="detPage--" @next="detPage++" />
+          <AppPagination :page="detPage" :total-pages="detPageCount" :total="detections.length" @prev="detPage--" @next="detPage++" @go="detPage = $event" />
         </div>
       </div>
 
@@ -964,7 +969,7 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
           </span>
           <!-- Pagination controls -->
           <span v-if="relPageCount > 1" style="display:flex; align-items:center; gap:0.35rem; margin-left:auto;">
-            <span style="font-size:0.72rem; color:var(--ares-text-muted); white-space:nowrap;">
+            <span style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); white-space:nowrap;">
               {{ relPage * REL_PAGE_SIZE + 1 }}–{{ Math.min((relPage + 1) * REL_PAGE_SIZE, relationships.length) }}
               of {{ relationships.length }}
             </span>
@@ -1005,21 +1010,21 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
                   v-for="r in relPagedItems"
                   :key="`${r.direction}-${r.relatedAssetId}-${r.linkType}`"
                   style="cursor:pointer;"
-                  @click="goToRelatedAsset(r.relatedAssetId)"
+                  @click="followRow($event, relatedAssetRoute(r.relatedAssetId))"
                 >
-                  <td><code style="font-size:0.72rem; color:var(--ares-text-muted);">{{ r.relatedCode }}</code></td>
+                  <td><RouterLink class="row-link" :to="relatedAssetRoute(r.relatedAssetId) ?? ''"><code style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">{{ r.relatedCode }}</code></RouterLink></td>
                   <td style="font-size:0.78rem; color:var(--ares-text-muted);">{{ ASSET_LINK_LABELS[r.linkType] ?? r.linkType }}</td>
                   <td><span style="font-size:0.76rem; color:var(--ares-text-2);">{{ ASSET_TYPE_LABELS[r.relatedType] ?? r.relatedType }}</span></td>
                   <td style="font-family:monospace; font-size:0.8rem;">
                     <template v-if="r.relatedDisplayName">
                       <span style="font-family:var(--ares-font, inherit);">{{ r.relatedDisplayName }}</span>
-                      <span style="display:block; font-size:0.72rem; color:var(--ares-text-muted);">{{ r.relatedIdentifier }}</span>
+                      <span style="display:block; font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">{{ r.relatedIdentifier }}</span>
                     </template>
                     <template v-else>{{ r.relatedIdentifier }}</template>
                   </td>
                   <td v-if="projectId">
                     <template v-if="scopeStatusMap[String(r.relatedAssetId)]">
-                      <i v-if="scopeStatusMap[String(r.relatedAssetId)].override" class="pi pi-pencil" style="font-size:0.55rem; opacity:0.6; margin-right:0.2rem;" />
+                      <i v-if="scopeStatusMap[String(r.relatedAssetId)].override" class="pi pi-pencil" style="font-size:max(var(--ares-min-text), 0.55rem); opacity:0.6; margin-right:0.2rem;" />
                       <span :class="['scope-pill',
                         scopeStatusMap[String(r.relatedAssetId)].status === 'in_scope' ? 'scope-pill--in' :
                         scopeStatusMap[String(r.relatedAssetId)].status === 'out_of_scope' ? 'scope-pill--out' : 'scope-pill--ind']">
@@ -1030,7 +1035,7 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
                   </td>
                   <td>
                     <span :class="r.direction === 'outgoing' ? 'rel-dir rel-dir--out' : 'rel-dir rel-dir--in'">
-                      <i :class="r.direction === 'outgoing' ? 'pi pi-arrow-right' : 'pi pi-arrow-left'" style="font-size:0.65rem;" />
+                      <i :class="r.direction === 'outgoing' ? 'pi pi-arrow-right' : 'pi pi-arrow-left'" style="font-size:max(var(--ares-min-text), 0.65rem);" />
                       {{ r.direction === 'outgoing' ? 'Out' : 'In' }}
                     </span>
                   </td>
@@ -1041,8 +1046,7 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
                       text rounded size="small"
                       :severity="projectId ? 'warn' : 'danger'"
                       :title="projectId ? 'Hide from project' : 'Remove relationship'"
-                      @click="removeOrHideRelationship(r, $event)"
-                    />
+                      @click="removeOrHideRelationship(r, $event)" :aria-label="projectId ? 'Hide from project' : 'Remove relationship'" />
                   </td>
                 </tr>
                 <tr v-if="!relationships.length">
@@ -1058,7 +1062,7 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
               :asset="asset"
               :relationships="relationships"
               :scope-map="projectId ? scopeStatusMap : undefined"
-              @nodeClick="goToRelatedAsset"
+              @nodeClick="openRelatedAsset"
             />
           </div>
         </div>
@@ -1095,9 +1099,9 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
               <td>
                 <span v-if="!row.via" class="scope-source-direct">Direct</span>
                 <span v-else class="scope-source-via">
-                  <i class="pi pi-arrow-right" style="font-size:0.6rem; opacity:0.5;" />
-                  <button type="button" class="scope-asset-link" @click="goToRelatedAsset(row.viaAssetId!)">{{ row.via }}</button>
-                  <i v-if="row.override" class="pi pi-pencil" style="font-size:0.55rem; opacity:0.55; margin-left:0.2rem;" v-tooltip.top="'Override on source asset'" />
+                  <i class="pi pi-arrow-right" style="font-size:max(var(--ares-min-text), 0.6rem); opacity:0.5;" />
+                  <button type="button" class="scope-asset-link" @click="openRelatedAsset(row.viaAssetId!)">{{ row.via }}</button>
+                  <i v-if="row.override" class="pi pi-pencil" style="font-size:max(var(--ares-min-text), 0.55rem); opacity:0.55; margin-left:0.2rem;" v-tooltip.top="'Override on source asset'" />
                 </span>
               </td>
             </tr>
@@ -1213,12 +1217,12 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
   margin-top: 0.4rem;
 }
 .source-id__tool {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   color: var(--ares-text-muted);
   text-transform: capitalize;
 }
 .source-id__value {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   overflow-wrap: anywhere;
 }
 .title-clamp {
@@ -1237,7 +1241,7 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
   flex-shrink: 0;
   margin-left: 0.4rem;
   padding: 0.1em 0.5em;
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   font-weight: 600;
   border-radius: var(--ares-radius);
   border: 1px solid var(--ares-border);
@@ -1245,7 +1249,7 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
   white-space: nowrap;
   cursor: help;
 }
-.name-mode .pi { font-size: 0.6rem; }
+.name-mode .pi { font-size: max(var(--ares-min-text), 0.6rem); }
 .name-mode--pinned {
   color: var(--ares-accent);
   border-color: color-mix(in srgb, var(--ares-accent) 40%, transparent);
@@ -1267,7 +1271,7 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
   border-radius: var(--ares-radius);
   background: var(--ares-surface-raised);
   border: 1px solid var(--ares-border);
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   font-weight: 600;
   color: var(--ares-text-muted);
   line-height: 1;
@@ -1349,18 +1353,18 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 600;
   padding: 0.15em 0.55em;
   border-radius: var(--ares-radius);
 }
 .rel-dir--out {
   background: color-mix(in srgb, var(--p-primary-500) 15%, transparent);
-  color: var(--p-primary-300);
+  color: var(--ares-link);
 }
 .rel-dir--in {
   background: color-mix(in srgb, #22c55e 12%, transparent);
-  color: #4ade80;
+  color: var(--ares-tone-green);
 }
 
 .nac-tag {
@@ -1470,7 +1474,7 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
 .scope-explain-group-label {
   margin: 0;
   padding: 0.4rem 1rem 0.25rem;
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -1480,13 +1484,13 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
   display: inline-block;
   padding: 0.1rem 0.45rem;
   border-radius: var(--ares-radius);
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   font-weight: 600;
   white-space: nowrap;
 }
-.scope-pill--in  { background: rgba(34,197,94,.15); color: #16a34a; }
-.scope-pill--out { background: rgba(239,68,68,.13); color: #dc2626; }
-.scope-pill--ind { background: rgba(234,179,8,.15); color: #ca8a04; }
+.scope-pill--in  { background: rgba(34,197,94,.15); color: var(--ares-tone-green); }
+.scope-pill--out { background: rgba(239,68,68,.13); color: var(--ares-tone-red); }
+.scope-pill--ind { background: rgba(234,179,8,.15); color: var(--ares-tone-amber); }
 .scope-asset-link {
   background: none;
   border: none;
@@ -1503,9 +1507,9 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
 .scope-source-direct {
   display: inline-flex;
   align-items: center;
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 600;
-  color: var(--p-primary-300);
+  color: var(--ares-link);
   background: color-mix(in srgb, var(--p-primary-500) 12%, transparent);
   padding: 0.1rem 0.45rem;
   border-radius: var(--ares-radius);

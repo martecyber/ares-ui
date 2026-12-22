@@ -300,11 +300,11 @@ onUnmounted(() => { if (pollTimer) clearTimeout(pollTimer); });
     <div class="ares-page-header" style="margin-bottom:1rem;">
       <div style="display:flex; align-items:center; gap:0.6rem;">
         <Button icon="pi pi-arrow-left" severity="secondary" text
-          @click="router.push({ name: 'agent-pool-list' })" v-tooltip.right="'Back to pools'" />
+          @click="router.push({ name: 'agent-pool-list' })" v-tooltip.right="'Back to pools'" aria-label="Back to pools" />
         <div>
-          <h2 class="ares-page-title" style="margin:0;">
+          <h1 class="ares-page-title" style="margin:0;">
             <i class="pi pi-chart-bar" style="margin-right:0.4rem;" />{{ data?.poolName ?? '…' }}
-          </h2>
+          </h1>
           <p class="ares-page-subtitle" style="margin-top:0.2rem;">
             Last 18h · +6h forecast ·
             {{ data?.agents.length ?? 0 }} agents · {{ totalSlots }} slot{{ totalSlots !== 1 ? 's' : '' }} ·
@@ -456,8 +456,8 @@ onUnmounted(() => { if (pollTimer) clearTimeout(pollTimer); });
               <td style="font-size:0.75rem; color:var(--ares-text-muted);">{{ t.scheduledFor ? new Date(t.scheduledFor).toLocaleString() : '—' }}</td>
               <td style="font-size:0.75rem; color:var(--ares-text-muted);">{{ new Date(t.createdAt).toLocaleString() }}</td>
               <td style="display:flex; gap:0.25rem;">
-                <Button icon="pi pi-eye" severity="secondary" text size="small" v-tooltip.left="'Preview'" @click="previewTaskId = t.id; showPreview = true" />
-                <Button icon="pi pi-times" severity="danger" text size="small" :loading="cancellingId === t.id" v-tooltip.left="'Cancel'" @click="cancelTask(t)" />
+                <Button icon="pi pi-eye" severity="secondary" text size="small" v-tooltip.left="'Preview'" @click="previewTaskId = t.id; showPreview = true" aria-label="Preview" />
+                <Button icon="pi pi-times" severity="danger" text size="small" :loading="cancellingId === t.id" v-tooltip.left="'Cancel'" @click="cancelTask(t)" aria-label="Cancel" />
               </td>
             </tr>
             <tr v-if="!queueTasks.length">
@@ -467,7 +467,7 @@ onUnmounted(() => { if (pollTimer) clearTimeout(pollTimer); });
         </table>
       </div>
 
-      <AppPagination :page="queuePage" :total-pages="queueTotalPages" :total="queueTotal" @prev="queuePrevPage" @next="queueNextPage" />
+      <AppPagination :page="queuePage" :total-pages="queueTotalPages" :total="queueTotal" @prev="queuePrevPage" @next="queueNextPage" @go="queuePage = $event; loadQueue()" />
     </div>
 
     <AgentTaskPreviewDialog v-model:visible="showPreview" :task-id="previewTaskId" />
@@ -477,7 +477,7 @@ onUnmounted(() => { if (pollTimer) clearTimeout(pollTimer); });
 <style scoped>
 .col-plain {
   color: var(--ares-text-muted);
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -485,7 +485,7 @@ onUnmounted(() => { if (pollTimer) clearTimeout(pollTimer); });
 }
 .tool-chip {
   display: inline-block;
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   font-family: monospace;
   padding: 1px 6px;
   border-radius: var(--ares-radius);
@@ -523,7 +523,7 @@ onUnmounted(() => { if (pollTimer) clearTimeout(pollTimer); });
   text-overflow: ellipsis;
 }
 .timeline__axis .timeline__label {
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--ares-text-muted);
@@ -545,7 +545,7 @@ onUnmounted(() => { if (pollTimer) clearTimeout(pollTimer); });
   position: absolute;
   top: 6px;
   left: 4px;
-  font-size: 0.62rem;
+  font-size: max(var(--ares-min-text), 0.62rem);
   font-family: monospace;
   color: var(--ares-text-muted);
 }
@@ -624,7 +624,7 @@ onUnmounted(() => { if (pollTimer) clearTimeout(pollTimer); });
   display: flex;
   align-items: center;
   padding: 0 0.35rem;
-  font-size: 0.65rem;
+  font-size: max(var(--ares-min-text), 0.65rem);
   font-family: monospace;
   color: rgba(0, 0, 0, 0.7);
   transition: filter 0.12s;
@@ -681,11 +681,11 @@ onUnmounted(() => { if (pollTimer) clearTimeout(pollTimer); });
   border-radius: var(--ares-radius);
   background: color-mix(in srgb, var(--ares-warning) 16%, var(--ares-surface));
   border: 1px solid color-mix(in srgb, var(--ares-warning) 45%, transparent);
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   color: var(--ares-text-1);
   pointer-events: none;
 }
-.queue-chip i { font-size: 0.7rem; color: var(--ares-warning); }
+.queue-chip i { font-size: max(var(--ares-min-text), 0.7rem); color: var(--ares-warning); }
 .queue-chip__num {
   font-weight: 700;
   font-size: 0.82rem;
@@ -707,7 +707,7 @@ onUnmounted(() => { if (pollTimer) clearTimeout(pollTimer); });
   flex-wrap: wrap;
   gap: 0.85rem;
   padding: 0.6rem 0.8rem;
-  font-size: 0.74rem;
+  font-size: max(var(--ares-min-text), 0.74rem);
   color: var(--ares-text-2);
   border-top: 1px solid var(--ares-border);
   background: var(--ares-surface-2);
@@ -731,7 +731,7 @@ onUnmounted(() => { if (pollTimer) clearTimeout(pollTimer); });
   vertical-align: middle;
 }
 .lgd-forecast-badge {
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   padding: 0.1rem 0.4rem;
   border-radius: var(--ares-radius);
   border: 1px dashed var(--ares-border);
@@ -757,7 +757,7 @@ onUnmounted(() => { if (pollTimer) clearTimeout(pollTimer); });
   .timeline__row {
     grid-template-columns: 130px 1fr;
   }
-  .timeline__label { font-size: 0.7rem; padding: 0.2rem 0.4rem; }
-  .timeline__bar { font-size: 0.6rem; padding: 0 0.2rem; }
+  .timeline__label { font-size: max(var(--ares-min-text), 0.7rem); padding: 0.2rem 0.4rem; }
+  .timeline__bar { font-size: max(var(--ares-min-text), 0.6rem); padding: 0 0.2rem; }
 }
 </style>

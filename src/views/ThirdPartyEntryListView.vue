@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AresEmptyState from '@/components/AresEmptyState.vue';
 import { ref, onMounted } from 'vue';
 import {
   kbThirdPartyApi, KB_TP_KINDS, KB_TP_CATEGORIES,
@@ -217,13 +218,13 @@ onMounted(load);
     <!-- Header -->
     <div class="ares-page-header">
       <div>
-        <h2 class="ares-page-title">Third-Party Entries</h2>
+        <h1 class="ares-page-title">Third-Party Entries</h1>
       </div>
       <div style="display:flex; gap:0.5rem;">
         <Button icon="pi pi-sync" text size="small" severity="secondary"
           :loading="reclassifying" v-tooltip.top="'Force reclassify — re-check all assets against enabled KB entries now'"
-          @click="forceReclassify" />
-        <Button icon="pi pi-plus" text size="small" v-tooltip.top="'Add entry'" @click="openCreate" />
+          @click="forceReclassify" aria-label="Force reclassify — re-check all assets against enabled KB entries now" />
+        <Button icon="pi pi-plus" label="Add entry" @click="openCreate" />
       </div>
     </div>
 
@@ -286,11 +287,6 @@ onMounted(load);
               <i class="pi pi-spin pi-spinner" /> Loading…
             </td>
           </tr>
-          <tr v-else-if="!entries.length">
-            <td colspan="6" class="ares-table-empty">
-              No entries yet. Click "Add entry" to create one.
-            </td>
-          </tr>
           <tr v-for="entry in entries" :key="entry.id" :class="{ 'row-disabled': !entry.enabled }">
             <td><span :style="kindTagStyle(entry.kind)">{{ kindLabel(entry.kind) }}</span></td>
             <td class="mono">{{ entry.value }}</td>
@@ -301,23 +297,26 @@ onMounted(load);
                 text size="small"
                 :severity="entry.enabled ? 'success' : 'secondary'"
                 :title="entry.enabled ? 'Disable' : 'Enable'"
-                @click="toggle(entry)" />
+                @click="toggle(entry)" :aria-label="entry.enabled ? 'Disable' : 'Enable'" />
             </td>
             <td>
               <div style="display:flex; gap:0.1rem; justify-content:flex-end;">
-                <Button icon="pi pi-pencil" text size="small" title="Edit" @click="openEdit(entry)" />
+                <Button icon="pi pi-pencil" text size="small" title="Edit" @click="openEdit(entry)" aria-label="Edit" />
                 <Button icon="pi pi-trash" text size="small" severity="danger" title="Delete"
-                  @click="remove(entry)" />
+                  @click="remove(entry)" aria-label="Delete" />
               </div>
             </td>
           </tr>
         </tbody>
       </table>
+      <AresEmptyState v-if="!loading && !entries.length"
+        :message="searchQ || filterKind.length || filterCategory.length || filterEnabled.length ? 'No entries match this search.' : 'No third-party entries yet.'"
+        action-label="Add entry" @action="openCreate" />
     </div>
 
     <AppPagination :page="page" :total-pages="totalPages" :total="total"
       style="margin-top:0.75rem;"
-      @prev="page--; load()" @next="page++; load()" />
+      @prev="page--; load()" @next="page++; load()" @go="page = $event; load()" />
 
     <!-- Create / Edit dialog -->
     <div v-if="showForm" class="wl-dialog-overlay" @click.self="cancelForm">
@@ -330,12 +329,12 @@ onMounted(load);
           <div v-if="formErr" class="ares-alert ares-alert--error">{{ formErr }}</div>
 
           <div class="ares-field-row">
-            <label class="ares-field-label">Type <span style="color:var(--p-red-400);">*</span></label>
+            <label class="ares-field-label">Type <span style="color:var(--ares-tone-red);">*</span></label>
             <Select v-model="form.kind" :options="kindOptions"
               option-label="label" option-value="value" style="width:100%;" />
           </div>
           <div class="ares-field-row">
-            <label class="ares-field-label">Value <span style="color:var(--p-red-400);">*</span></label>
+            <label class="ares-field-label">Value <span style="color:var(--ares-tone-red);">*</span></label>
             <InputText v-if="editing" v-model="form.value" placeholder="e.g. *.twitter.com" style="width:100%;"
               @keydown.enter="save" />
             <template v-else>
@@ -395,7 +394,7 @@ onMounted(load);
 .wl-search-input::placeholder { color: var(--ares-text-muted); }
 .wl-search-clear {
   background: none; border: none; color: var(--ares-text-muted);
-  cursor: pointer; font-size: 0.7rem; padding: 0; line-height: 1;
+  cursor: pointer; font-size: max(var(--ares-min-text), 0.7rem); padding: 0; line-height: 1;
 }
 .wl-search-clear:hover { color: var(--ares-text); }
 
@@ -414,11 +413,11 @@ onMounted(load);
   display: inline-block;
   padding: 0.15rem 0.4rem;
   border-radius: var(--ares-radius);
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   font-weight: 600;
   text-transform: capitalize;
   background: color-mix(in srgb, var(--p-primary-color) 15%, transparent);
-  color: var(--p-primary-400);
+  color: var(--ares-link);
   border: 1px solid color-mix(in srgb, var(--p-primary-color) 30%, transparent);
 }
 
@@ -451,7 +450,7 @@ onMounted(load);
 .ares-field-row { display: flex; flex-direction: column; gap: 0.3rem; }
 .tp-hint {
   margin: 0.3rem 0 0;
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   color: var(--ares-text-muted);
 }
 </style>

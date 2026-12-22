@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AresEmptyState from '@/components/AresEmptyState.vue';
 import { ref, computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import Button from 'primevue/button';
@@ -150,9 +151,9 @@ onMounted(load);
       <div class="ares-page-header" style="align-items:flex-start; margin-bottom:1.5rem;">
         <div style="display:flex; align-items:center; gap:0.75rem;">
           <Button icon="pi pi-arrow-left" severity="secondary" text
-            @click="router.push({ name: 'kb-testing-guide-list' })" />
+            @click="router.push({ name: 'kb-testing-guide-list' })" aria-label="Back" />
           <div>
-            <h2 class="ares-page-title" style="margin:0 0 0.2rem;">{{ guide.name }}</h2>
+            <h1 class="ares-page-title" style="margin:0 0 0.2rem;">{{ guide.name }}</h1>
             <p class="ares-page-subtitle" style="margin:0; line-height:1.55;">
               <template v-if="guide.description">{{ guide.description }}</template>
               <span v-else style="font-style:italic;">No description.</span>
@@ -188,18 +189,17 @@ onMounted(load);
               <td style="color:var(--ares-text-muted); font-size:0.85rem; white-space:normal; word-break:break-word; max-width:400px;">{{ p.description || '—' }}</td>
               <td style="text-align:right; white-space:nowrap;">
                 <Button icon="pi pi-arrow-up" text size="small" severity="secondary"
-                  :disabled="i === 0" @click="move(i, -1)" />
+                  :disabled="i === 0" aria-label="Move up" @click="move(i, -1)" />
                 <Button icon="pi pi-arrow-down" text size="small" severity="secondary"
-                  :disabled="i === points.length - 1" @click="move(i, 1)" />
-                <Button icon="pi pi-pencil" text size="small" @click="openEditPoint(p)" />
-                <Button icon="pi pi-trash" text size="small" severity="danger" @click="deletePoint(p)" />
+                  :disabled="i === points.length - 1" aria-label="Move down" @click="move(i, 1)" />
+                <Button icon="pi pi-pencil" text size="small" @click="openEditPoint(p)" aria-label="Edit" />
+                <Button icon="pi pi-trash" text size="small" severity="danger" @click="deletePoint(p)" aria-label="Delete" />
               </td>
-            </tr>
-            <tr v-if="!points.length">
-              <td colspan="4" class="ares-table-empty">No points yet. Click "Add point".</td>
             </tr>
           </tbody>
         </table>
+        <AresEmptyState v-if="!points.length" message="This guide has no test points yet."
+          action-label="Add point" @action="openAddPoint" />
       </div>
     </template>
 
@@ -260,6 +260,6 @@ onMounted(load);
   color: var(--ares-text-muted); padding: 0.2rem; border-radius: var(--ares-radius);
   font-size: 0.85rem; opacity: 0; transition: opacity 0.12s, color 0.12s;
 }
-.title-edit-btn:hover { color: var(--p-primary-400); }
+.title-edit-btn:hover { color: var(--ares-link); }
 .title-input { flex: 1; min-width: 0; font-size: 1.25rem; font-weight: 600; }
 </style>

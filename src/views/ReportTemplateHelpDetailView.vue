@@ -10,13 +10,13 @@ const router = useRouter();
   <div>
     <div class="ares-page-header">
       <div>
-        <h2 class="ares-page-title"><i class="pi pi-book" style="margin-right:0.4rem;" />Template Authoring Guide</h2>
+        <h1 class="ares-page-title"><i class="pi pi-book" style="margin-right:0.4rem;" />Template Authoring Guide</h1>
         <p class="ares-page-subtitle">
           Complete reference for every variable available in Word (.docx) templates.
           The variables follow exactly the structure of the JSON exportable from each report.
         </p>
       </div>
-      <Button icon="pi pi-arrow-left" text severity="secondary" v-tooltip.top="'Back to templates'" @click="router.push({ name: 'kb-report-template-list' })" />
+      <Button icon="pi pi-arrow-left" text severity="secondary" v-tooltip.top="'Back to templates'" @click="router.push({ name: 'kb-report-template-list' })" aria-label="Back to templates" />
     </div>
 
     <div style="display:flex; flex-direction:column; gap:1.5rem; max-width:960px;">
@@ -111,7 +111,7 @@ const router = useRouter();
             <tr><td><code class="var-code">&#123;&#123;report.created_at&#125;&#125;</code></td><td>Alias of createdAt</td><td class="eg">2026-05-18T06:05:19Z</td></tr>
             <tr>
               <td><code class="var-code">&#123;&#123;report.date&#125;&#125;</code></td>
-              <td>Formatted generation date <AresBadge value="computed" severity="secondary" style="font-size:0.6rem;" /></td>
+              <td>Formatted generation date <AresBadge value="computed" severity="secondary" style="font-size:max(var(--ares-min-text), 0.6rem);" /></td>
               <td class="eg">18/05/2026</td>
             </tr>
           </tbody>
@@ -145,9 +145,9 @@ const router = useRouter();
             <tr><td><code class="var-code">&#123;&#123;projectScopeIn&#125;&#125;</code></td><td>IN-SCOPE entries only (LoopRow trigger)</td></tr>
             <tr><td><code class="var-code">&#123;&#123;projectScopeOut&#125;&#125;</code></td><td>OUT-OF-SCOPE entries only (LoopRow trigger)</td></tr>
             <tr><td><code class="var-code">&#123;&#123;project_scope_list&#125;&#125;</code></td><td>Pre-rendered bullet list (whole scope) — usable in cells</td></tr>
-            <tr><td><code class="var-code">&#123;&#123;projectScopeEmpty&#125;&#125;</code> / <code class="var-code">&#123;&#123;projectScopeNotEmpty&#125;&#125;</code></td><td>Guard booleans <AresBadge value="computed" severity="secondary" style="font-size:0.6rem;" /></td></tr>
-            <tr><td><code class="var-code">&#123;&#123;projectScopeInEmpty&#125;&#125;</code> / <code class="var-code">&#123;&#123;projectScopeInNotEmpty&#125;&#125;</code></td><td>IN-SCOPE guard booleans <AresBadge value="computed" severity="secondary" style="font-size:0.6rem;" /></td></tr>
-            <tr><td><code class="var-code">&#123;&#123;projectScopeOutEmpty&#125;&#125;</code> / <code class="var-code">&#123;&#123;projectScopeOutNotEmpty&#125;&#125;</code></td><td>OUT-OF-SCOPE guard booleans <AresBadge value="computed" severity="secondary" style="font-size:0.6rem;" /></td></tr>
+            <tr><td><code class="var-code">&#123;&#123;projectScopeEmpty&#125;&#125;</code> / <code class="var-code">&#123;&#123;projectScopeNotEmpty&#125;&#125;</code></td><td>Guard booleans <AresBadge value="computed" severity="secondary" style="font-size:max(var(--ares-min-text), 0.6rem);" /></td></tr>
+            <tr><td><code class="var-code">&#123;&#123;projectScopeInEmpty&#125;&#125;</code> / <code class="var-code">&#123;&#123;projectScopeInNotEmpty&#125;&#125;</code></td><td>IN-SCOPE guard booleans <AresBadge value="computed" severity="secondary" style="font-size:max(var(--ares-min-text), 0.6rem);" /></td></tr>
+            <tr><td><code class="var-code">&#123;&#123;projectScopeOutEmpty&#125;&#125;</code> / <code class="var-code">&#123;&#123;projectScopeOutNotEmpty&#125;&#125;</code></td><td>OUT-OF-SCOPE guard booleans <AresBadge value="computed" severity="secondary" style="font-size:max(var(--ares-min-text), 0.6rem);" /></td></tr>
           </tbody>
         </table>
         <p class="help-body">Variables inside each scope row (<code>[[kind]]</code>, etc. in LoopRow mode):</p>
@@ -196,23 +196,23 @@ const router = useRouter();
 
         <!-- counts -->
         <h4 class="help-group-title" style="margin-top:1.25rem;">
-          Counts by severity <AresBadge value="computed" severity="secondary" style="font-size:0.6rem;" />
+          Counts by priority <AresBadge value="computed" severity="secondary" style="font-size:max(var(--ares-min-text), 0.6rem);" />
         </h4>
         <table class="ares-table" style="margin-bottom:0.75rem;">
           <thead><tr><th>Variable</th><th>Value</th></tr></thead>
           <tbody>
             <tr><td><code class="var-code">&#123;&#123;findingsCount&#125;&#125;</code></td><td>Total findings in the report</td></tr>
-            <tr><td><code class="var-code">&#123;&#123;findingsCountCritical&#125;&#125;</code></td><td>Findings with CRITICAL severity</td></tr>
-            <tr><td><code class="var-code">&#123;&#123;findingsCountHigh&#125;&#125;</code></td><td>Findings with HIGH severity</td></tr>
-            <tr><td><code class="var-code">&#123;&#123;findingsCountMedium&#125;&#125;</code></td><td>Findings with MEDIUM severity</td></tr>
-            <tr><td><code class="var-code">&#123;&#123;findingsCountLow&#125;&#125;</code></td><td>Findings with LOW severity</td></tr>
-            <tr><td><code class="var-code">&#123;&#123;findingsCountInfo&#125;&#125;</code></td><td>Findings with INFO severity</td></tr>
+            <tr><td><code class="var-code">&#123;&#123;findingsCountCritical&#125;&#125;</code></td><td>Findings with priority P0</td></tr>
+            <tr><td><code class="var-code">&#123;&#123;findingsCountHigh&#125;&#125;</code></td><td>Findings with priority P1</td></tr>
+            <tr><td><code class="var-code">&#123;&#123;findingsCountMedium&#125;&#125;</code></td><td>Findings with priority P2</td></tr>
+            <tr><td><code class="var-code">&#123;&#123;findingsCountLow&#125;&#125;</code></td><td>Findings with priority P3</td></tr>
+            <tr><td><code class="var-code">&#123;&#123;findingsCountInfo&#125;&#125;</code></td><td>Findings with priority P4</td></tr>
           </tbody>
         </table>
 
         <!-- charts -->
         <h4 class="help-group-title">
-          Severity charts <AresBadge value="computed" severity="secondary" style="font-size:0.6rem;" />
+          Severity charts <AresBadge value="computed" severity="secondary" style="font-size:max(var(--ares-min-text), 0.6rem);" />
         </h4>
         <p class="help-body">
           Two charts generated automatically as PNG images: a doughnut and a bar chart,
@@ -261,7 +261,7 @@ const router = useRouter();
           <thead><tr><th>Placeholder</th><th>Description</th></tr></thead>
           <tbody>
             <tr><td><code class="var-code">&#123;&#123;team_list&#125;&#125;</code></td><td>Pre-rendered bullet list: <em>Name (role): email</em> — usable in cells</td></tr>
-            <tr><td><code class="var-code">&#123;&#123;teamEmpty&#125;&#125;</code> / <code class="var-code">&#123;&#123;teamNotEmpty&#125;&#125;</code></td><td>Guard booleans <AresBadge value="computed" severity="secondary" style="font-size:0.6rem;" /></td></tr>
+            <tr><td><code class="var-code">&#123;&#123;teamEmpty&#125;&#125;</code> / <code class="var-code">&#123;&#123;teamNotEmpty&#125;&#125;</code></td><td>Guard booleans <AresBadge value="computed" severity="secondary" style="font-size:max(var(--ares-min-text), 0.6rem);" /></td></tr>
           </tbody>
         </table>
       </section>
@@ -282,7 +282,7 @@ const router = useRouter();
             <tr><td><code class="var-code">title</code></td><td>Title</td><td class="eg">SQL Injection in login</td></tr>
             <tr>
               <td><code class="var-code">severity</code></td>
-              <td>Priority text (P0-P4 by default, or the template's custom text) <AresBadge value="computed" severity="secondary" style="font-size:0.6rem;" /></td>
+              <td>Priority text (P0-P4 by default, or the template's custom text) <AresBadge value="computed" severity="secondary" style="font-size:max(var(--ares-min-text), 0.6rem);" /></td>
               <td class="eg">P0</td>
             </tr>
             <tr>
@@ -292,12 +292,12 @@ const router = useRouter();
             </tr>
             <tr>
               <td><code class="var-code">affectedAssetsCount</code></td>
-              <td>Number of unique affected assets (deduplicated) <AresBadge value="computed" severity="secondary" style="font-size:0.6rem;" /></td>
+              <td>Number of unique affected assets (deduplicated) <AresBadge value="computed" severity="secondary" style="font-size:max(var(--ares-min-text), 0.6rem);" /></td>
               <td class="eg">3</td>
             </tr>
             <tr>
               <td><code class="var-code">affectionsCount</code></td>
-              <td>Number of occurrences (affections) of the finding <AresBadge value="computed" severity="secondary" style="font-size:0.6rem;" /></td>
+              <td>Number of occurrences (affections) of the finding <AresBadge value="computed" severity="secondary" style="font-size:max(var(--ares-min-text), 0.6rem);" /></td>
               <td class="eg">2</td>
             </tr>
           </tbody>
@@ -341,7 +341,7 @@ const router = useRouter();
             <tr><td><code class="var-code">score</code></td><td>Numeric score</td></tr>
             <tr><td><code class="var-code">isDefault</code></td><td>Boolean — whether this is the score marked as default</td></tr>
             <tr><td><code class="var-code">vector</code></td><td>Vector</td></tr>
-            <tr><td><code class="var-code">scoresEmpty</code> / <code class="var-code">scoresNotEmpty</code></td><td>Guard booleans <AresBadge value="computed" severity="secondary" style="font-size:0.6rem;" /></td></tr>
+            <tr><td><code class="var-code">scoresEmpty</code> / <code class="var-code">scoresNotEmpty</code></td><td>Guard booleans <AresBadge value="computed" severity="secondary" style="font-size:max(var(--ares-min-text), 0.6rem);" /></td></tr>
           </tbody>
         </table>
 
@@ -397,15 +397,15 @@ const router = useRouter();
             <tr><td><code class="var-code">status</code></td><td>Occurrence status</td><td class="eg">open</td></tr>
             <tr>
               <td><code class="var-code">affectedCount</code></td>
-              <td>Number of assets affected in this occurrence <AresBadge value="computed" severity="secondary" style="font-size:0.6rem;" /></td>
+              <td>Number of assets affected in this occurrence <AresBadge value="computed" severity="secondary" style="font-size:max(var(--ares-min-text), 0.6rem);" /></td>
               <td class="eg">2</td>
             </tr>
             <tr>
               <td><code class="var-code">stillAffectedCount</code></td>
-              <td>Number of assets not yet resolved <AresBadge value="computed" severity="secondary" style="font-size:0.6rem;" /></td>
+              <td>Number of assets not yet resolved <AresBadge value="computed" severity="secondary" style="font-size:max(var(--ares-min-text), 0.6rem);" /></td>
               <td class="eg">1</td>
             </tr>
-            <tr><td><code class="var-code">affectionsEmpty</code> / <code class="var-code">affectionsNotEmpty</code></td><td>Guard booleans for the parent array <AresBadge value="computed" severity="secondary" style="font-size:0.6rem;" /></td><td class="eg">—</td></tr>
+            <tr><td><code class="var-code">affectionsEmpty</code> / <code class="var-code">affectionsNotEmpty</code></td><td>Guard booleans for the parent array <AresBadge value="computed" severity="secondary" style="font-size:max(var(--ares-min-text), 0.6rem);" /></td><td class="eg">—</td></tr>
           </tbody>
         </table>
 
@@ -423,7 +423,7 @@ const router = useRouter();
             <tr><td><code class="var-code">type</code></td><td>Asset type</td><td class="eg">host</td></tr>
             <tr><td><code class="var-code">identifier</code></td><td>Identifier</td><td class="eg">192.168.68.20</td></tr>
             <tr><td><code class="var-code">status</code></td><td>Asset status in this occurrence</td><td class="eg">resolved</td></tr>
-            <tr><td><code class="var-code">affectsEmpty</code> / <code class="var-code">affectsNotEmpty</code></td><td>Guard booleans <AresBadge value="computed" severity="secondary" style="font-size:0.6rem;" /></td><td class="eg">—</td></tr>
+            <tr><td><code class="var-code">affectsEmpty</code> / <code class="var-code">affectsNotEmpty</code></td><td>Guard booleans <AresBadge value="computed" severity="secondary" style="font-size:max(var(--ares-min-text), 0.6rem);" /></td><td class="eg">—</td></tr>
           </tbody>
         </table>
 
@@ -441,7 +441,7 @@ const router = useRouter();
             <tr><td><code class="var-code">type</code></td><td>Asset type</td><td class="eg">host</td></tr>
             <tr><td><code class="var-code">identifier</code></td><td>Identifier</td><td class="eg">192.168.68.20</td></tr>
             <tr><td><code class="var-code">observedAt</code></td><td>First detected date (ISO)</td><td class="eg">2026-05-09T23:05:02Z</td></tr>
-            <tr><td><code class="var-code">detectedAtEmpty</code> / <code class="var-code">detectedAtNotEmpty</code></td><td>Guard booleans <AresBadge value="computed" severity="secondary" style="font-size:0.6rem;" /></td><td class="eg">—</td></tr>
+            <tr><td><code class="var-code">detectedAtEmpty</code> / <code class="var-code">detectedAtNotEmpty</code></td><td>Guard booleans <AresBadge value="computed" severity="secondary" style="font-size:max(var(--ares-min-text), 0.6rem);" /></td><td class="eg">—</td></tr>
           </tbody>
         </table>
 
@@ -454,7 +454,7 @@ const router = useRouter();
         <table class="ares-table">
           <thead><tr><th>Variable</th><th>Description</th></tr></thead>
           <tbody>
-            <tr><td><code class="var-code">affectedAssetsEmpty</code> / <code class="var-code">affectedAssetsNotEmpty</code></td><td>Guard booleans <AresBadge value="computed" severity="secondary" style="font-size:0.6rem;" /></td></tr>
+            <tr><td><code class="var-code">affectedAssetsEmpty</code> / <code class="var-code">affectedAssetsNotEmpty</code></td><td>Guard booleans <AresBadge value="computed" severity="secondary" style="font-size:max(var(--ares-min-text), 0.6rem);" /></td></tr>
           </tbody>
         </table>
       </section>
@@ -482,27 +482,27 @@ const router = useRouter();
           <tbody>
             <tr><td><code class="var-code">id</code></td><td>Detection ID</td><td class="eg">1204</td></tr>
             <tr><td><code class="var-code">title</code></td><td>Title</td><td class="eg">Outdated jQuery version</td></tr>
-            <tr><td><code class="var-code">severity</code></td><td>Severity (uppercase)</td><td class="eg">HIGH</td></tr>
+            <tr><td><code class="var-code">severity</code></td><td>Priority as a level name (uppercase)</td><td class="eg">HIGH</td></tr>
             <tr><td><code class="var-code">status</code></td><td>Status code</td><td class="eg">affected</td></tr>
             <tr><td><code class="var-code">sourceType</code></td><td>Tool/integration that reported it</td><td class="eg">nuclei</td></tr>
             <tr><td><code class="var-code">occurrenceCount</code></td><td>Times re-seen across imports</td><td class="eg">4</td></tr>
             <tr><td><code class="var-code">firstSeen</code></td><td>First recorded date (ISO)</td><td class="eg">2026-06-02T09:12:04Z</td></tr>
             <tr><td><code class="var-code">lastSeen</code></td><td>Most recent sighting (ISO)</td><td class="eg">2026-07-14T11:40:00Z</td></tr>
             <tr><td><code class="var-code">asset.type</code> / <code class="var-code">asset.identifier</code></td><td>Asset the detection is on</td><td class="eg">host / 192.168.1.10</td></tr>
-            <tr><td><code class="var-code">detectionsEmpty</code> / <code class="var-code">detectionsNotEmpty</code></td><td>Guard booleans <AresBadge value="computed" severity="secondary" style="font-size:0.6rem;" /></td><td class="eg">—</td></tr>
+            <tr><td><code class="var-code">detectionsEmpty</code> / <code class="var-code">detectionsNotEmpty</code></td><td>Guard booleans <AresBadge value="computed" severity="secondary" style="font-size:max(var(--ares-min-text), 0.6rem);" /></td><td class="eg">—</td></tr>
           </tbody>
         </table>
 
-        <h4 class="help-group-title">Counts by severity <AresBadge value="computed" severity="secondary" style="font-size:0.6rem;" /></h4>
+        <h4 class="help-group-title">Counts by priority <AresBadge value="computed" severity="secondary" style="font-size:max(var(--ares-min-text), 0.6rem);" /></h4>
         <table class="ares-table">
           <thead><tr><th>Variable</th><th>Value</th></tr></thead>
           <tbody>
             <tr><td><code class="var-code">&#123;&#123;detectionsCount&#125;&#125;</code></td><td>Total detections in scope</td></tr>
-            <tr><td><code class="var-code">&#123;&#123;detectionsCountCritical&#125;&#125;</code></td><td>Detections with CRITICAL severity</td></tr>
-            <tr><td><code class="var-code">&#123;&#123;detectionsCountHigh&#125;&#125;</code></td><td>Detections with HIGH severity</td></tr>
-            <tr><td><code class="var-code">&#123;&#123;detectionsCountMedium&#125;&#125;</code></td><td>Detections with MEDIUM severity</td></tr>
-            <tr><td><code class="var-code">&#123;&#123;detectionsCountLow&#125;&#125;</code></td><td>Detections with LOW severity</td></tr>
-            <tr><td><code class="var-code">&#123;&#123;detectionsCountInfo&#125;&#125;</code></td><td>Detections with INFO severity</td></tr>
+            <tr><td><code class="var-code">&#123;&#123;detectionsCountCritical&#125;&#125;</code></td><td>Detections with priority P0</td></tr>
+            <tr><td><code class="var-code">&#123;&#123;detectionsCountHigh&#125;&#125;</code></td><td>Detections with priority P1</td></tr>
+            <tr><td><code class="var-code">&#123;&#123;detectionsCountMedium&#125;&#125;</code></td><td>Detections with priority P2</td></tr>
+            <tr><td><code class="var-code">&#123;&#123;detectionsCountLow&#125;&#125;</code></td><td>Detections with priority P3</td></tr>
+            <tr><td><code class="var-code">&#123;&#123;detectionsCountInfo&#125;&#125;</code></td><td>Detections with priority P4</td></tr>
           </tbody>
         </table>
       </section>
@@ -528,7 +528,7 @@ const router = useRouter();
         <table class="ares-table">
           <thead><tr><th>Variable</th><th>Description</th></tr></thead>
           <tbody>
-            <tr><td><code class="var-code">detectionsByIterationEmpty</code> / <code class="var-code">detectionsByIterationNotEmpty</code></td><td>Guard booleans <AresBadge value="computed" severity="secondary" style="font-size:0.6rem;" /></td></tr>
+            <tr><td><code class="var-code">detectionsByIterationEmpty</code> / <code class="var-code">detectionsByIterationNotEmpty</code></td><td>Guard booleans <AresBadge value="computed" severity="secondary" style="font-size:max(var(--ares-min-text), 0.6rem);" /></td></tr>
           </tbody>
         </table>
       </section>
@@ -575,13 +575,13 @@ const router = useRouter();
             Don't use both tags for the same field; <code>_doc</code> already includes the text.
           </li>
           <li>
-            <strong>Severity charts:</strong> use <code>&#123;&#123;@chartPie&#125;&#125;</code> or <code>&#123;&#123;@chartBar&#125;&#125;</code>
+            <strong>Priority charts:</strong> use <code>&#123;&#123;@chartPie&#125;&#125;</code> or <code>&#123;&#123;@chartBar&#125;&#125;</code>
             in their own paragraph. They're pre-generated images — you don't need any report field.
             You can also put <code>&#123;&#123;chart:pie&#125;&#125;</code> / <code>&#123;&#123;chart:bar&#125;&#125;</code> inside a text field's content
             and then use <code>&#123;&#123;@fields.slug_doc&#125;&#125;</code> in the template.
           </li>
           <li>
-            <strong>severity is the configured priority text</strong> (by default <code>P0</code>, <code>P1</code>… — or the level's
+            <strong><code>severity</code> holds the configured priority text</strong> (by default <code>P0</code>, <code>P1</code>… — or the level's
             custom text if you've configured one in "Priority colors") — use it as-is or apply formatting in Word.
           </li>
           <li>
@@ -593,7 +593,7 @@ const router = useRouter();
             as a conditional block with <code>&#123;&#123;?teamEmpty&#125;&#125;</code>. Use them to show alternative text when an array is empty.
           </li>
           <li>
-            <strong>Computed variables</strong> <AresBadge value="computed" severity="secondary" style="font-size:0.65rem;" /> — are additions on top of the JSON:
+            <strong>Computed variables</strong> <AresBadge value="computed" severity="secondary" style="font-size:max(var(--ares-min-text), 0.65rem);" /> — are additions on top of the JSON:
             <code>report.date</code>, <code>findingsCount*</code>, <code>detectionsCount*</code>, <code>affectedAssetsCount</code>, <code>affectionsCount</code>,
             <code>affectedCount</code>, <code>stillAffectedCount</code>, <code>*Empty</code>/<code>*NotEmpty</code>.
           </li>
@@ -651,7 +651,7 @@ const router = useRouter();
 }
 
 .help-example-label {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 600;
   color: var(--ares-text-muted);
   margin-bottom: 0.3rem;

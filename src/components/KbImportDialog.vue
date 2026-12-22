@@ -143,7 +143,7 @@ async function submit() {
 }
 .file-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .file-size {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   color: var(--ares-text-muted);
   white-space: nowrap;
   flex-shrink: 0;
@@ -158,5 +158,5 @@ async function submit() {
   line-height: 1;
   flex-shrink: 0;
 }
-.file-remove:hover { color: var(--p-red-400); }
+.file-remove:hover { color: var(--ares-tone-red); }
 </style>

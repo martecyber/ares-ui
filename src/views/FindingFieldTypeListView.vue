@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AresErrorState from '@/components/AresErrorState.vue';
+import { toLoadError, type LoadError } from '@/utils/loadError';
 import { onMounted, ref } from 'vue';
 import Button from 'primevue/button';
 import AresBadge from '@/components/AresBadge.vue';
@@ -14,6 +16,7 @@ import { findingFieldTypesApi, type FindingFieldType } from '@/api/finding-field
 const toast = useToast();
 const items = ref<FindingFieldType[]>([]);
 const loading = ref(true);
+const loadError = ref<LoadError | null>(null);
 
 // ── Create dialog ──────────────────────────────────────────────────────────
 const showCreate = ref(false);
@@ -43,8 +46,11 @@ const deleting = ref(false);
 
 async function load() {
   loading.value = true;
+  loadError.value = null;
   try {
     items.value = await findingFieldTypesApi.list();
+  } catch (e) {
+    loadError.value = toLoadError(e);
   } finally {
     loading.value = false;
   }
@@ -150,13 +156,14 @@ onMounted(load);
     <!-- Header -->
     <div class="ares-page-header" style="margin-bottom:1.5rem;">
       <div>
-        <h2 class="ares-page-title">Finding field types</h2>
+        <h1 class="ares-page-title">Finding field types</h1>
         <p class="ares-page-subtitle">Configure which fields are available on findings. System fields are mandatory and cannot be removed.</p>
       </div>
-      <Button icon="pi pi-plus" text size="small" v-tooltip.top="'New field type'" @click="openCreate" />
+      <Button icon="pi pi-plus" label="New field type" @click="openCreate" />
     </div>
 
     <div v-if="loading" style="color:var(--ares-text-muted);">Loading…</div>
+    <AresErrorState v-else-if="loadError" :error="loadError" what="field types" @retry="load" />
     <div v-else class="ares-card" style="padding:0;">
       <table class="ares-table">
         <thead>
@@ -193,15 +200,14 @@ onMounted(load);
             </td>
             <td>
               <div style="display:flex; gap:0.25rem; justify-content:flex-end;">
-                <Button icon="pi pi-pencil" severity="secondary" text size="small" @click="openEdit(item)" />
+                <Button icon="pi pi-pencil" severity="secondary" text size="small" @click="openEdit(item)" aria-label="Edit" />
                 <Button
                   icon="pi pi-trash"
                   severity="danger"
                   text
                   size="small"
                   :disabled="item.isSystem"
-                  @click="openDelete(item)"
-                />
+                  @click="openDelete(item)" aria-label="Delete" />
               </div>
             </td>
           </tr>
@@ -233,7 +239,7 @@ onMounted(load);
             placeholder="e.g. proof_of_concept"
             :invalid="!!createForm.name && !SLUG_RE.test(createForm.name)"
           />
-          <small v-if="createForm.name && !SLUG_RE.test(createForm.name)" style="color:var(--p-red-400);">Only lowercase letters, digits and underscores allowed.</small>
+          <small v-if="createForm.name && !SLUG_RE.test(createForm.name)" style="color:var(--ares-tone-red);">Only lowercase letters, digits and underscores allowed.</small>
         </div>
         <div>
           <label class="dlg-label">Description</label>

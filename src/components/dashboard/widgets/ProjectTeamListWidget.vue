@@ -90,11 +90,11 @@ function goToTeam() {
 .avatar { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
 .avatar-fallback {
   width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
-  background: var(--ares-surface-2); color: var(--ares-text-muted); font-size: 0.65rem; font-weight: 600;
+  background: var(--ares-surface-2); color: var(--ares-text-muted); font-size: max(var(--ares-min-text), 0.65rem); font-weight: 600;
   display: flex; align-items: center; justify-content: center;
 }
 .team-row-info { display: flex; flex-direction: column; min-width: 0; }
 .team-row-name { font-size: 0.82rem; color: var(--ares-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lead-star { margin-left: 0.3rem; font-size: 0.68rem; color: var(--ares-accent); }
-.team-row-role { font-size: 0.72rem; color: var(--ares-text-muted); }
+.lead-star { margin-left: 0.3rem; font-size: max(var(--ares-min-text), 0.68rem); color: var(--ares-accent); }
+.team-row-role { font-size: max(var(--ares-min-text), 0.72rem); color: var(--ares-text-muted); }
 </style>

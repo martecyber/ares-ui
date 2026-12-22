@@ -50,7 +50,7 @@ onMounted(async () => {
 .project-identity-strip { height: 100%; display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
 .project-identity-strip__logo {
   flex-shrink: 0; width: 48px; height: 48px; border-radius: var(--ares-radius);
-  background: var(--p-surface-700); display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: var(--ares-surface-2); display: flex; align-items: center; justify-content: center; overflow: hidden;
 }
 .project-identity-strip__logo img { width: 100%; height: 100%; object-fit: contain; }
 .project-identity-strip__logo .pi { font-size: 1.3rem; color: var(--ares-text-muted); }
@@ -59,6 +59,6 @@ onMounted(async () => {
 .project-identity-strip__code { font-size: 0.75rem; color: var(--ares-text-muted); }
 .project-identity-strip__fields { display: flex; gap: 1.25rem; flex-wrap: wrap; }
 .project-identity-strip__field { display: flex; flex-direction: column; gap: 0.1rem; }
-.project-identity-strip__label { font-size: 0.65rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ares-text-muted); }
+.project-identity-strip__label { font-size: max(var(--ares-min-text), 0.65rem); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ares-text-muted); }
 .project-identity-strip__value { font-size: 0.85rem; color: var(--ares-text); }
 </style>

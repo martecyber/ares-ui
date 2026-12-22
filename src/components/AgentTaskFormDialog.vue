@@ -814,7 +814,7 @@ const submitIcon = computed(() => {
             @change="applyTemplate(templateId)" />
           <Button v-if="templateId" icon="pi pi-times" text severity="secondary"
             size="small" v-tooltip="'Clear template selection'"
-            @click="templateId = null" />
+            @click="templateId = null" aria-label="Clear template selection" />
         </div>
       </div>
 
@@ -986,9 +986,9 @@ example.com"
         </div>
 
         <div v-if="(targetsSource === 'scope_entries' && scopeSubMode === 'all') || (targetsSource === 'project_assets' && assetSubMode === 'all')" class="preview-strip">
-          <i class="pi pi-eye" style="font-size:0.72rem;" />
+          <i class="pi pi-eye" style="font-size:max(var(--ares-min-text), 0.72rem);" />
           <span v-if="previewing">Resolving…</span>
-          <span v-else-if="previewError" style="color: var(--p-red-400);">{{ previewError }}</span>
+          <span v-else-if="previewError" style="color: var(--ares-tone-red);">{{ previewError }}</span>
           <span v-else-if="previewCount === null">—</span>
           <span v-else>
             <strong>{{ keptItems.length }}</strong>
@@ -1034,7 +1034,7 @@ example.com"
           />
           <button v-if="batchSize" type="button" class="preset-btn" @click="batchSize = null">Clear</button>
         </div>
-        <div style="font-size:0.72rem; color:var(--ares-text-muted); margin-top:0.3rem;">
+        <div style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin-top:0.3rem;">
           <span v-if="!batchSize">All targets run in a single task.</span>
           <span v-else>
             Targets will be split into batches of up to {{ batchSize }}.
@@ -1067,7 +1067,7 @@ example.com"
             No timeout
           </label>
         </div>
-        <div style="font-size:0.72rem; color:var(--ares-text-muted); margin-top:0.3rem;">
+        <div style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin-top:0.3rem;">
           <span v-if="timeoutMinutes === null">The task can run indefinitely.</span>
           <span v-else>Auto-cancelled if still running after {{ timeoutMinutes }} minute(s).</span>
         </div>
@@ -1089,7 +1089,7 @@ example.com"
           />
           <button v-if="maxTargetsPerRun" type="button" class="preset-btn" @click="maxTargetsPerRun = null">Clear</button>
         </div>
-        <div style="font-size:0.72rem; color:var(--ares-text-muted); margin-top:0.3rem;">
+        <div style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin-top:0.3rem;">
           <span v-if="!maxTargetsPerRun">All resolved targets are included every run.</span>
           <span v-else>
             Each run samples {{ maxTargetsPerRun }} random targets from the uncovered subset.
@@ -1101,7 +1101,7 @@ example.com"
       <div>
         <label class="ares-field-label">NAC profile <span style="opacity:0.6;">(optional)</span></label>
         <InputText v-model="nacProfile" placeholder="corp-laptops" style="width:100%;" />
-        <div style="font-size:0.72rem; color:var(--ares-text-muted); margin-top:0.3rem;">
+        <div style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin-top:0.3rem;">
           Source IP is detected by the agent at runtime — private interface for internal
           targets, public NAT'd IP for Internet targets.
         </div>
@@ -1113,7 +1113,7 @@ example.com"
         <DatePicker v-model="scheduledForDate" show-time hour-format="24"
           :first-day-of-week="1" date-format="yy-mm-dd" placeholder="yyyy-mm-dd hh:mm"
           :min-date="new Date()" class="w-full" />
-        <div style="font-size:0.72rem; color:var(--ares-text-muted); margin-top:0.3rem;">
+        <div style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin-top:0.3rem;">
           Task stays in <code>pending</code> until this moment, then a pool member picks it up.
         </div>
       </div>
@@ -1133,7 +1133,7 @@ example.com"
           <DatePicker v-model="startAtDate" show-time hour-format="24"
             :first-day-of-week="1" date-format="yy-mm-dd" placeholder="yyyy-mm-dd hh:mm"
             show-button-bar class="w-full" />
-          <div style="font-size:0.72rem; color:var(--ares-text-muted); margin-top:0.3rem;">
+          <div style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin-top:0.3rem;">
             Schedule lies dormant until this moment, then the first cron fire happens.
             Leave empty to start firing from the next matching slot.
           </div>
@@ -1224,9 +1224,9 @@ example.com"
   background: color-mix(in srgb, var(--p-primary-color) 18%, var(--ares-surface-2));
   color: var(--ares-text-1);
 }
-.mode-tab i { font-size: 0.95rem; margin-top: 0.1rem; color: var(--p-primary-400); }
+.mode-tab i { font-size: 0.95rem; margin-top: 0.1rem; color: var(--ares-link); }
 .mode-tab__title { font-size: 0.83rem; font-weight: 600; }
-.mode-tab__hint  { font-size: 0.7rem; color: var(--ares-text-muted); line-height: 1.25; margin-top: 0.15rem; }
+.mode-tab__hint  { font-size: max(var(--ares-min-text), 0.7rem); color: var(--ares-text-muted); line-height: 1.25; margin-top: 0.15rem; }
 
 .src-tabs {
   display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.55rem;
@@ -1295,18 +1295,18 @@ example.com"
 }
 .resolved-row__btn:hover {
   border-color: var(--ares-border);
-  color: var(--p-red-400);
+  color: var(--ares-tone-red);
 }
 .resolved-row--excluded .resolved-row__val {
   text-decoration: line-through;
   color: var(--ares-text-muted);
   opacity: 0.55;
 }
-.resolved-row--excluded .resolved-row__btn { color: var(--p-green-400); }
-.resolved-row--excluded .resolved-row__btn:hover { color: var(--p-green-300); border-color: var(--ares-border); }
+.resolved-row--excluded .resolved-row__btn { color: var(--ares-tone-green); }
+.resolved-row--excluded .resolved-row__btn:hover { color: var(--ares-tone-green); border-color: var(--ares-border); }
 .resolved-list__footer {
   padding: 0.35rem 0.55rem;
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   color: var(--ares-text-muted);
   background: var(--ares-surface-2);
 }
@@ -1316,7 +1316,7 @@ example.com"
   border-radius: var(--ares-radius);
   background: var(--ares-surface-2);
   color: var(--ares-text-2);
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   cursor: pointer;
 }
 .preset-btn:hover { background: var(--ares-surface-raised); }
@@ -1372,7 +1372,7 @@ example.com"
 .pick-row--checked { background: color-mix(in srgb, var(--p-primary-color) 14%, transparent); }
 .pick-val { font-family: monospace; flex: 1; color: var(--ares-text-1); word-break: break-all; }
 .pick-badge {
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   padding: 0.1rem 0.35rem;
   border-radius: var(--ares-radius);
   background: var(--ares-surface-2);
@@ -1382,5 +1382,5 @@ example.com"
   flex-shrink: 0;
 }
 .pick-empty { padding: 0.6rem; font-size: 0.78rem; color: var(--ares-text-muted); text-align: center; }
-.pick-summary { font-size: 0.72rem; color: var(--ares-text-muted); margin-top: 0.3rem; }
+.pick-summary { font-size: max(var(--ares-min-text), 0.72rem); color: var(--ares-text-muted); margin-top: 0.3rem; }
 </style>

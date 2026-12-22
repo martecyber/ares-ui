@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AresErrorState from '@/components/AresErrorState.vue';
+import { toLoadError, type LoadError } from '@/utils/loadError';
 import { byId } from '@/api/entity-refs';
 import { projectRef, projectIdFromRef } from '@/api/project-refs';
 import { orgIdFromSlug, orgSlug } from '@/api/org-refs';
@@ -33,11 +35,13 @@ const activeTab = computed({
 const activeBoards = ref<ResearchBoardSummary[]>([]);
 const archivedBoards = ref<ResearchBoardSummary[]>([]);
 const loading = ref(true);
+const loadError = ref<LoadError | null>(null);
 
 const showCreate = ref(false);
 
 async function load() {
   loading.value = true;
+  loadError.value = null;
   try {
     const [active, archived] = await Promise.all([
       researchBoardsApi.list(projectId.value, false),
@@ -45,6 +49,8 @@ async function load() {
     ]);
     activeBoards.value = active;
     archivedBoards.value = archived;
+  } catch (e) {
+    loadError.value = toLoadError(e);
   } finally {
     loading.value = false;
   }
@@ -74,7 +80,7 @@ function onAvatarError(userId: number) { failedAvatars.value = new Set([...faile
   <div>
     <div class="ares-page-header" style="margin-bottom:1.5rem;">
       <div>
-        <h2 class="ares-page-title">Research</h2>
+        <h1 class="ares-page-title">Research</h1>
         <p class="ares-page-subtitle">Investigate detections and correlate evidence before deciding whether assets are affected.</p>
       </div>
       <Button label="New board" icon="pi pi-plus" size="small" @click="showCreate = true" />
@@ -88,6 +94,7 @@ function onAvatarError(userId: number) { failedAvatars.value = new Set([...faile
       <TabPanels>
         <TabPanel value="active">
           <AresLoadingState v-if="loading" />
+          <AresErrorState v-else-if="loadError" :error="loadError" what="research boards" @retry="load" />
           <template v-else>
             <div v-if="!activeBoards.length" class="rb-empty">
               No active Research Boards. Create one to start investigating a group of detections.
@@ -114,6 +121,7 @@ function onAvatarError(userId: number) { failedAvatars.value = new Set([...faile
 
         <TabPanel value="archived">
           <AresLoadingState v-if="loading" />
+          <AresErrorState v-else-if="loadError" :error="loadError" what="research boards" @retry="load" />
           <template v-else>
             <div v-if="!archivedBoards.length" class="rb-empty">No archived Research Boards yet.</div>
             <div v-else class="rb-list">
@@ -131,7 +139,7 @@ function onAvatarError(userId: number) { failedAvatars.value = new Set([...faile
                   role="link" tabindex="0"
                   @click="goToFinding(b.resultFindingId, $event)"
                   @keydown.enter="goToFinding(b.resultFindingId, $event)"
-                >View finding <i class="pi pi-arrow-up-right" style="font-size:0.65rem;" /></span>
+                >View finding <i class="pi pi-arrow-up-right" style="font-size:max(var(--ares-min-text), 0.65rem);" /></span>
                 <AresBadge
                   v-if="b.verdict"
                   :value="b.verdict === 'affected' ? 'Affected' : 'Not affected'"
@@ -180,7 +188,7 @@ function onAvatarError(userId: number) { failedAvatars.value = new Set([...faile
   width: 26px; height: 26px; border-radius: 50%;
   background: var(--ares-accent-bg); color: #fff;
   display: flex; align-items: center; justify-content: center;
-  font-size: 0.64rem; font-weight: 700;
+  font-size: max(var(--ares-min-text), 0.64rem); font-weight: 700;
   border: 2px solid var(--ares-surface);
   margin-left: -8px;
   overflow: hidden;

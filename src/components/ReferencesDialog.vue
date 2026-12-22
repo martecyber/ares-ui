@@ -422,13 +422,13 @@ function cweUsageTag(usage: string): BadgeSeverity {
                 <div style="display:flex; align-items:center; gap:0.5rem; flex:1; min-width:0;">
                   <span class="entry-code">{{ entry.code }}</span>
                   <span class="entry-name">{{ entry.name }}</span>
-                  <i v-if="isSelected(entry.code, 'CWE')" class="pi pi-check" style="color:var(--p-primary-500); font-size:0.75rem; flex-shrink:0;" />
+                  <i v-if="isSelected(entry.code, 'CWE')" class="pi pi-check" style="color:var(--ares-link); font-size:0.75rem; flex-shrink:0;" />
                 </div>
                 <AresBadge
                   v-if="entry.vulnerabilityMapping?.usage && entry.vulnerabilityMapping.usage !== 'Allowed'"
                   :value="entry.vulnerabilityMapping.usage"
                   :severity="cweUsageTag(entry.vulnerabilityMapping.usage)"
-                  style="font-size:0.62rem; flex-shrink:0;"
+                  style="font-size:max(var(--ares-min-text), 0.62rem); flex-shrink:0;"
                 />
               </div>
             </div>
@@ -454,7 +454,7 @@ function cweUsageTag(usage: string): BadgeSeverity {
                 <AresBadge
                   :value="'Mapping: ' + cwePreview.vulnerabilityMapping.usage"
                   :severity="cweUsageTag(cwePreview.vulnerabilityMapping.usage)"
-                  style="font-size:0.72rem;"
+                  style="font-size:max(var(--ares-min-text), 0.72rem);"
                 />
               </div>
               <div v-if="cwePreview.abstraction" class="preview-meta">{{ cwePreview.abstraction }} · {{ cwePreview.type ?? '' }}</div>
@@ -494,7 +494,7 @@ function cweUsageTag(usage: string): BadgeSeverity {
               >
                 <span class="entry-code">{{ entry.capecId }}</span>
                 <span class="entry-name">{{ entry.name }}</span>
-                <i v-if="isSelected(entry.capecId, 'CAPEC')" class="pi pi-check" style="color:var(--p-primary-500); font-size:0.75rem; margin-left:auto; flex-shrink:0;" />
+                <i v-if="isSelected(entry.capecId, 'CAPEC')" class="pi pi-check" style="color:var(--ares-link); font-size:0.75rem; margin-left:auto; flex-shrink:0;" />
               </div>
             </div>
           </div>
@@ -566,7 +566,7 @@ function cweUsageTag(usage: string): BadgeSeverity {
               >
                 <span class="entry-code">{{ entry.attackId }}</span>
                 <span class="entry-name">{{ entry.name }}</span>
-                <i v-if="isSelected(entry.attackId, 'ATT&CK')" class="pi pi-check" style="color:var(--p-primary-500); font-size:0.75rem; margin-left:auto; flex-shrink:0;" />
+                <i v-if="isSelected(entry.attackId, 'ATT&CK')" class="pi pi-check" style="color:var(--ares-link); font-size:0.75rem; margin-left:auto; flex-shrink:0;" />
               </div>
             </div>
           </div>
@@ -624,7 +624,7 @@ function cweUsageTag(usage: string): BadgeSeverity {
                 >
                   <span class="entry-code">{{ entry.owaspId }}:{{ entry.year }}</span>
                   <span class="entry-name">{{ entry.name }}</span>
-                  <i v-if="isSelected(`${entry.owaspId}:${entry.year}`, 'OWASP')" class="pi pi-check" style="color:var(--p-primary-500); font-size:0.75rem; margin-left:auto; flex-shrink:0;" />
+                  <i v-if="isSelected(`${entry.owaspId}:${entry.year}`, 'OWASP')" class="pi pi-check" style="color:var(--ares-link); font-size:0.75rem; margin-left:auto; flex-shrink:0;" />
                 </div>
               </template>
             </div>
@@ -687,7 +687,7 @@ function cweUsageTag(usage: string): BadgeSeverity {
                   <KevBadge :status="cveVulncheckKevStatus.get(entry.cveId)" source="vulncheck" />
                   <ExploitBadge :cve-id="entry.cveId" :count="cveExploitCount.get(entry.cveId)" />
                 </span>
-                <i v-if="isSelected(entry.cveId, 'CVE')" class="pi pi-check" style="color:var(--p-primary-500); font-size:0.75rem; flex-shrink:0;" />
+                <i v-if="isSelected(entry.cveId, 'CVE')" class="pi pi-check" style="color:var(--ares-link); font-size:0.75rem; flex-shrink:0;" />
               </div>
             </div>
           </div>
@@ -718,7 +718,7 @@ function cweUsageTag(usage: string): BadgeSeverity {
               </div>
               <div v-if="cvePreview.cvssScore != null" class="preview-meta">
                 CVSS {{ cvePreview.cvssVersion }} · Score {{ cvePreview.cvssScore.toFixed(1) }}
-                <span v-if="cvePreview.cvssVector" style="font-family:monospace; font-size:0.68rem; margin-left:0.4rem; color:var(--ares-text-muted);">{{ cvePreview.cvssVector }}</span>
+                <span v-if="cvePreview.cvssVector" style="font-family:monospace; font-size:max(var(--ares-min-text), 0.68rem); margin-left:0.4rem; color:var(--ares-text-muted);">{{ cvePreview.cvssVector }}</span>
               </div>
               <div v-if="cvePreview.description" class="preview-desc">{{ truncate(cvePreview.description, 400) }}</div>
               <div v-if="cvePreview.cwes?.length" class="preview-section">
@@ -813,13 +813,13 @@ function cweUsageTag(usage: string): BadgeSeverity {
   color: var(--ares-text-muted) !important;
 }
 :deep(.p-tab[data-p-active="true"]) {
-  color: var(--p-primary-400) !important;
+  color: var(--ares-link) !important;
 }
 
 /* ── OWASP year group header ───────────────────────────────────────────────── */
 .owasp-year-header {
   padding: 0.4rem 0.75rem 0.2rem;
-  font-size: 0.65rem;
+  font-size: max(var(--ares-min-text), 0.65rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.07em;
@@ -841,7 +841,7 @@ function cweUsageTag(usage: string): BadgeSeverity {
   padding: 0.5rem 0.75rem;
 }
 .chips-label {
-  font-size: 0.7rem;
+  font-size: max(var(--ares-min-text), 0.7rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -860,7 +860,7 @@ function cweUsageTag(usage: string): BadgeSeverity {
   font-size: 0.78rem;
 }
 .ref-chip-cat {
-  font-size: 0.62rem;
+  font-size: max(var(--ares-min-text), 0.62rem);
   font-weight: 700;
   background: var(--p-primary-500);
   color: #fff;
@@ -877,7 +877,7 @@ function cweUsageTag(usage: string): BadgeSeverity {
   line-height: 1;
   padding: 0;
 }
-.ref-chip-x:hover { color: #ef4444; }
+.ref-chip-x:hover { color: var(--ares-tone-red); }
 
 /* ── Tab layout ────────────────────────────────────────────────────────────── */
 .tab-body {
@@ -931,9 +931,9 @@ function cweUsageTag(usage: string): BadgeSeverity {
 
 .entry-code {
   font-family: monospace;
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 700;
-  color: var(--p-primary-400);
+  color: var(--ares-link);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -972,7 +972,7 @@ function cweUsageTag(usage: string): BadgeSeverity {
   font-family: monospace;
   font-size: 0.85rem;
   font-weight: 800;
-  color: var(--p-primary-400);
+  color: var(--ares-link);
 }
 .preview-name {
   font-size: 0.9rem;
@@ -982,7 +982,7 @@ function cweUsageTag(usage: string): BadgeSeverity {
   line-height: 1.3;
 }
 .preview-meta {
-  font-size: 0.73rem;
+  font-size: max(var(--ares-min-text), 0.73rem);
   color: var(--ares-text-muted);
   margin-bottom: 0.35rem;
 }
@@ -1001,7 +1001,7 @@ function cweUsageTag(usage: string): BadgeSeverity {
   border-top: 1px solid var(--ares-border);
 }
 .preview-section-title {
-  font-size: 0.68rem;
+  font-size: max(var(--ares-min-text), 0.68rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -1022,10 +1022,10 @@ function cweUsageTag(usage: string): BadgeSeverity {
   margin-bottom: 0.2rem;
 }
 .inline-tag {
-  font-size: 0.65rem;
+  font-size: max(var(--ares-min-text), 0.65rem);
   font-weight: 600;
   background: color-mix(in srgb, var(--p-primary-500) 12%, transparent);
-  color: var(--p-primary-400);
+  color: var(--ares-link);
   border: 1px solid color-mix(in srgb, var(--p-primary-500) 30%, transparent);
   border-radius: var(--ares-radius);
   padding: 0.08em 0.35em;
@@ -1046,7 +1046,7 @@ function cweUsageTag(usage: string): BadgeSeverity {
 .url-error {
   margin: 0;
   font-size: 0.78rem;
-  color: #ef4444;
+  color: var(--ares-tone-red);
 }
 .url-added-list {
   flex: 1;

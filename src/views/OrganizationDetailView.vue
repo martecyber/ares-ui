@@ -51,8 +51,8 @@ onMounted(load);
       <!-- ── Header ─────────────────────────────────────────────── -->
       <div class="ares-page-header">
         <div style="display:flex; align-items:center; gap:0.75rem;">
-          <Button icon="pi pi-arrow-left" severity="secondary" text size="small" @click="router.back()" />
-          <h2 class="ares-page-title">Dashboard</h2>
+          <Button icon="pi pi-arrow-left" severity="secondary" text size="small" @click="router.back()" aria-label="Back" />
+          <h1 class="ares-page-title">Dashboard</h1>
         </div>
 
         <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">

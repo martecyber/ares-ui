@@ -83,10 +83,10 @@ onMounted(load);
     <template v-else-if="project">
       <!-- Header -->
       <div class="ares-page-header" style="margin-bottom:1.5rem;">
-        <h2 class="ares-page-title" style="margin:0;">Dashboard</h2>
+        <h1 class="ares-page-title" style="margin:0;">Dashboard</h1>
         <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
           <a v-if="showProgramButton" :href="programUrl" target="_blank" rel="noopener">
-            <Button icon="pi pi-external-link" text size="small" severity="secondary" v-tooltip.top="'View programme'" />
+            <Button icon="pi pi-external-link" text size="small" severity="secondary" v-tooltip.top="'View programme'" aria-label="View programme" />
           </a>
           <DashboardControls :host="dashboardHostRef" />
         </div>

@@ -149,7 +149,7 @@ const rowSpans = computed<number[][]>(() => {
   z-index: 2;
   text-align: left;
   font-weight: 700;
-  color: var(--p-primary-300);
+  color: var(--ares-link);
   /* Opaque background (var(--ares-bg), not a transparent surface token) so scrolled
      rows don't show through the sticky header. */
   background: color-mix(in srgb, var(--p-primary-500) 20%, var(--ares-bg));
@@ -165,7 +165,7 @@ const rowSpans = computed<number[][]>(() => {
   background: transparent !important;
   border: 1px dashed var(--ares-border) !important;
 }
-.tree-th--add:hover { color: var(--p-primary-400) !important; border-color: var(--p-primary-400) !important; }
+.tree-th--add:hover { color: var(--ares-link) !important; border-color: var(--p-primary-400) !important; }
 .tree-cell--blank { background: transparent; border-style: dashed; }
 .tree-cell {
   padding: 0.4rem 0.6rem;
@@ -183,7 +183,7 @@ const rowSpans = computed<number[][]>(() => {
 .tree-cell--unset { color: var(--ares-text-muted); font-style: italic; font-weight: 500; }
 .tree-priority-badge {
   margin-left: 0.4rem;
-  font-size: 0.62rem;
+  font-size: max(var(--ares-min-text), 0.62rem);
   padding: 0.05rem 0.3rem;
   border-radius: var(--ares-radius);
   background: rgba(255,255,255,0.12);
@@ -193,7 +193,7 @@ const rowSpans = computed<number[][]>(() => {
   border: 1px solid var(--ares-border);
   border-radius: var(--ares-radius);
   padding: 0.15rem 0.35rem;
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 700;
   color: inherit;
   outline: none;

@@ -150,7 +150,13 @@ const bhIntegrationOptions = computed(() => {
     .map((i) => ({ label: i.name, value: i.id }));
 });
 
+const datesInverted = computed(() => {
+  const { startDate, endDate } = form.value;
+  return !!startDate && !!endDate && endDate < startDate;
+});
+
 const canSubmit = computed(() => {
+  if (datesInverted.value) return false;
   if (!form.value.name.trim() || !form.value.typeId) return false;
   if (isRetestType.value && (!form.value.startDate || !form.value.endDate)) return false;
   return true;
@@ -297,7 +303,7 @@ async function submit() {
           <template #option="{ option }">
             <div style="display:flex; align-items:center; gap:0.5rem;">
               <span>{{ option.label }}</span>
-              <span v-if="option.isRoot" style="font-size:0.67rem; padding:0.1rem 0.35rem; border-radius: var(--ares-radius); background:var(--ares-accent-bg); color:#fff; font-weight:600;">root</span>
+              <span v-if="option.isRoot" style="font-size:max(var(--ares-min-text), 0.67rem); padding:0.1rem 0.35rem; border-radius: var(--ares-radius); background:var(--ares-accent-bg); color:#fff; font-weight:600;">root</span>
             </div>
           </template>
         </Select>
@@ -337,7 +343,7 @@ async function submit() {
           <button
             v-if="codeManuallyEdited"
             type="button"
-            style="font-size:0.7rem; color:var(--ares-accent-muted); background:none; border:none; cursor:pointer; padding:0; font-family:inherit;"
+            style="font-size:max(var(--ares-min-text), 0.7rem); color:var(--ares-accent-muted); background:none; border:none; cursor:pointer; padding:0; font-family:inherit;"
             @click="resetCode"
           >↺ auto-generate</button>
         </label>
@@ -355,7 +361,7 @@ async function submit() {
             style="position:absolute; right:0.65rem; top:50%; transform:translateY(-50%); font-size:0.8rem; color:var(--ares-text-muted);"
           />
         </div>
-        <span style="font-size:0.73rem; color:var(--ares-text-muted);">
+        <span style="font-size:max(var(--ares-min-text), 0.73rem); color:var(--ares-text-muted);">
           <template v-if="codeManuallyEdited">Custom code — will be used as-is.</template>
           <template v-else>Auto-generated. Edit to override.</template>
         </span>
@@ -368,7 +374,8 @@ async function submit() {
         </div>
         <div v-if="!isMonitorType" class="form-field">
           <label>End date{{ isRetestType ? ' *' : '' }}</label>
-          <DatePicker v-model="form.endDate" date-format="yy-mm-dd" placeholder="yyyy-mm-dd" :first-day-of-week="1" append-to="body" class="w-full" />
+          <DatePicker v-model="form.endDate" date-format="yy-mm-dd" placeholder="yyyy-mm-dd" :first-day-of-week="1" append-to="body" class="w-full" :invalid="datesInverted" />
+          <small v-if="datesInverted" role="alert" style="color:var(--ares-error);">The end date is before the start date.</small>
         </div>
         <div v-if="isMonitorType" class="form-field">
           <label>Iteration cadence</label>
@@ -393,7 +400,7 @@ async function submit() {
       <div v-if="isAssessType" class="form-field">
         <label>
           Testing guide
-          <span style="font-weight:400; color:var(--ares-text-muted); font-size:0.72rem;">(optional)</span>
+          <span style="font-weight:400; color:var(--ares-text-muted); font-size:max(var(--ares-min-text), 0.72rem);">(optional)</span>
         </label>
         <Select
           v-model="form_guideId"
@@ -408,7 +415,7 @@ async function submit() {
           <template #option="{ option }">
             <div>
               <div>{{ option.name }}</div>
-              <div style="font-size:0.72rem; color:var(--ares-text-muted);">
+              <div style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">
                 {{ option.pointCount }} point{{ option.pointCount !== 1 ? 's' : '' }}
               </div>
             </div>
@@ -422,7 +429,7 @@ async function submit() {
       <!-- ── Team ─────────────────────────────────────────────── -->
       <div class="form-field">
         <label style="display:flex; align-items:center; justify-content:space-between;">
-          <span>Leader <span style="font-weight:400; color:var(--ares-text-muted); font-size:0.72rem;">(defaults to you)</span></span>
+          <span>Leader <span style="font-weight:400; color:var(--ares-text-muted); font-size:max(var(--ares-min-text), 0.72rem);">(defaults to you)</span></span>
           <button
             type="button"
             class="team-link-btn"
@@ -440,7 +447,7 @@ async function submit() {
 
       <div class="form-field">
         <label style="display:flex; align-items:center; justify-content:space-between;">
-          <span>Operators <span style="font-weight:400; color:var(--ares-text-muted); font-size:0.72rem;">(optional)</span></span>
+          <span>Operators <span style="font-weight:400; color:var(--ares-text-muted); font-size:max(var(--ares-min-text), 0.72rem);">(optional)</span></span>
           <button type="button" class="team-link-btn" @click="showOperatorPicker = true">+ Add</button>
         </label>
         <div v-if="selectedOperators.length" style="display:flex; flex-direction:column; gap:0.3rem; margin-top:0.3rem;">
@@ -489,7 +496,7 @@ async function submit() {
   font-size: 0.75rem; color: var(--ares-accent-muted);
   font-family: inherit; padding: 0;
 }
-.team-link-btn:hover { color: var(--p-primary-300); }
+.team-link-btn:hover { color: var(--ares-link); }
 .team-chip {
   display: flex; align-items: center; gap: 0.45rem;
   padding: 0.35rem 0.6rem;
@@ -500,10 +507,10 @@ async function submit() {
   width: 22px; height: 22px; border-radius: 50%;
   background: var(--ares-accent-bg); color: #fff;
   display: flex; align-items: center; justify-content: center;
-  font-size: 0.68rem; font-weight: 700; flex-shrink: 0;
+  font-size: max(var(--ares-min-text), 0.68rem); font-weight: 700; flex-shrink: 0;
 }
 .team-chip-name  { font-size: 0.82rem; font-weight: 600; color: var(--ares-text); }
-.team-chip-email { font-size: 0.72rem; color: var(--ares-text-muted); flex: 1; }
+.team-chip-email { font-size: max(var(--ares-min-text), 0.72rem); color: var(--ares-text-muted); flex: 1; }
 .team-chip-remove {
   background: none; border: none; cursor: pointer;
   color: var(--ares-text-muted); font-size: 1rem; padding: 0; line-height: 1;

@@ -92,13 +92,12 @@ watch(() => props.saving, (isSaving, wasSaving) => {
           severity="secondary"
           class="chip-list-field__edit-btn"
           v-tooltip.top="'Edit'"
-          @click="startEdit"
-        />
+          @click="startEdit" aria-label="Edit" />
       </div>
       <div v-else key="edit">
         <div v-for="(_, idx) in draft" :key="idx" class="chip-list-row">
           <InputText v-model="draft[idx]" class="chip-list-row__input" />
-          <Button icon="pi pi-trash" text severity="danger" size="small" @click="removeValue(idx)" />
+          <Button icon="pi pi-trash" text severity="danger" size="small" @click="removeValue(idx)" aria-label="Delete" />
         </div>
         <div class="chip-list-row chip-list-row--add">
           <InputText
@@ -107,7 +106,7 @@ watch(() => props.saving, (isSaving, wasSaving) => {
             class="chip-list-row__input"
             @keyup.enter="addValue"
           />
-          <Button icon="pi pi-plus" text severity="secondary" size="small" :disabled="!newValue.trim()" @click="addValue" />
+          <Button icon="pi pi-plus" text severity="secondary" size="small" :disabled="!newValue.trim()" @click="addValue" aria-label="Add" />
         </div>
         <p v-if="error" class="chip-list-field__error">{{ error }}</p>
         <div class="chip-list-field__actions">
@@ -150,8 +149,8 @@ dd:hover .chip-list-field__edit-btn,
 }
 .chip-list-field__error {
   margin: 0.25rem 0 0;
-  font-size: 0.72rem;
-  color: #ef4444;
+  font-size: max(var(--ares-min-text), 0.72rem);
+  color: var(--ares-tone-red);
 }
 .chip-list-field__actions {
   display: flex;

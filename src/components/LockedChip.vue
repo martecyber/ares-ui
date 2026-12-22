@@ -32,8 +32,8 @@ defineProps<{
   color: var(--ares-text-2);
 }
 .locked-chip .pi-lock {
-  font-size: 0.68rem;
-  color: var(--p-amber-500);
+  font-size: max(var(--ares-min-text), 0.68rem);
+  color: var(--ares-tone-amber);
   flex-shrink: 0;
 }
 .locked-chip__label {

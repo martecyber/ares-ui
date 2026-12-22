@@ -77,9 +77,9 @@ onMounted(async () => {
     <div class="ares-page-header" style="margin-bottom:1.5rem;">
       <div style="display:flex; align-items:center; gap:0.75rem;">
         <Button icon="pi pi-arrow-left" severity="secondary" text size="small"
-          @click="goBack" title="Back to reports" style="padding:0.3rem;" />
+          @click="goBack" title="Back to reports" style="padding:0.3rem;" aria-label="Back to reports" />
         <div>
-          <h2 class="ares-page-title">{{ preview?.report?.title ?? 'Report Preview' }}</h2>
+          <h1 class="ares-page-title">{{ preview?.report?.title ?? 'Report Preview' }}</h1>
           <p class="ares-page-subtitle">In-app preview of the report data and findings.</p>
         </div>
       </div>

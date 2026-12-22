@@ -1,6 +1,6 @@
 import { reactive } from 'vue';
 
-type Severity = 'danger' | 'warn' | 'secondary' | 'info' | 'success';
+type Severity = 'primary' | 'danger' | 'warn' | 'secondary' | 'info' | 'success';
 
 export interface ConfirmOptions {
   message: string;

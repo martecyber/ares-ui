@@ -128,11 +128,11 @@ onMounted(load);
       <div class="ares-page-header" style="align-items:flex-start; margin-bottom:1.5rem;">
         <div style="display:flex; align-items:center; gap:0.75rem; flex:1; min-width:0;">
           <Button icon="pi pi-arrow-left" severity="secondary" text style="flex-shrink:0;"
-            @click="router.push({ name: 'kb-testing-procedure-list' })" />
+            @click="router.push({ name: 'kb-testing-procedure-list' })" aria-label="Back" />
           <!-- Title display / edit -->
           <div style="flex:1; min-width:0;">
             <div v-if="!editingTitle" class="title-row">
-              <h2 class="ares-page-title" style="margin:0;">{{ title }}</h2>
+              <h1 class="ares-page-title" style="margin:0;">{{ title }}</h1>
               <button class="title-edit-btn" v-tooltip.right="'Edit title'" @click="openTitleEdit">
                 <i class="pi pi-pencil" />
               </button>
@@ -141,9 +141,9 @@ onMounted(load);
               <InputText v-model="titleDraft" class="title-input"
                 @keyup.enter="commitTitle" @keyup.escape="editingTitle = false" autofocus />
               <Button icon="pi pi-check" size="small" severity="success" text
-                v-tooltip.top="'Confirm (Enter)'" @click="commitTitle" />
+                v-tooltip.top="'Confirm (Enter)'" @click="commitTitle" aria-label="Confirm (Enter)" />
               <Button icon="pi pi-times" size="small" severity="secondary" text
-                v-tooltip.top="'Cancel (Esc)'" @click="editingTitle = false" />
+                v-tooltip.top="'Cancel (Esc)'" @click="editingTitle = false" aria-label="Cancel (Esc)" />
             </div>
           </div>
         </div>
@@ -221,11 +221,11 @@ onMounted(load);
                 <tr v-for="p in linkedPoints" :key="p.guidePointId">
                   <td style="font-size:0.85rem;">
                     <div style="font-weight:500;">{{ p.pointTitle }}</div>
-                    <div style="font-size:0.72rem; color:var(--ares-text-muted); margin-top:0.1rem;">{{ p.guideName }}</div>
+                    <div style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin-top:0.1rem;">{{ p.guideName }}</div>
                   </td>
                   <td style="width:36px; text-align:right; padding-right:0.5rem;">
                     <Button icon="pi pi-times" text size="small" severity="danger"
-                      @click="linkedPoints = linkedPoints.filter(x => x.guidePointId !== p.guidePointId)" />
+                      @click="linkedPoints = linkedPoints.filter(x => x.guidePointId !== p.guidePointId)" aria-label="Remove" />
                   </td>
                 </tr>
               </tbody>
@@ -252,7 +252,7 @@ onMounted(load);
               <tbody>
                 <tr v-for="r in linkedRefs" :key="r.refType + r.refKey">
                   <td style="width:64px; padding-right:0;">
-                    <AresBadge :value="externalRefTypeLabel(r.refType)" severity="info" style="font-size:0.68rem;" />
+                    <AresBadge :value="externalRefTypeLabel(r.refType)" severity="info" style="font-size:max(var(--ares-min-text), 0.68rem);" />
                   </td>
                   <td style="font-size:0.83rem;">
                     <router-link v-if="externalRefRoute(r)" :to="externalRefRoute(r)!"
@@ -263,7 +263,7 @@ onMounted(load);
                   </td>
                   <td style="width:36px; text-align:right; padding-right:0.5rem;">
                     <Button icon="pi pi-times" text size="small" severity="danger"
-                      @click="linkedRefs = linkedRefs.filter(x => !(x.refType === r.refType && x.refKey === r.refKey))" />
+                      @click="linkedRefs = linkedRefs.filter(x => !(x.refType === r.refType && x.refKey === r.refKey))" aria-label="Remove" />
                   </td>
                 </tr>
               </tbody>
@@ -292,7 +292,7 @@ onMounted(load);
   color: var(--ares-text-muted); padding: 0.2rem; border-radius: var(--ares-radius);
   font-size: 0.85rem; opacity: 0; transition: opacity 0.12s, color 0.12s;
 }
-.title-edit-btn:hover { color: var(--p-primary-400); }
+.title-edit-btn:hover { color: var(--ares-link); }
 .title-input { flex: 1; min-width: 0; font-size: 1.25rem; font-weight: 600; }
 
 /* ── Tags custom input ─────────────────────────────────────────────── */
@@ -301,7 +301,7 @@ onMounted(load);
   color: var(--ares-text-muted); margin-bottom: 0.35rem;
 }
 .field-hint {
-  display: block; font-size: 0.72rem; color: var(--ares-text-muted); margin-top: 0.3rem;
+  display: block; font-size: max(var(--ares-min-text), 0.72rem); color: var(--ares-text-muted); margin-top: 0.3rem;
 }
 .tag-input-wrap {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem;
@@ -321,7 +321,7 @@ onMounted(load);
   background: none; border: none; cursor: pointer;
   color: var(--ares-text-muted); font-size: 0.95rem; line-height: 1; padding: 0;
 }
-.tag-chip-x:hover { color: var(--p-red-400); }
+.tag-chip-x:hover { color: var(--ares-tone-red); }
 .tag-text-input {
   flex: 1; min-width: 80px; background: none; border: none; outline: none;
   font-size: 0.83rem; color: var(--ares-text); font-family: inherit;
@@ -342,7 +342,7 @@ onMounted(load);
 .content-preview :deep(p) { margin: 0 0 0.65em; }
 .content-preview :deep(ul), .content-preview :deep(ol) { padding-left: 1.4em; margin: 0.4em 0 0.65em; }
 .content-preview :deep(pre), .content-preview :deep(code) {
-  background: var(--ares-surface-raised); border-radius: var(--ares-radius); font-size: 0.82em;
+  background: var(--ares-surface-raised); border-radius: var(--ares-radius); font-size: max(var(--ares-min-text), 0.82em);
 }
 .content-preview :deep(pre) { padding: 0.65em 0.85em; overflow-x: auto; }
 .content-preview :deep(img) { max-width: 100%; border-radius: var(--ares-radius); }

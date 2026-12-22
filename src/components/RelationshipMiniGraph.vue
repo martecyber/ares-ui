@@ -351,7 +351,7 @@ watch([() => props.relationships, () => props.asset.id, () => props.scopeMap], b
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  font-size: 0.65rem;
+  font-size: max(var(--ares-min-text), 0.65rem);
   color: var(--ares-text-muted);
   white-space: nowrap;
 }

@@ -123,6 +123,12 @@ const NODE_LABELS: Record<WorkflowNodeType, string> = {
   LOOP: 'Loop',
   END: 'End',
 };
+
+// Nodes are measured after the first fit, which leaves a phone zoomed into one corner: fit again.
+let flowInstance: { fitView: (options: { padding: number }) => unknown } | null = null;
+function fitOnPhone() {
+  if (window.matchMedia('(max-width: 767px)').matches) requestAnimationFrame(() => flowInstance?.fitView({ padding: 0.45 }));
+}
 </script>
 
 <template>
@@ -159,6 +165,8 @@ const NODE_LABELS: Record<WorkflowNodeType, string> = {
       :nodes-connectable="!readonly"
       :edges-updatable="!readonly"
       fit-view-on-init
+      @nodes-initialized="fitOnPhone"
+      @pane-ready="(flow: any) => (flowInstance = flow)"
       @nodes-change="onNodesChange"
       @edges-change="onEdgesChange"
       @connect="onConnect"
@@ -195,7 +203,7 @@ const NODE_LABELS: Record<WorkflowNodeType, string> = {
   overflow-y: auto;
 }
 .wf-palette__label {
-  font-size: 0.72rem;
+  font-size: max(var(--ares-min-text), 0.72rem);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -219,5 +227,8 @@ const NODE_LABELS: Record<WorkflowNodeType, string> = {
 }
 .wf-palette__btn:hover {
   background: color-mix(in srgb, var(--p-primary-color) 10%, var(--ares-surface-2));
+}
+@media (max-width: 767px) {
+  .wf-palette { width: 110px; padding: 0.4rem; overflow-y: auto; }
 }
 </style>

@@ -11,17 +11,17 @@ export const TEMPLATE_VARS: TemplateVar[] = [
   { token: '{{project.code}}',          label: 'Project code',        description: 'Short code of the project',            group: 'project'  },
   { token: '{{organization.name}}',     label: 'Organization',        description: 'Name of the client organization',      group: 'project'  },
   { token: '{{findingsCount}}',         label: 'Total findings',      description: 'Total number of findings',             group: 'findings' },
-  { token: '{{findingsCountCritical}}', label: 'Critical count',      description: 'Number of Critical severity findings', group: 'findings' },
-  { token: '{{findingsCountHigh}}',     label: 'High count',          description: 'Number of High severity findings',     group: 'findings' },
-  { token: '{{findingsCountMedium}}',   label: 'Medium count',        description: 'Number of Medium severity findings',   group: 'findings' },
-  { token: '{{findingsCountLow}}',      label: 'Low count',           description: 'Number of Low severity findings',      group: 'findings' },
-  { token: '{{findingsCountInfo}}',     label: 'Info count',          description: 'Number of Info severity findings',     group: 'findings' },
+  { token: '{{findingsCountCritical}}', label: 'P0 count',      description: 'Number of P0 findings', group: 'findings' },
+  { token: '{{findingsCountHigh}}',     label: 'P1 count',          description: 'Number of P1 findings',     group: 'findings' },
+  { token: '{{findingsCountMedium}}',   label: 'P2 count',        description: 'Number of P2 findings',   group: 'findings' },
+  { token: '{{findingsCountLow}}',      label: 'P3 count',           description: 'Number of P3 findings',      group: 'findings' },
+  { token: '{{findingsCountInfo}}',     label: 'P4 count',          description: 'Number of P4 findings',     group: 'findings' },
   { token: '{{detectionsCount}}',         label: 'Total detections',      description: 'Total number of detections',             group: 'detections' },
-  { token: '{{detectionsCountCritical}}', label: 'Critical count',        description: 'Number of Critical severity detections', group: 'detections' },
-  { token: '{{detectionsCountHigh}}',     label: 'High count',            description: 'Number of High severity detections',     group: 'detections' },
-  { token: '{{detectionsCountMedium}}',   label: 'Medium count',          description: 'Number of Medium severity detections',   group: 'detections' },
-  { token: '{{detectionsCountLow}}',      label: 'Low count',             description: 'Number of Low severity detections',      group: 'detections' },
-  { token: '{{detectionsCountInfo}}',     label: 'Info count',            description: 'Number of Info severity detections',     group: 'detections' },
+  { token: '{{detectionsCountCritical}}', label: 'P0 count',        description: 'Number of P0 detections', group: 'detections' },
+  { token: '{{detectionsCountHigh}}',     label: 'P1 count',            description: 'Number of P1 detections',     group: 'detections' },
+  { token: '{{detectionsCountMedium}}',   label: 'P2 count',          description: 'Number of P2 detections',   group: 'detections' },
+  { token: '{{detectionsCountLow}}',      label: 'P3 count',             description: 'Number of P3 detections',      group: 'detections' },
+  { token: '{{detectionsCountInfo}}',     label: 'P4 count',            description: 'Number of P4 detections',     group: 'detections' },
 ];
 
 export interface TemplateVarContext {
@@ -74,7 +74,7 @@ export const FINDINGS_LOOP_END   = '{{/findings}}';
 export const FINDING_VARS: TemplateVar[] = [
   { token: '{{code}}',     label: 'Code',     description: 'Finding code (e.g. ACME-1-1)', group: 'findings' },
   { token: '{{title}}',    label: 'Title',    description: 'Finding title',                group: 'findings' },
-  { token: '{{severity}}', label: 'Severity', description: 'Severity level (uppercase)',   group: 'findings' },
+  { token: '{{severity}}', label: 'Priority (as a level name)', description: 'CRITICAL, HIGH, MEDIUM, LOW or INFO',   group: 'findings' },
   { token: '{{status}}',   label: 'Status',   description: 'Status name',                  group: 'findings' },
   { token: '{{retestNote}}', label: 'Retest note', description: 'RETEST projects only — affected-asset status changes and notes recorded since this finding was linked into the retest', group: 'findings' },
 ];
@@ -91,7 +91,7 @@ export const DETECTIONS_LOOP_END   = '{{/detections}}';
 export const DETECTION_VARS: TemplateVar[] = [
   { token: '{{id}}',              label: 'ID',              description: 'Detection ID',                        group: 'detections' },
   { token: '{{title}}',           label: 'Title',           description: 'Detection title',                     group: 'detections' },
-  { token: '{{severity}}',        label: 'Severity',        description: 'Severity level (uppercase)',          group: 'detections' },
+  { token: '{{severity}}',        label: 'Priority (as a level name)',        description: 'CRITICAL, HIGH, MEDIUM, LOW or INFO',          group: 'detections' },
   { token: '{{status}}',          label: 'Status',          description: 'Status code (new/affected/fixed…)', group: 'detections' },
   { token: '{{sourceType}}',      label: 'Source',          description: 'Tool/integration that reported it',   group: 'detections' },
   { token: '{{occurrenceCount}}', label: 'Occurrences',     description: 'Times re-seen across imports',        group: 'detections' },

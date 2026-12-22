@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AresEmptyState from '@/components/AresEmptyState.vue';
+import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
+import { useRowLink } from '@/composables/useRowLink';
 import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import Button from 'primevue/button';
@@ -34,7 +37,7 @@ const err       = ref<string | null>(null);
 const page       = ref(0);
 const totalPages = ref(0);
 const total      = ref(0);
-const pageSize   = 50;
+const pageSize = usePageSize();
 
 const deleting    = ref<number | null>(null);
 const exportingId = ref<number | null>(null);
@@ -81,9 +84,6 @@ async function createTemplate() {
   }
 }
 
-function openEditor(t: WorkflowTemplate) {
-  router.push({ name: 'kb-workflow-template-detail', params: { templateId: t.id } });
-}
 
 const selectedIds   = ref<Set<number>>(new Set());
 const bulkExporting = ref(false);
@@ -119,13 +119,24 @@ function triggerBlobDownload(blob: Blob, filename: string) {
   URL.revokeObjectURL(url);
 }
 
+useUrlState({ page, size: pageSize });
+useScrollMemory(loading);
+function goPage(p: number) { page.value = p; load(); }
+function setPageSize(size: number) { pageSize.value = size; goPage(0); }
+const rowClick = useRowLink();
+function detailRoute(t: { id: number }) {
+  return { name: 'kb-workflow-template-detail', params: { templateId: t.id } };
+}
+
 async function load() {
   loading.value = true;
   err.value = null;
   try {
-    const r = await workflowTemplatesApi.list({ page: page.value, size: pageSize });
+    const r = await workflowTemplatesApi.list({ page: page.value, size: pageSize.value });
     templates.value = r.items ?? [];
     totalPages.value = r.totalPages;
+    // a shared or restored link can point past the end
+    if (!r.items.length && page.value > 0 && r.totalPages > 0) return goPage(r.totalPages - 1);
     total.value = r.total;
     selectedIds.value = new Set();
   } catch {
@@ -205,7 +216,7 @@ onMounted(load);
   <div>
     <div class="ares-page-header">
       <div>
-        <h2 class="ares-page-title">Workflow Templates</h2>
+        <h1 class="ares-page-title">Workflow Templates</h1>
         <p class="ares-page-subtitle">
           Reusable trigger→condition→action graphs, each tagged to the scope level (platform/
           organization/project) it's meant to be instantiated at. Build one from scratch, or from
@@ -214,8 +225,8 @@ onMounted(load);
         </p>
       </div>
       <div style="display:flex; gap:0.5rem;">
-        <Button icon="pi pi-upload" text severity="secondary" size="small" v-tooltip.top="'Import'" @click="showImport = true" />
-        <Button icon="pi pi-plus" text size="small" v-tooltip.top="'New template'" @click="openCreate" />
+        <Button icon="pi pi-upload" text severity="secondary" size="small" v-tooltip.top="'Import'" @click="showImport = true" aria-label="Import" />
+        <Button icon="pi pi-plus" label="New template" @click="openCreate" />
       </div>
     </div>
 
@@ -237,7 +248,7 @@ onMounted(load);
           <thead>
             <tr>
               <th style="width:36px;">
-                <input type="checkbox" class="row-check" :checked="allSelected" @change="toggleSelectAll" />
+                <input type="checkbox" class="row-check" :checked="allSelected" aria-label="Select all on this page" @change="toggleSelectAll" />
               </th>
               <th>Name</th>
               <th style="width:110px;">Scope</th>
@@ -250,11 +261,11 @@ onMounted(load);
           <tbody>
             <tr v-for="t in templates" :key="t.id"
               :class="{ 'row--selected': selectedIds.has(t.id) }"
-              @click="openEditor(t)">
+              @click="rowClick($event, detailRoute(t))">
               <td style="padding-right:0;" @click.stop>
-                <input type="checkbox" class="row-check" :checked="selectedIds.has(t.id)" @change="toggleSelect(t.id, $event)" />
+                <input type="checkbox" class="row-check" :checked="selectedIds.has(t.id)" :aria-label="`Select ${t.name}`" @change="toggleSelect(t.id, $event)" />
               </td>
-              <td data-label="Name">{{ t.name }}</td>
+              <td data-label="Name"><RouterLink class="row-link" :to="detailRoute(t)">{{ t.name }}</RouterLink></td>
               <td data-label="Scope">
                 <AresBadge :value="SCOPE_BADGE[t.scopeKind].label" :severity="SCOPE_BADGE[t.scopeKind].severity" />
               </td>
@@ -268,24 +279,21 @@ onMounted(load);
               <td data-actions @click.stop style="text-align:right; padding-right:0.5rem;">
                 <div style="display:flex; gap:0.2rem; justify-content:flex-end;">
                   <Button icon="pi pi-pencil" text size="small" title="Rename / change scope"
-                    @click="openRename(t)" />
+                    @click="openRename(t)" aria-label="Rename / change scope" />
                   <Button icon="pi pi-download" text size="small" title="Export"
-                    :loading="exportingId === t.id" @click="exportOne($event, t)" />
+                    :loading="exportingId === t.id" @click="exportOne($event, t)" aria-label="Export" />
                   <Button icon="pi pi-trash" text severity="danger" size="small"
-                    :loading="deleting === t.id" @click="remove($event, t.id)" />
+                    :loading="deleting === t.id" @click="remove($event, t.id)" aria-label="Delete" />
                 </div>
-              </td>
-            </tr>
-            <tr v-if="!templates.length">
-              <td colspan="7" class="ares-table-empty">
-                No workflow templates yet. Click "New template" or use "Save as template" from the workflow editor.
               </td>
             </tr>
           </tbody>
         </table>
+        <AresEmptyState v-if="!templates.length" message="No workflow templates yet. You can also save one from the workflow editor."
+          action-label="New template" @action="openCreate" />
       </div>
       <AppPagination :page="page" :total-pages="totalPages" :total="total"
-        @prev="prevPage" @next="nextPage" />
+        @prev="prevPage" @next="nextPage" @go="goPage" :page-size="pageSize" @update:page-size="setPageSize" />
     </template>
 
     <Transition name="bulk-bar">
