@@ -98,8 +98,22 @@ function sourceLabel(source: string): string {
 }
 
 async function removeEntry(entryId: number) {
-  await projectsApi.removeScope(project.value!.id, entryId);
-  project.value!.scopeEntries = project.value!.scopeEntries.filter((s) => s.id !== entryId);
+  const entry = project.value!.scopeEntries.find((s) => s.id === entryId);
+  if (!entry) return;
+  const excluded = outScopeEntries.value.some((s) => s.id === entryId);
+  if (!(await confirmDialog({
+    header: excluded ? 'Remove exclusion' : 'Remove from scope',
+    message: excluded
+      ? `Remove the exclusion “${entry.value}”? Testing it would no longer be ruled out by this entry.`
+      : `Remove “${entry.value}” from the scope?`,
+    acceptLabel: 'Remove',
+  }))) return;
+  try {
+    await projectsApi.removeScope(project.value!.id, entryId);
+    project.value!.scopeEntries = project.value!.scopeEntries.filter((s) => s.id !== entryId);
+  } catch (e: any) {
+    toast.add({ severity: 'error', summary: 'Couldn’t remove the entry', detail: e?.response?.data?.message ?? e.message, life: 5000 });
+  }
 }
 
 async function deriveAssets() {
@@ -175,7 +189,7 @@ onMounted(() => {
         In Scope <span style="font-weight:400; text-transform:none; letter-spacing:0;">({{ inScopeEntries.length }})</span>
       </div>
       <div class="ares-table-wrap" style="margin-bottom:1.75rem;">
-        <table class="ares-table">
+        <table class="ares-table ares-table--rows">
           <thead>
             <tr>
               <th style="width:140px;">Type</th>
@@ -188,12 +202,12 @@ onMounted(() => {
           </thead>
           <tbody>
             <tr v-for="s in inScopeEntries" :key="s.id">
-              <td data-label="Type"><span :style="kindTagStyle(s.kind)">{{ kindLabel(s.kind) }}</span></td>
-              <td data-label="Value" style="font-family:monospace; font-size:0.82rem;">{{ s.value }}</td>
-              <td data-label="Notes" style="color:var(--ares-text-muted); font-size:0.82rem; white-space:pre-line;">{{ s.notes ?? '—' }}</td>
-              <td data-label="Created" style="font-size:0.78rem;color:var(--ares-text-muted);white-space:nowrap;">{{ displayCreatedAt(s) }}</td>
-              <td data-label="Updated" style="font-size:0.78rem;color:var(--ares-text-muted);white-space:nowrap;">{{ displayUpdatedAt(s) }}</td>
-              <td data-actions style="text-align:center;">
+              <td data-cell="priority"><span :style="kindTagStyle(s.kind)">{{ kindLabel(s.kind) }}</span></td>
+              <td data-cell="title" style="font-family:monospace; font-size:0.82rem;">{{ s.value }}</td>
+              <td data-cell="meta" data-label="Notes" style="color:var(--ares-text-muted); font-size:0.82rem; white-space:pre-line;">{{ s.notes ?? '—' }}</td>
+              <td data-cell="meta" data-label="Created" style="font-size:0.78rem;color:var(--ares-text-muted);white-space:nowrap;">{{ displayCreatedAt(s) }}</td>
+              <td data-cell="meta" data-label="Updated" style="font-size:0.78rem;color:var(--ares-text-muted);white-space:nowrap;">{{ displayUpdatedAt(s) }}</td>
+              <td data-cell="actions" style="text-align:center;">
                 <Button
                   v-if="!isImported(s.source)"
                   icon="pi pi-trash" severity="danger" text size="small"
@@ -219,7 +233,7 @@ onMounted(() => {
         Out of Scope <span style="font-weight:400; text-transform:none; letter-spacing:0;">({{ outScopeEntries.length }})</span>
       </div>
       <div class="ares-table-wrap">
-        <table class="ares-table">
+        <table class="ares-table ares-table--rows">
           <thead>
             <tr>
               <th style="width:140px;">Type</th>
@@ -232,12 +246,12 @@ onMounted(() => {
           </thead>
           <tbody>
             <tr v-for="s in outScopeEntries" :key="s.id" style="opacity:0.75;">
-              <td data-label="Type"><span :style="kindTagStyle(s.kind)">{{ kindLabel(s.kind) }}</span></td>
-              <td data-label="Value" style="font-family:monospace; font-size:0.82rem;">{{ s.value }}</td>
-              <td data-label="Notes" style="color:var(--ares-text-muted); font-size:0.82rem; white-space:pre-line;">{{ s.notes ?? '—' }}</td>
-              <td data-label="Created" style="font-size:0.78rem;color:var(--ares-text-muted);white-space:nowrap;">{{ displayCreatedAt(s) }}</td>
-              <td data-label="Updated" style="font-size:0.78rem;color:var(--ares-text-muted);white-space:nowrap;">{{ displayUpdatedAt(s) }}</td>
-              <td data-actions style="text-align:center;">
+              <td data-cell="priority"><span :style="kindTagStyle(s.kind)">{{ kindLabel(s.kind) }}</span></td>
+              <td data-cell="title" style="font-family:monospace; font-size:0.82rem;">{{ s.value }}</td>
+              <td data-cell="meta" data-label="Notes" style="color:var(--ares-text-muted); font-size:0.82rem; white-space:pre-line;">{{ s.notes ?? '—' }}</td>
+              <td data-cell="meta" data-label="Created" style="font-size:0.78rem;color:var(--ares-text-muted);white-space:nowrap;">{{ displayCreatedAt(s) }}</td>
+              <td data-cell="meta" data-label="Updated" style="font-size:0.78rem;color:var(--ares-text-muted);white-space:nowrap;">{{ displayUpdatedAt(s) }}</td>
+              <td data-cell="actions" style="text-align:center;">
                 <Button
                   v-if="!isImported(s.source)"
                   icon="pi pi-trash" severity="danger" text size="small"

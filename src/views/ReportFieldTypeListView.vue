@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { confirmDialog } from '@/composables/useConfirmDialog';
 import { onMounted, ref } from 'vue';
 import Button from 'primevue/button';
 import Dialog from 'primevue/dialog';
@@ -61,6 +62,10 @@ async function saveType() {
 }
 
 async function deleteType(t: ReportFieldType) {
+  if (!(await confirmDialog({
+    header: 'Delete field type',
+    message: `Delete “${t.name}” and its templates? This can’t be undone.`,
+  }))) return;
   try {
     await reportFieldTypesApi.delete(t.id);
     items.value = items.value.filter((x) => x.id !== t.id);
@@ -120,6 +125,10 @@ async function saveTpl() {
 }
 
 async function deleteTpl(ft: ReportFieldType, tpl: ReportFieldTemplate) {
+  if (!(await confirmDialog({
+    header: 'Delete template',
+    message: `Delete the template “${tpl.name}”? This can’t be undone.`,
+  }))) return;
   try {
     await reportFieldTypesApi.deleteTemplate(ft.id, tpl.id);
     ft.templates = ft.templates.filter((t) => t.id !== tpl.id);

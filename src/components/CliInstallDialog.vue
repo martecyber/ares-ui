@@ -327,7 +327,7 @@ function close() {
   margin: 0;
   padding: 0.7rem 0.85rem;
   font-size: 0.8rem;
-  color: #e2e8f0;
+  color: var(--ares-text);
   overflow-x: auto;
   white-space: pre-wrap;
   word-break: break-word;

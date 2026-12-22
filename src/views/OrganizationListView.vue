@@ -127,7 +127,7 @@ async function archive(org: Organization) {
     <AresErrorState v-else-if="loadError" :error="loadError" what="organizations" @retry="load" />
     <template v-else>
       <div class="ares-table-wrap">
-        <table class="ares-table ares-table--clickable">
+        <table class="ares-table ares-table--rows ares-table--clickable">
           <thead>
             <tr>
               <th>
@@ -161,7 +161,7 @@ async function archive(org: Organization) {
           </thead>
           <tbody>
             <tr v-for="org in processedItems" :key="org.id" @click="rowClick($event, organizationRoute(org.id))">
-              <td>
+              <td data-cell="title">
                 <div style="display:flex; align-items:center; gap:0.6rem;">
                   <img v-if="org.hasLogo" :src="orgLogoSrc(org.id)" :alt="org.name"
                     style="width:28px; height:28px; border-radius: var(--ares-radius); object-fit:contain; flex-shrink:0; background:var(--ares-surface-sunken);" />
@@ -171,10 +171,10 @@ async function archive(org: Organization) {
                   <RouterLink class="row-link" :to="organizationRoute(org.id)">{{ org.name }}</RouterLink>
                 </div>
               </td>
-              <td><code style="font-size:0.78rem;">{{ org.slug.toUpperCase() }}</code></td>
-              <td><AresBadge :value="org.status" :severity="severity(org.status)" /></td>
-              <td>{{ new Date(org.createdAt).toLocaleDateString() }}</td>
-              <td v-if="auth.isAdmin" @click.stop>
+              <td data-cell="meta" data-label="Slug"><code style="font-size:0.78rem;">{{ org.slug.toUpperCase() }}</code></td>
+              <td data-cell="status"><AresBadge :value="org.status" :severity="severity(org.status)" /></td>
+              <td data-cell="meta" data-label="Created">{{ new Date(org.createdAt).toLocaleDateString() }}</td>
+              <td data-cell="actions" v-if="auth.isAdmin" @click.stop>
                 <Button v-if="org.status === 'active'" icon="pi pi-archive" text size="small" severity="danger"
                   style="padding:0.25rem;" v-tooltip.left="'Archive'" @click="archive(org)" aria-label="Archive" />
               </td>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { confirmDialog } from '@/composables/useConfirmDialog';
 import { severityToPriorityLabel } from '@/utils/cvss';
 import AresEmptyState from '@/components/AresEmptyState.vue';
 import AresErrorState from '@/components/AresErrorState.vue';
@@ -145,6 +146,10 @@ async function toggleEnabled(r: ProjectRule) {
 // ── Delete ─────────────────────────────────────────────────────────────────
 
 async function deleteRule(id: number) {
+  if (!(await confirmDialog({
+    header: 'Delete rule',
+    message: `Delete the ${RULE_TYPE_LABELS[rules.value.find((r) => r.id === id)!.ruleType]} rule? This can’t be undone.`,
+  }))) return;
   try {
     await projectRulesApi.delete(projectId.value, id);
     rules.value = rules.value.filter((r) => r.id !== id);

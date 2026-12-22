@@ -98,6 +98,10 @@ async function addDay() {
 
 async function deleteDay(d: HolidayCalendarDay) {
   if (!selectedId.value) return;
+  if (!(await confirmDialog({
+    header: 'Remove holiday',
+    message: `Remove this day from the calendar?`, acceptLabel: 'Remove',
+  }))) return;
   try {
     await holidaysApi.deleteDay(selectedId.value, d.id);
     days.value = days.value.filter((x) => x.id !== d.id);

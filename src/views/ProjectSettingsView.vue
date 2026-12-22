@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useToast } from 'primevue/usetoast';
+import { confirmDialog } from '@/composables/useConfirmDialog';
 import { projectIdFromRef } from '@/api/project-refs';
 import { orgIdFromSlug, orgSlug } from '@/api/org-refs';
 import { computed, onMounted, ref } from 'vue';
@@ -162,6 +164,8 @@ function toLocalDateStr(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+const toast = useToast();
+
 async function load() {
   loading.value = true;
   try {
@@ -276,8 +280,17 @@ async function onOperatorSelected(user: UserSummary) {
 
 async function removeOperator(userId: number) {
   if (!project.value) return;
-  await projectsApi.removeMember(project.value.id, userId, 'operator');
-  project.value.members = project.value.members.filter((m) => !(m.userId === userId && m.role === 'operator'));
+  if (!(await confirmDialog({
+    header: 'Remove operator',
+    message: 'Remove this operator from the project?',
+    acceptLabel: 'Remove',
+  }))) return;
+  try {
+    await projectsApi.removeMember(project.value.id, userId, 'operator');
+    project.value.members = project.value.members.filter((m) => !(m.userId === userId && m.role === 'operator'));
+  } catch (e: any) {
+    toast.add({ severity: 'error', summary: 'Couldn’t remove the operator', detail: e?.response?.data?.message ?? e.message, life: 5000 });
+  }
 }
 
 onMounted(load);

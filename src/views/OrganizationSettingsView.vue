@@ -175,6 +175,10 @@ async function addOperator() {
 }
 
 async function removeOperator(userId: number) {
+  if (!(await confirmDialog({
+    header: 'Remove operator',
+    message: `Remove ${operators.value.find((o) => o.userId === userId)?.displayName ?? 'this operator'}? They lose access to this organization.`, acceptLabel: 'Remove',
+  }))) return;
   try {
     await organizationsApi.removeOperator(orgId.value, userId);
     operators.value = operators.value.filter((o) => o.userId !== userId);
@@ -196,6 +200,10 @@ async function addClientUser() {
 }
 
 async function removeClientUser(userId: number) {
+  if (!(await confirmDialog({
+    header: 'Remove client user',
+    message: `Remove ${operators.value.find((o) => o.userId === userId)?.displayName ?? 'this user'}? They can no longer see this organization.`, acceptLabel: 'Remove',
+  }))) return;
   try {
     await organizationsApi.removeOperator(orgId.value, userId, 'CLIENT_USER');
     operators.value = operators.value.filter((o) => o.userId !== userId);
@@ -237,6 +245,10 @@ async function addContact() {
 }
 
 async function removeContact(id: number) {
+  if (!(await confirmDialog({
+    header: 'Remove contact',
+    message: `Remove ${contacts.value.find((c) => c.id === id)?.name ?? 'this contact'}? Rules that send reports to this contact will stop including it.`, acceptLabel: 'Remove',
+  }))) return;
   try {
     await organizationContactsApi.delete(orgId.value, id);
     contacts.value = contacts.value.filter((c) => c.id !== id);

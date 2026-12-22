@@ -225,6 +225,7 @@ onMounted(load);
     <div v-if="loading" style="padding:2rem; color:var(--ares-text-muted);">Loading…</div>
     <template v-else-if="workflow">
       <div class="wf-editor__header">
+        <h1 class="sr-only">{{ workflow.name }}</h1>
         <Button icon="pi pi-arrow-left" severity="secondary" text @click="router.back()" style="flex-shrink:0;" aria-label="Back" />
 
         <div v-if="!editingTitle" class="title-row">

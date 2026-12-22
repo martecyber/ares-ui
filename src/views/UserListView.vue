@@ -226,7 +226,7 @@ async function doResetPassword() {
     <div v-if="loading" class="ares-table-empty">Loading…</div>
     <template v-else>
       <div class="ares-table-wrap">
-        <table class="ares-table">
+        <table class="ares-table ares-table--rows">
           <thead>
             <tr>
               <th>
@@ -266,17 +266,17 @@ async function doResetPassword() {
           </thead>
           <tbody>
             <tr v-for="user in processedItems" :key="user.id">
-              <td data-label="Email">{{ user.email }}</td>
-              <td data-label="Name">{{ user.displayName }}</td>
-              <td data-label="Roles">
+              <td data-cell="title">{{ user.email }}</td>
+              <td data-cell="meta" data-label="Name">{{ user.displayName }}</td>
+              <td data-cell="meta" data-label="Roles">
                 <span style="display:flex; flex-wrap:wrap; gap:0.25rem;">
                   <AresBadge v-for="r in user.roles" :key="r" :value="roleLabel(r)" :severity="roleBadge(r)" />
                   <span v-if="!user.roles.length" style="color:var(--ares-text-muted); font-size:0.8rem;">—</span>
                 </span>
               </td>
-              <td data-label="Status"><AresBadge :value="user.status" :severity="statusSeverity(user.status)" /></td>
-              <td data-label="Created">{{ new Date(user.createdAt).toLocaleDateString() }}</td>
-              <td data-actions>
+              <td data-cell="status"><AresBadge :value="user.status" :severity="statusSeverity(user.status)" /></td>
+              <td data-cell="meta" data-label="Created">{{ new Date(user.createdAt).toLocaleDateString() }}</td>
+              <td data-cell="actions">
                 <div style="display:flex; gap:0.25rem;">
                   <Button icon="pi pi-pencil" text size="small" severity="secondary" v-tooltip.left="'Edit'" @click="openEdit(user)" aria-label="Edit" />
                   <Button icon="pi pi-lock" text size="small" severity="secondary" v-tooltip.left="'Reset password'" @click="openResetPassword(user)" aria-label="Reset password" />

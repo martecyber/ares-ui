@@ -216,7 +216,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="login-page">
+  <main class="login-page">
     <!-- Brand panel — animated node/edge graph, hidden on narrow viewports. -->
     <div class="login-panel login-panel--brand">
       <canvas ref="canvasEl" class="graph-canvas" aria-hidden="true" />
@@ -226,7 +226,7 @@ onUnmounted(() => {
           <span class="ares-beta-badge">Beta</span>
         </div>
         <div class="brand-copy">
-          <h1 class="brand-heading">Aggregate, Discover, <span class="brand-heading-accent">Report.</span></h1>
+          <p class="brand-heading">Aggregate, Discover, <span class="brand-heading-accent">Report.</span></p>
           <p class="brand-tagline">The All-in-one Attack Surface Management Platform.</p>
         </div>
       </div>
@@ -249,7 +249,7 @@ onUnmounted(() => {
           <img class="form-logo" :src="formLogo" alt="ARES" />
           <span class="ares-beta-badge">Beta</span>
         </div>
-        <div class="form-brand">Log In</div>
+        <h1 class="form-brand">Log In</h1>
 
         <Message v-if="backendUnreachable" severity="warn" :closable="false" style="margin-bottom:1rem;">
           No connection with the backend. The server may be starting up or temporarily unavailable — try logging in again in a moment.
@@ -340,7 +340,7 @@ onUnmounted(() => {
         </div>
       </div>
     </Dialog>
-  </div>
+  </main>
 </template>
 
 <style scoped>

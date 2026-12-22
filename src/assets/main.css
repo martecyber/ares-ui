@@ -2093,3 +2093,10 @@ button.row-link { border: 0; background: none; padding: 0; font: inherit; text-a
 @media (pointer: coarse) {
   input.row-check[type="checkbox"] { width: 1.5rem; height: 1.5rem; }
 }
+
+/* Filled success buttons: white on the light theme's default green is 2.3:1. */
+[data-theme="light"] .p-button.p-button-success:not(.p-button-text):not(.p-button-outlined) {
+  background: #146c34;
+  border-color: #146c34;
+  color: #fff;
+}

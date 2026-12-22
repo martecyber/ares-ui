@@ -237,7 +237,7 @@ onMounted(load);
     <AresErrorState v-else-if="loadError" :error="loadError" what="integrations" @retry="load" />
     <template v-else>
       <div class="ares-table-wrap">
-        <table class="ares-table">
+        <table class="ares-table ares-table--rows">
           <thead>
             <tr>
               <th>
@@ -267,27 +267,27 @@ onMounted(load);
           <tbody>
             <!-- ── Standard tool integration rows ── -->
             <tr v-for="i in processedItems" :key="i.id">
-              <td>
+              <td data-cell="title">
                 <div style="font-weight:600;">{{ i.name }}</div>
                 <div v-if="i.status !== 'active'" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">{{ i.status }}</div>
               </td>
-              <td>
+              <td data-cell="meta">
                 <div style="display:flex; align-items:center; gap:0.5rem;">
                   <img v-if="typeMeta(i.type).logo" :src="typeMeta(i.type).logo" style="width:20px; height:20px; flex-shrink:0; object-fit:contain; border-radius: var(--ares-radius);" :alt="typeMeta(i.type).label" />
                   <i v-else class="pi pi-plug" style="font-size:0.9rem; color:var(--ares-text-muted);" />
                   <span style="font-size:0.85rem;">{{ typeMeta(i.type).label }}</span>
                 </div>
               </td>
-              <td>
+              <td data-cell="status">
                 <StatusCheckIcon
                   :status="connStatus(i.connectionStatus)"
                   :tooltip="connStatus(i.connectionStatus) === 'error' ? i.connectionError : undefined"
                 />
               </td>
-              <td style="font-size:0.8rem; color:var(--ares-text-muted);">
+              <td data-cell="meta" data-label="Last sync" style="font-size:0.8rem; color:var(--ares-text-muted);">
                 {{ i.lastSyncAt ? new Date(i.lastSyncAt).toLocaleString() : '—' }}
               </td>
-              <td>
+              <td data-cell="actions">
                 <div style="display:flex; gap:0.4rem; justify-content:flex-end;">
                   <Button icon="pi pi-wifi" size="small" severity="secondary" text
                     :loading="testingId === i.id" v-tooltip.top="'Test Connection'" @click="testConnection(i)" aria-label="Test Connection" />
@@ -300,26 +300,26 @@ onMounted(load);
             </tr>
             <!-- ── Caido rows — push-based, Ares calls Caido GraphQL directly ── -->
             <tr v-for="c in caidoApiItems" :key="`caido-api-${c.id}`">
-              <td>
+              <td data-cell="title">
                 <div style="font-weight:600;">{{ c.label }}</div>
                 <div style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">{{ c.baseUrl }}</div>
               </td>
-              <td>
+              <td data-cell="meta">
                 <div style="display:flex; align-items:center; gap:0.5rem;">
                   <img v-if="typeMeta('caido-api').logo" :src="typeMeta('caido-api').logo" style="width:20px; height:20px; flex-shrink:0; object-fit:contain; border-radius: var(--ares-radius);" alt="Caido" />
                   <span style="font-size:0.85rem;">Caido</span>
                 </div>
               </td>
-              <td>
+              <td data-cell="status">
                 <StatusCheckIcon
                   :status="connStatus(c.connectionStatus, true)"
                   :tooltip="connStatus(c.connectionStatus, true) === 'error' ? c.connectionError : undefined"
                 />
               </td>
-              <td style="font-size:0.8rem; color:var(--ares-text-muted);">
+              <td data-cell="meta" data-label="Last sync" style="font-size:0.8rem; color:var(--ares-text-muted);">
                 {{ c.lastTestedAt ? new Date(c.lastTestedAt).toLocaleString() : '—' }}
               </td>
-              <td>
+              <td data-cell="actions">
                 <div style="display:flex; gap:0.4rem; justify-content:flex-end;">
                   <Button icon="pi pi-wifi" size="small" severity="secondary" text
                     :loading="testingCaidoApiId === c.id" v-tooltip.top="'Test Connection'" @click="testCaidoApi(c)" aria-label="Test Connection" />

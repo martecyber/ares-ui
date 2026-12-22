@@ -140,7 +140,7 @@ onMounted(load);
     <div v-if="loading" style="color:var(--ares-text-muted);">Loading…</div>
     <AresErrorState v-else-if="loadError" :error="loadError" what="agents" @retry="load" />
     <div v-else class="ares-card" style="padding:0;">
-      <table class="ares-table">
+      <table class="ares-table ares-table--rows">
         <thead>
           <tr>
             <th style="width:110px;">
@@ -168,17 +168,17 @@ onMounted(load);
         </thead>
         <tbody>
           <tr v-for="a in processedItems" :key="a.id">
-            <td data-label="Status"><AresBadge :value="a.status" :severity="statusSeverity(a.status)" /></td>
-            <td data-label="Name">
+            <td data-cell="status"><AresBadge :value="a.status" :severity="statusSeverity(a.status)" /></td>
+            <td data-cell="title">
               <a href="#" class="agent-name-link" @click.prevent="openAgent(a)">{{ a.name }}</a>
               <div v-if="a.description" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin-top:0.15rem;">{{ a.description }}</div>
             </td>
-            <td data-label="Hostname / platform" style="font-size:0.78rem; color:var(--ares-text-muted);">
+            <td data-cell="meta" style="font-size:0.78rem; color:var(--ares-text-muted);">
               <div v-if="a.hostname" style="font-family:monospace;">{{ a.hostname }}</div>
               <div v-if="a.platform || a.arch">{{ a.platform }}{{ a.arch ? ' / ' + a.arch : '' }}</div>
               <div v-if="!a.hostname && !a.platform">—</div>
             </td>
-            <td data-label="Capabilities">
+            <td data-cell="meta">
               <div v-if="parseCapabilities(a.capabilities).length" style="display:flex; flex-wrap:wrap; gap:0.25rem;">
                 <span v-for="c in parseCapabilities(a.capabilities)" :key="c.tool" class="cap-chip">
                   {{ c.tool }}
@@ -186,15 +186,15 @@ onMounted(load);
               </div>
               <span v-else style="color:var(--ares-text-muted); font-size:0.78rem;">—</span>
             </td>
-            <td data-label="Version" style="font-family:monospace; font-size:0.78rem;">
+            <td data-cell="meta" data-label="Version" style="font-family:monospace; font-size:0.78rem;">
               <span :class="{ 'version-outdated': isOutdated(a) }"
                 v-tooltip.top="isOutdated(a) ? `Latest: ${latestVersion}` : ''">
                 {{ a.version ?? '—' }}
               </span>
             </td>
-            <td data-label="Slots" style="font-size:0.82rem;">{{ a.maxConcurrentTasks ?? 1 }}</td>
-            <td data-label="Last seen" style="font-size:0.78rem; color:var(--ares-text-muted);">{{ lastSeenLabel(a) }}</td>
-            <td data-actions style="text-align:right;">
+            <td data-cell="meta" data-label="Slots" style="font-size:0.82rem;">{{ a.maxConcurrentTasks ?? 1 }}</td>
+            <td data-cell="meta" data-label="Last seen" style="font-size:0.78rem; color:var(--ares-text-muted);">{{ lastSeenLabel(a) }}</td>
+            <td data-cell="actions" style="text-align:right;">
               <Button :icon="a.enabled ? 'pi pi-pause' : 'pi pi-play'"
                 text size="small" class="row-action row-action--toggle"
                 v-tooltip.left="a.enabled ? 'Disable' : 'Enable'" @click="toggleEnabled(a)" :aria-label="a.enabled ? 'Disable' : 'Enable'" />

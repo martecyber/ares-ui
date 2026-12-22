@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { confirmDialog } from '@/composables/useConfirmDialog';
 import { computed, ref, watch } from 'vue';
 import Button from 'primevue/button';
 import Dialog from 'primevue/dialog';
@@ -65,6 +66,10 @@ async function toggleEnabled(s: KbSyncSchedule) {
 }
 
 async function remove(s: KbSyncSchedule) {
+  if (!(await confirmDialog({
+    header: 'Delete schedule',
+    message: `Delete this scheduled sync? It will stop running.`,
+  }))) return;
   await kbSchedulesApi.delete(s.id);
   schedules.value = schedules.value.filter(x => x.id !== s.id);
 }

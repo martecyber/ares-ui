@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useToast } from 'primevue/usetoast';
+import { confirmDialog } from '@/composables/useConfirmDialog';
 import { useRouter } from 'vue-router';
 import { ref, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
@@ -190,11 +192,19 @@ async function addOoo() {
   }
 }
 
+const toast = useToast();
+
 async function deleteOoo(id: number) {
+  if (!(await confirmDialog({
+    header: 'Remove period',
+    message: 'Remove this out-of-office period?', acceptLabel: 'Remove',
+  }))) return;
   try {
     await profileApi.deleteOoo(id);
     oooList.value = oooList.value.filter(o => o.id !== id);
-  } catch { /* silent */ }
+  } catch (e: any) {
+    toast.add({ severity: 'error', summary: 'Couldn’t remove the period', detail: e?.response?.data?.message ?? e.message, life: 5000 });
+  }
 }
 
 // ── API Keys ─────────────────────────────────────────────────────────
@@ -226,10 +236,16 @@ async function createToken() {
 }
 
 async function revokeToken(id: number) {
+  if (!(await confirmDialog({
+    header: 'Revoke API key',
+    message: `Revoke ${tokens.value.find((t) => t.id === id)?.name ?? 'this key'}? Anything using it stops working.`, acceptLabel: 'Revoke', acceptIcon: 'pi pi-ban',
+  }))) return;
   try {
     await apiTokensApi.revoke(id);
     tokens.value = tokens.value.filter(t => t.id !== id);
-  } catch { /* silent */ }
+  } catch (e: any) {
+    toast.add({ severity: 'error', summary: 'Couldn’t revoke the key', detail: e?.response?.data?.message ?? e.message, life: 5000 });
+  }
 }
 
 function copyToken() {

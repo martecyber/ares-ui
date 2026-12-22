@@ -74,7 +74,7 @@ onMounted(async () => {
                 <span class="entry-code">{{ entry.owaspId }}</span>
                 <span style="font-size:0.8rem; color:var(--ares-text-muted);">· OWASP Top 10 {{ entry.year }}</span>
               </div>
-              <div style="font-size:1.05rem; font-weight:700; color:var(--ares-text);">{{ entry.name }}</div>
+              <h1 style="font-size:1.05rem; font-weight:700; color:var(--ares-text); margin:0;">{{ entry.name }}</h1>
             </div>
           </div>
         </div>

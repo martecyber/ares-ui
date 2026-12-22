@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { confirmDialog } from '@/composables/useConfirmDialog';
 import AresEmptyState from '@/components/AresEmptyState.vue';
 import { useUrlState, useScrollMemory } from '@/composables/useUrlState';
 import { useAuthStore } from '@/stores/auth';
@@ -230,6 +231,10 @@ async function exportJson(r: Report) {
 }
 
 async function deleteReport(r: Report) {
+  if (!(await confirmDialog({
+    header: 'Delete report',
+    message: `Delete “${r.title}”? This can’t be undone.`,
+  }))) return;
   try {
     await reportsApi.delete(r.id);
     reports.value = reports.value.filter((x) => x.id !== r.id);

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { confirmDialog } from '@/composables/useConfirmDialog';
 // Grants content for a Caido API integration — embedded as a tab in the Caido API edit
 // dialog rather than its own modal (admin integrations action-menu homogenization).
 import { ref, computed, onMounted } from 'vue';
@@ -92,6 +93,10 @@ async function addGrant() {
 }
 
 async function revoke(grantId: number) {
+  if (!(await confirmDialog({
+    header: 'Revoke grant',
+    message: 'Revoke this grant? The projects it covers can no longer use this integration.', acceptLabel: 'Revoke', acceptIcon: 'pi pi-ban',
+  }))) return;
   try {
     await caidoApiIntegrationApi.deleteGrant(props.integration.id, grantId);
     grants.value = grants.value.filter((x) => x.id !== grantId);

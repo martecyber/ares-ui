@@ -72,7 +72,7 @@ onMounted(load);
 
 <template>
   <div style="max-width:760px; margin:0 auto; padding:2rem 1rem;">
-    <h2 style="font-size:1.25rem; font-weight:700; margin:0 0 0.25rem;">Agent installer</h2>
+    <h1 style="font-size:1.25rem; font-weight:700; margin:0 0 0.25rem;">Agent installer</h1>
     <p style="color:var(--ares-text-muted); font-size:0.875rem; margin:0 0 2rem;">
       Install the ares-agent daemon on a remote host. It pulls scan tasks from this platform
       and reports results back into your projects.
@@ -172,7 +172,7 @@ onMounted(load);
             v-tooltip.left="'Copy'"
             @click="copy(`ares-agent enroll --server ${base} --code <ENROLLMENT_CODE>`)" aria-label="Copy" />
         </div>
-        <pre style="margin:0; padding:0.85rem 1rem; font-size:0.82rem; color:#e2e8f0; white-space:pre-wrap;">ares-agent enroll --server {{ base }} --code &lt;ENROLLMENT_CODE&gt;</pre>
+        <pre style="margin:0; padding:0.85rem 1rem; font-size:0.82rem; color:var(--ares-text); white-space:pre-wrap;">ares-agent enroll --server {{ base }} --code &lt;ENROLLMENT_CODE&gt;</pre>
       </div>
     </section>
 
@@ -185,9 +185,9 @@ onMounted(load);
         <div style="display:flex; align-items:center; justify-content:space-between; padding:0.5rem 0.75rem; border-bottom:1px solid var(--ares-border); background:var(--ares-surface-2);">
           <span style="font-size:0.75rem; color:var(--ares-text-muted);">{{ tab === 'windows' ? 'PowerShell / cmd' : 'systemd' }}</span>
         </div>
-        <pre v-if="tab === 'linux'" style="margin:0; padding:0.85rem 1rem; font-size:0.82rem; color:#e2e8f0;">sudo systemctl enable --now ares-agent
+        <pre v-if="tab === 'linux'" style="margin:0; padding:0.85rem 1rem; font-size:0.82rem; color:var(--ares-text);">sudo systemctl enable --now ares-agent
 sudo systemctl status ares-agent</pre>
-        <pre v-else style="margin:0; padding:0.85rem 1rem; font-size:0.82rem; color:#e2e8f0;">ares-agent run</pre>
+        <pre v-else style="margin:0; padding:0.85rem 1rem; font-size:0.82rem; color:var(--ares-text);">ares-agent run</pre>
       </div>
     </section>
   </div>

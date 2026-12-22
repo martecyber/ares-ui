@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { confirmDialog } from '@/composables/useConfirmDialog';
 // Grants content for a standard tool integration — embedded as a tab in
 // ToolIntegrationFormDialog rather than its own modal (see admin integrations action-menu
 // homogenization: every integration type now edits via one dialog with a Grants tab).
@@ -155,6 +156,10 @@ async function addGrant() {
 }
 
 async function revokeGrant(grantId: number) {
+  if (!(await confirmDialog({
+    header: 'Revoke grant',
+    message: 'Revoke this grant? The projects it covers can no longer use this integration.', acceptLabel: 'Revoke', acceptIcon: 'pi pi-ban',
+  }))) return;
   try {
     await toolIntegrationsApi.revokeGrant(props.integration.id, grantId);
     grants.value = grants.value.filter((g) => g.id !== grantId);
