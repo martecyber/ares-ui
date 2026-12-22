@@ -516,7 +516,6 @@ watch(mobileNavOpen, (open) => {
         </button>
         <span style="display:inline-flex; align-items:flex-start; gap:0.4rem;">
           <img :src="navbarLogo" alt="ARES" class="ares-navbar-brand" />
-          <span class="ares-beta-badge">Beta</span>
         </span>
 
         <div class="ares-topnav">

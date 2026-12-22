@@ -223,7 +223,6 @@ onUnmounted(() => {
       <div class="brand-content">
         <div class="brand-logo-row">
           <img class="brand-logo" :src="logoWhite" alt="ARES" />
-          <span class="ares-beta-badge">Beta</span>
         </div>
         <div class="brand-copy">
           <p class="brand-heading">Aggregate, Discover, <span class="brand-heading-accent">Report.</span></p>
@@ -247,7 +246,6 @@ onUnmounted(() => {
       <div class="form-wrap">
         <div class="form-logo-row">
           <img class="form-logo" :src="formLogo" alt="ARES" />
-          <span class="ares-beta-badge">Beta</span>
         </div>
         <h1 class="form-brand">Log In</h1>
 
