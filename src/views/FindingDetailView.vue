@@ -98,14 +98,14 @@ const editingDue = ref(false);
 const duePickerVal = ref<Date | null>(null);
 
 function openDuePicker() {
-  duePickerVal.value = finding.value?.dueDate ? new Date(finding.value.dueDate) : null;
+  duePickerVal.value = finding.value?.dueDate ? new Date(`${finding.value.dueDate}T00:00`) : null; // local midnight, not UTC
   editingDue.value = true;
 }
 async function saveDueDate() {
   if (!finding.value) return;
   try {
     finding.value = await findingsApi.update(finding.value.id, {
-      dueDate: duePickerVal.value ? duePickerVal.value.toISOString().slice(0, 10) : undefined,
+      dueDate: duePickerVal.value ? fmtDate(duePickerVal.value) : undefined,
       clearDueDate: !duePickerVal.value,
     });
     editingDue.value = false;
@@ -911,7 +911,7 @@ onMounted(async () => {
               <dt>Published</dt>
               <dd>{{ finding.reportedAt ? fmtDate(finding.reportedAt) : '—' }}</dd>
 
-              <template v-if="!finding.isDraft">
+
                 <dt>Due date</dt>
                 <dd style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
                   <template v-if="!editingDue">
@@ -924,10 +924,9 @@ onMounted(async () => {
                   <template v-else>
                     <DatePicker v-model="duePickerVal" show-button-bar date-format="yy-mm-dd" :first-day-of-week="1" style="width:160px;" />
                     <Button icon="pi pi-check" size="small" severity="success" text @click="saveDueDate" aria-label="Confirm" />
-                    <Button icon="pi pi-times" size="small" severity="secondary" text @click="editingDue = false" aria-label="Remove" />
+                    <Button icon="pi pi-times" size="small" severity="secondary" text @click="editingDue = false" aria-label="Cancel" />
                   </template>
                 </dd>
-              </template>
 
               <template v-if="finding.resolvedAt">
                 <dt>Resolved</dt>
