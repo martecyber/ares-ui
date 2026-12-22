@@ -183,7 +183,7 @@ onMounted(load);
       </div>
       <div style="display:flex; gap:0.4rem;">
         <Button icon="pi pi-upload" text size="small" severity="secondary" v-tooltip.top="'Import'" @click="showImport = true" aria-label="Import" />
-        <Button icon="pi pi-plus" label="New procedure" :loading="creating" @click="createNew" />
+        <Button icon="pi pi-plus" :loading="creating" @click="createNew" text size="small" v-tooltip.top="'New procedure'" aria-label="New procedure" />
       </div>
     </div>
 

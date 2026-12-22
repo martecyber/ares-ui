@@ -401,18 +401,12 @@ onMounted(load);
           <Button
             v-if="canEscalate"
             icon="pi pi-search"
-            label="Investigate"
             severity="secondary"
-            size="small"
-            @click="showInvestigate = true"
-          />
+            @click="showInvestigate = true" text size="small" v-tooltip.top="'Investigate'" aria-label="Investigate" />
           <Button
             v-if="canEscalate"
             icon="pi pi-arrow-up-right"
-            label="Escalate"
-            size="small"
-            @click="openEscalateModal"
-          />
+            @click="openEscalateModal" text size="small" v-tooltip.top="'Escalate'" aria-label="Escalate" />
         </div>
       </div>
 

@@ -328,15 +328,15 @@ onMounted(async () => {
             <div v-if="!editingTitle" style="display:flex; align-items:center; gap:0.5rem;">
               <h1 class="ares-page-title" style="margin:0;">{{ template.title }}</h1>
               <Button icon="pi pi-pencil" text size="small" severity="secondary"
-                style="margin-top:0.1rem;" @click="startEditTitle" aria-label="Edit" />
+                style="margin-top:0.1rem;" @click="startEditTitle" v-tooltip.top="'Edit title'" aria-label="Edit title" />
             </div>
             <div v-else style="display:flex; align-items:center; gap:0.5rem; max-width:600px;">
               <InputText v-model="editTitleVal" style="flex:1;" autofocus
                 @keyup.enter="saveTitle" @keyup.escape="editingTitle = false" />
               <Button icon="pi pi-check" size="small" severity="success" text
-                :loading="savingTitle" @click="saveTitle" aria-label="Confirm" />
+                :loading="savingTitle" @click="saveTitle" v-tooltip.top="'Save'" aria-label="Save" />
               <Button icon="pi pi-times" size="small" severity="secondary" text
-                @click="editingTitle = false" aria-label="Remove" />
+                @click="editingTitle = false" v-tooltip.top="'Cancel'" aria-label="Cancel" />
             </div>
           </div>
         </div>

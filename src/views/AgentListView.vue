@@ -133,7 +133,7 @@ onMounted(load);
       <div style="display:flex; gap:0.5rem; align-items:center;">
         <Button icon="pi pi-download" text severity="secondary" size="small"
           v-tooltip.top="'Installer'" @click="$router.push({ name: 'agent-new' })" aria-label="Installer" />
-        <Button icon="pi pi-plus" label="Register agent" @click="showEnrollDialog = true" />
+        <Button icon="pi pi-plus" @click="showEnrollDialog = true" text size="small" v-tooltip.top="'Register agent'" aria-label="Register agent" />
       </div>
     </div>
 

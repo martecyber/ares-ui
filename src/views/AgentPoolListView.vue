@@ -125,7 +125,7 @@ onMounted(load);
         <h1 class="ares-page-title">Agent pools</h1>
         <p class="ares-page-subtitle">Group agents into pools. Projects subscribe to pools, not individual agents.</p>
       </div>
-      <Button icon="pi pi-plus" label="New pool" @click="openCreate" />
+      <Button icon="pi pi-plus" @click="openCreate" text size="small" v-tooltip.top="'New pool'" aria-label="New pool" />
     </div>
 
     <div v-if="loading" style="color:var(--ares-text-muted);">Loading…</div>

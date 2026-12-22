@@ -161,9 +161,9 @@ onMounted(load);
           </div>
         </div>
         <div style="display:flex; align-items:center; gap:0.4rem; flex-shrink:0;">
-          <Button icon="pi pi-download" label="Export" size="small" severity="secondary" text @click="exportGuide" />
-          <Button icon="pi pi-pencil" label="Edit" size="small" severity="secondary" text @click="openEditMeta" />
-          <Button icon="pi pi-plus" label="Add point" size="small" @click="openAddPoint" />
+          <Button icon="pi pi-download" severity="secondary" @click="exportGuide" text size="small" v-tooltip.top="'Export'" aria-label="Export" />
+          <Button icon="pi pi-pencil" severity="secondary" @click="openEditMeta" text size="small" v-tooltip.top="'Edit'" aria-label="Edit" />
+          <Button icon="pi pi-plus" @click="openAddPoint" text size="small" v-tooltip.top="'Add point'" aria-label="Add point" />
         </div>
       </div>
 

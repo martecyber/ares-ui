@@ -225,7 +225,7 @@ onMounted(load);
         <Button icon="pi pi-sync" text size="small" severity="secondary"
           :loading="reclassifying" v-tooltip.top="'Force reclassify — re-check all assets against enabled KB entries now'"
           @click="forceReclassify" aria-label="Force reclassify — re-check all assets against enabled KB entries now" />
-        <Button icon="pi pi-plus" label="Add entry" @click="openCreate" />
+        <Button icon="pi pi-plus" @click="openCreate" text size="small" v-tooltip.top="'Add entry'" aria-label="Add entry" />
       </div>
     </div>
 

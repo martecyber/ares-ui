@@ -159,7 +159,7 @@ onMounted(load);
         <h1 class="ares-page-title">Finding field types</h1>
         <p class="ares-page-subtitle">Configure which fields are available on findings. System fields are mandatory and cannot be removed.</p>
       </div>
-      <Button icon="pi pi-plus" label="New field type" @click="openCreate" />
+      <Button icon="pi pi-plus" @click="openCreate" text size="small" v-tooltip.top="'New field type'" aria-label="New field type" />
     </div>
 
     <div v-if="loading" style="color:var(--ares-text-muted);">Loading…</div>

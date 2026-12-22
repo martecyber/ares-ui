@@ -713,13 +713,10 @@ onMounted(async () => {
         <div v-if="(readonly && canEditInProject) || isRetestContext" style="flex-shrink:0;">
           <Button
             icon="pi pi-pencil"
-            label="Edit in project"
-            size="small"
             @click="router.push({
               name: 'organization-project-finding-detail',
               params: { orgSlug: route.params.orgSlug, projectRef: projectRef(finding!.projectId), findingRef: byId(finding!.id) }
-            })"
-          />
+            })" text size="small" v-tooltip.top="'Edit in project'" aria-label="Edit in project" />
         </div>
 
         <!-- Report by email — MSSP staff only, published findings only. Independent of
@@ -727,62 +724,44 @@ onMounted(async () => {
         <div v-if="!auth.isClient && !finding.isDraft" style="flex-shrink:0;">
           <Button
             icon="pi pi-send"
-            label="Report"
-            size="small"
             severity="secondary"
             v-tooltip.bottom="'Report this finding by email'"
-            @click="showReportDialog = true"
-          />
+            @click="showReportDialog = true" text size="small" aria-label="Report" />
         </div>
 
         <!-- Edit controls (hidden in readonly / RETEST mode) -->
         <div v-if="!coreReadonly" style="display:flex; align-items:center; gap:0.5rem; flex-shrink:0; flex-wrap:wrap;">
           <Button
             icon="pi pi-bookmark"
-            label="Save as template"
-            size="small"
             severity="secondary"
             v-tooltip.bottom="'Snapshot this finding into a reusable KB template'"
-            @click="openSaveTemplate"
-          />
+            @click="openSaveTemplate" text size="small" aria-label="Save as template" />
           <!-- Advance draft state (drafting → pending_review → ready_to_publish) -->
           <Button
             v-if="finding.isDraft && nextDraftStep"
             :icon="nextDraftStep.icon"
-            :label="nextDraftStep.label"
-            size="small"
             severity="secondary"
             :loading="advancingStatus"
-            @click="advanceDraftStatus"
-          />
+            @click="advanceDraftStatus" text size="small" v-tooltip.top="nextDraftStep.label" :aria-label="nextDraftStep.label" />
           <!-- Publish — only at the final draft state -->
           <Button
             v-if="finding.isDraft && finding.statusName === 'ready_to_publish'"
             icon="pi pi-send"
-            label="Publish"
-            size="small"
             severity="success"
             :loading="publishing"
-            @click="publish"
-          />
+            @click="publish" text size="small" v-tooltip.top="'Publish'" aria-label="Publish" />
           <!-- Close / reopen — published findings only -->
           <Button
             v-if="canCloseFinding"
             icon="pi pi-check-circle"
-            label="Close finding"
-            size="small"
             severity="success"
-            @click="openCloseFindingDialog"
-          />
+            @click="openCloseFindingDialog" text size="small" v-tooltip.top="'Close finding'" aria-label="Close finding" />
           <Button
             v-if="canReopenFinding"
             icon="pi pi-replay"
-            label="Reopen"
-            size="small"
             severity="secondary"
             :loading="reopeningFinding"
-            @click="reopenFinding"
-          />
+            @click="reopenFinding" text size="small" v-tooltip.top="'Reopen'" aria-label="Reopen" />
         </div>
       </div>
 

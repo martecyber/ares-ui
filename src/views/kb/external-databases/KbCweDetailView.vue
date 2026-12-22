@@ -153,11 +153,8 @@ onMounted(async () => {
         <div style="display:flex; gap:0.5rem; flex-shrink:0;">
           <Button
             icon="pi pi-external-link"
-            label="MITRE CWE"
-            size="small"
             severity="secondary"
-            @click="openExternal(externalUrl(entry.code))"
-          />
+            @click="openExternal(externalUrl(entry.code))" text size="small" v-tooltip.top="'MITRE CWE'" aria-label="MITRE CWE" />
         </div>
       </div>
 

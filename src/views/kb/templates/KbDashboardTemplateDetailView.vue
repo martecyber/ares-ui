@@ -90,7 +90,7 @@ async function onSaved() {
         <div style="display:flex; gap:0.4rem; align-items:center;">
           <template v-if="host?.canEdit">
             <template v-if="host.editMode">
-              <Button icon="pi pi-plus" label="Add widget" severity="secondary" @click="host.showAddDialog = true" />
+              <Button icon="pi pi-plus" severity="secondary" @click="host.showAddDialog = true" text size="small" v-tooltip.top="'Add widget'" aria-label="Add widget" />
               <Button icon="pi pi-check" text size="small" :loading="host.saving" v-tooltip.top="'Save'" @click="host.saveLayout().then(onSaved)" aria-label="Save" />
               <Button icon="pi pi-times" text size="small" severity="danger" v-tooltip.top="'Cancel'" @click="host.toggleEditMode()" aria-label="Cancel" />
             </template>

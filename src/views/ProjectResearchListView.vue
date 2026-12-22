@@ -84,7 +84,7 @@ function onAvatarError(userId: number) { failedAvatars.value = new Set([...faile
         <h1 class="ares-page-title">Research</h1>
         <p class="ares-page-subtitle">Investigate detections and correlate evidence before deciding whether assets are affected.</p>
       </div>
-      <Button label="New board" icon="pi pi-plus" size="small" @click="showCreate = true" />
+      <Button icon="pi pi-plus" @click="showCreate = true" text size="small" v-tooltip.top="'New board'" aria-label="New board" />
     </div>
 
     <Tabs v-model:value="activeTab">

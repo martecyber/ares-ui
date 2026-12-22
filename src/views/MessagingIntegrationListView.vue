@@ -146,7 +146,7 @@ onMounted(load);
           Bind them to events from a project (detection created) or an organization (SLA due soon).
         </p>
       </div>
-      <Button icon="pi pi-plus" label="New integration" @click="openCreate" />
+      <Button icon="pi pi-plus" @click="openCreate" text size="small" v-tooltip.top="'New integration'" aria-label="New integration" />
     </div>
 
     <div v-if="loading" class="ares-table-empty">Loading…</div>

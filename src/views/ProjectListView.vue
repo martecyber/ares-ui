@@ -79,7 +79,7 @@ onMounted(load);
         <h1 class="ares-page-title">Projects</h1>
         <p class="ares-page-subtitle">{{ context.org?.name ?? '' }} — security projects and assessments.</p>
       </div>
-      <Button v-if="auth.isAdmin" icon="pi pi-plus" label="New project" @click="showCreateDialog = true" />
+      <Button v-if="auth.isAdmin" icon="pi pi-plus" @click="showCreateDialog = true" text size="small" v-tooltip.top="'New project'" aria-label="New project" />
     </div>
 
     <div style="display:flex; gap:0.75rem; margin-bottom:1rem; align-items:center;">

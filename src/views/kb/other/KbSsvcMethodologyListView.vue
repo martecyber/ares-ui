@@ -160,7 +160,7 @@ onMounted(load);
       </div>
       <div style="display:flex; gap:0.4rem;">
         <Button icon="pi pi-upload" text size="small" severity="secondary" v-tooltip.top="'Import'" @click="showImport = true" aria-label="Import" />
-        <Button v-if="canWrite" icon="pi pi-plus" label="New methodology" @click="openCreate" />
+        <Button v-if="canWrite" icon="pi pi-plus" @click="openCreate" text size="small" v-tooltip.top="'New methodology'" aria-label="New methodology" />
       </div>
     </div>
 

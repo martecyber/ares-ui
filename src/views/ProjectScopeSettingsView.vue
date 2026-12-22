@@ -168,17 +168,13 @@ onMounted(() => {
       </div>
       <div style="display:flex; gap:0.5rem;">
         <Button
-          label="Derive assets"
           icon="pi pi-sync"
-          text
-          size="small"
           severity="secondary"
           :loading="deriving"
           :disabled="!inScopeEntries.length"
           v-tooltip.left="'Create assets from in-scope entries'"
-          @click="deriveAssets"
-        />
-        <Button icon="pi pi-plus" label="Add entry" @click="showDialog = true" />
+          @click="deriveAssets" text size="small" aria-label="Derive assets" />
+        <Button icon="pi pi-plus" @click="showDialog = true" text size="small" v-tooltip.top="'Add entry'" aria-label="Add entry" />
       </div>
     </div>
 

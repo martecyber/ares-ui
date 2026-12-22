@@ -150,7 +150,7 @@ onMounted(() => Promise.all([loadList(), loadTypeCounts()]));
         <AssetViewToggle :mode="viewMode" @change="switchMode" />
         <template v-if="!auth.isClient">
           <Button icon="pi pi-tag" text size="small" severity="secondary" v-tooltip.top="'Manage tags'" @click="showTagManager = true" aria-label="Manage tags" />
-          <Button icon="pi pi-plus" label="New asset" @click="showAddDialog = true" />
+          <Button icon="pi pi-plus" @click="showAddDialog = true" text size="small" v-tooltip.top="'New asset'" aria-label="New asset" />
         </template>
       </div>
     </div>

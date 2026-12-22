@@ -291,7 +291,7 @@ onUnmounted(stopClassifyPoll);
           <Button icon="pi pi-refresh" text size="small" severity="secondary"
             :loading="reclassifying" v-tooltip.top="'Recalculate scope'" @click="reclassify" aria-label="Recalculate scope" />
           <Button icon="pi pi-tag" text size="small" severity="secondary" v-tooltip.top="'Manage tags'" @click="showTagManager = true" aria-label="Manage tags" />
-          <Button icon="pi pi-plus" label="Add asset" severity="secondary" @click="showAddDialog = true" />
+          <Button icon="pi pi-plus" severity="secondary" @click="showAddDialog = true" text size="small" v-tooltip.top="'Add asset'" aria-label="Add asset" />
           <Button icon="pi pi-upload" text size="small" v-tooltip.top="'Import'"
             @click="router.push({ name: 'organization-project-import-list', params: { orgSlug: orgSlug(orgId), projectRef: projectRef(projectId) } })" aria-label="Import" />
         </template>

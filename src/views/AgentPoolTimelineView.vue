@@ -314,8 +314,8 @@ onUnmounted(() => { if (pollTimer) clearTimeout(pollTimer); });
           </p>
         </div>
       </div>
-      <Button icon="pi pi-refresh" label="Refresh" size="small" severity="secondary"
-        :loading="loading" @click="load" style="align-self:center;" />
+      <Button icon="pi pi-refresh" severity="secondary"
+        :loading="loading" @click="load" style="align-self:center;" text size="small" v-tooltip.top="'Refresh'" aria-label="Refresh" />
     </div>
 
     <p v-if="error" style="color:var(--ares-error); margin-bottom:0.75rem;">{{ error }}</p>

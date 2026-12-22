@@ -62,6 +62,17 @@ function violations(): string[] {
     if (!name.startsWith('api/') && /\b(apiClient|axios)\.(get|post|put|patch|delete)\b|\bfetch\(\s*['"`]\/api/.test(source)) {
       out.add(`http-outside-api  ${name}`);
     }
+    // page header actions are icon buttons: the name goes in v-tooltip and aria-label
+    for (const block of source.split(/class="ares-page-header\b/).slice(1)) {
+      let depth = 1;
+      let end = 0;
+      for (const tag of block.matchAll(/<div\b(?:[^>"]|"[^"]*")*?(\/?)>|<\/div>/g)) {
+        depth += tag[0] === '</div>' ? -1 : tag[1] ? 0 : 1;
+        end = tag.index!;
+        if (depth === 0) break;
+      }
+      if (/<Button\b(?:[^>"]|"[^"]*")*?\s:?label=/.test(block.slice(0, end))) out.add(`labelled-header-button  ${name}`);
+    }
     const code = source.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');
     if (/\bwindow\.(confirm|alert)\(/.test(code)) out.add(`native-dialog  ${name}`);
   }

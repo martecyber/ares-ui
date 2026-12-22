@@ -283,7 +283,7 @@ onMounted(async () => {
       </div>
       <div v-if="!auth.isClient" style="display:flex; gap:0.5rem;">
         <template v-if="isRetestType">
-          <Button icon="pi pi-plus" label="Add findings" @click="showRetestPicker = true" />
+          <Button icon="pi pi-plus" @click="showRetestPicker = true" text size="small" v-tooltip.top="'Add findings'" aria-label="Add findings" />
         </template>
         <template v-else>
           <Button
@@ -296,7 +296,7 @@ onMounted(async () => {
             :loading="batchPublishing"
             v-tooltip.top="`Publish ready (${readyToPublishCount})`"
             @click="publishBatch" :aria-label="`Publish ready (${readyToPublishCount})`" />
-          <Button icon="pi pi-plus" label="New finding" @click="showForm = true" />
+          <Button icon="pi pi-plus" @click="showForm = true" text size="small" v-tooltip.top="'New finding'" aria-label="New finding" />
         </template>
       </div>
     </div>

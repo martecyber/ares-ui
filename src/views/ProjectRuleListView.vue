@@ -377,7 +377,7 @@ const activeCount = computed(() => rules.value.filter((r) => r.enabled).length);
           </span>
         </p>
       </div>
-      <Button icon="pi pi-plus" label="Add rule" @click="openCreate" />
+      <Button icon="pi pi-plus" @click="openCreate" text size="small" v-tooltip.top="'Add rule'" aria-label="Add rule" />
     </div>
 
     <div v-if="loading" class="ares-table-empty"><ProgressSpinner style="width:32px;height:32px;" /></div>

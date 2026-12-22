@@ -146,18 +146,12 @@ onMounted(async () => {
         <div style="display:flex; gap:0.5rem; flex-shrink:0;">
           <Button
             icon="pi pi-external-link"
-            label="NVD"
-            size="small"
             severity="secondary"
-            @click="openExternal(nvdUrl(entry.cveId))"
-          />
+            @click="openExternal(nvdUrl(entry.cveId))" text size="small" v-tooltip.top="'NVD'" aria-label="NVD" />
           <Button
             icon="pi pi-external-link"
-            label="MITRE"
-            size="small"
             severity="secondary"
-            @click="openExternal(mitreUrl(entry.cveId))"
-          />
+            @click="openExternal(mitreUrl(entry.cveId))" text size="small" v-tooltip.top="'MITRE'" aria-label="MITRE" />
         </div>
       </div>
 

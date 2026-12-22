@@ -103,7 +103,7 @@ async function remove(e: Event, id: number) {
           dashboard so it doesn't have to start blank.
         </p>
       </div>
-      <Button icon="pi pi-plus" label="New template" @click="openCreate" />
+      <Button icon="pi pi-plus" @click="openCreate" text size="small" v-tooltip.top="'New template'" aria-label="New template" />
     </div>
 
     <div style="display:flex; gap:0.6rem; margin-bottom:0.85rem; flex-wrap:wrap;">

@@ -177,7 +177,7 @@ onMounted(load);
       </div>
       <div style="display:flex; gap:0.5rem;">
         <Button icon="pi pi-upload" text severity="secondary" size="small" v-tooltip.top="'Import'" @click="showImport = true" aria-label="Import" />
-        <Button icon="pi pi-plus" label="New template" @click="showCreate = true" />
+        <Button icon="pi pi-plus" @click="showCreate = true" text size="small" v-tooltip.top="'New template'" aria-label="New template" />
       </div>
     </div>
 

@@ -104,7 +104,7 @@ onMounted(load);
           <code>{{ varPlaceholderExample }}</code>-style variables — resolved from the finding when the report is sent.
         </p>
       </div>
-      <Button icon="pi pi-plus" label="New template" :loading="creating" @click="createNew" />
+      <Button icon="pi pi-plus" :loading="creating" @click="createNew" text size="small" v-tooltip.top="'New template'" aria-label="New template" />
     </div>
 
     <div style="margin-bottom:0.85rem;">

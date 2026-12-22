@@ -103,8 +103,8 @@ onMounted(load);
           <span v-if="saved" style="font-size:0.8rem; color:var(--ares-success);">
             <i class="pi pi-check" /> Saved
           </span>
-          <Button label="Save" icon="pi pi-check" size="small"
-            :loading="saving" :disabled="!name.trim()" @click="save" />
+          <Button icon="pi pi-check"
+            :loading="saving" :disabled="!name.trim()" @click="save" text size="small" v-tooltip.top="'Save'" aria-label="Save" />
         </div>
       </div>
 

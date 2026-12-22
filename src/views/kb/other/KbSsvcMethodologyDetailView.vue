@@ -238,7 +238,7 @@ onMounted(load);
             </template>
             <template v-else>
               <Button icon="pi pi-pencil" text severity="secondary" size="small" v-tooltip.top="'Edit roles'" @click="editMode = true" aria-label="Edit roles" />
-              <Button icon="pi pi-plus" label="New role" @click="openAddRole" />
+              <Button icon="pi pi-plus" @click="openAddRole" text size="small" v-tooltip.top="'New role'" aria-label="New role" />
             </template>
           </template>
         </div>

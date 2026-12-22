@@ -223,8 +223,8 @@ defineExpose({ reload: load });
         <p class="ares-page-subtitle">{{ subtitle }}</p>
       </div>
       <div style="display:flex; gap:0.5rem;">
-        <Button icon="pi pi-copy" label="New from template" severity="secondary" @click="openFromTemplate" />
-        <Button icon="pi pi-plus" label="New workflow" @click="openCreate" />
+        <Button icon="pi pi-copy" severity="secondary" @click="openFromTemplate" text size="small" v-tooltip.top="'New from template'" aria-label="New from template" />
+        <Button icon="pi pi-plus" @click="openCreate" text size="small" v-tooltip.top="'New workflow'" aria-label="New workflow" />
       </div>
     </div>
 

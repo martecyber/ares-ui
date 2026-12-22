@@ -394,7 +394,7 @@ onMounted(load);
         <h1 class="ares-page-title">Scanner Imports</h1>
         <p class="ares-page-subtitle">Import scan results from external security tools.</p>
       </div>
-      <Button icon="pi pi-plus" label="New import" @click="openDialog" />
+      <Button icon="pi pi-plus" @click="openDialog" text size="small" v-tooltip.top="'New import'" aria-label="New import" />
     </div>
 
     <!-- Import history -->

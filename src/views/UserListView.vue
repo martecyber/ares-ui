@@ -219,7 +219,7 @@ async function doResetPassword() {
         <h1 class="ares-page-title">Users</h1>
         <p class="ares-page-subtitle">MSSP operators and administrators.</p>
       </div>
-      <Button icon="pi pi-plus" label="New user" @click="openCreate" />
+      <Button icon="pi pi-plus" @click="openCreate" text size="small" v-tooltip.top="'New user'" aria-label="New user" />
     </div>
 
     <p v-if="err" style="color:var(--ares-error); margin-bottom:1rem;">{{ err }}</p>
