@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import { useRowLink } from '@/composables/useRowLink';
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, reactive, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import {
   attackApi,
   type AttackTactic,
   type AttackTechnique,
-  type AttackMitigation,
   type AttackMatrix,
   type AttackSyncStats,
 } from '@/api/kb';
@@ -20,35 +18,21 @@ const auth = useAuthStore();
 const router = useRouter();
 const showSyncManager = ref(false);
 
-type Tab = 'matrix' | 'techniques' | 'mitigations';
-
-// ── State ─────────────────────────────────────────────────────────────────
-
 const stats       = ref<AttackSyncStats | null>(null);
-const mitigations = ref<AttackMitigation[]>([]);
 const loadingMatrix     = ref(false);
-const loadingMitigations = ref(false);
 const syncing  = ref(false);
 const errMatrix = ref<string | null>(null);
-const errMit    = ref<string | null>(null);
 const syncMsg   = ref<string | null>(null);
 
-const tab    = ref<Tab>('matrix');
 const matrix = ref<AttackMatrix>('enterprise-attack');
 
-const mitSearch = ref('');
-
-// ── Techniques search tab (flat, paginated, AQL-searchable — the matrix tab above loads
-// everything at once and can't reasonably host a QueryBar; this is the "list view" this initiative's
-// AQL search bar rollout otherwise gives every KB catalog) ────────────────────────────────────────
-const techniques         = ref<AttackTechnique[]>([]);
-const loadingTechniques  = ref(false);
-const errTechniques      = ref<string | null>(null);
-const techSearchState    = ref<{ mode: 'basic' | 'aql'; value: string }>({ mode: 'basic', value: '' });
-const techPage           = ref(0);
-const techTotalPages     = ref(0);
-const techTotalElements  = ref(0);
-const TECH_PAGE_SIZE     = 50;
+// ── Search (filters the matrix itself) ────────────────────────────────────
+const searchState = ref<{ mode: 'basic' | 'aql'; value: string }>({ mode: 'basic', value: '' });
+/** ATT&CK ids matching the search; null when there is no search. */
+const matches     = ref<Set<string> | null>(null);
+const searching   = ref(false);
+const errSearch   = ref<string | null>(null);
+let searchSeq = 0;
 
 const matrices: { value: AttackMatrix; label: string }[] = [
   { value: 'enterprise-attack', label: 'Enterprise' },
@@ -98,17 +82,23 @@ function buildColumns(tactics: AttackTactic[], techniques: AttackTechnique[]) {
   });
 }
 
-// ── Mitigations filter ────────────────────────────────────────────────────
-
-const filteredMitigations = computed(() => {
-  const q = mitSearch.value.trim().toLowerCase();
-  if (!q) return mitigations.value;
-  return mitigations.value.filter(m =>
-    (m.attackId ?? '').toLowerCase().includes(q) ||
-    (m.name ?? '').toLowerCase().includes(q) ||
-    (m.description ?? '').toLowerCase().includes(q)
-  );
+// While searching, a technique shows if it or one of its subtechniques matches, and tactics
+// without a match are hidden so the hits don't sit off-screen.
+const visibleColumns = computed<TacticCol[]>(() => {
+  const found = matches.value;
+  if (!found) return columns.value;
+  return columns.value.map(col => ({
+    tactic: col.tactic,
+    groups: col.groups.flatMap(g => {
+      const subs = g.subs.filter(s => found.has(s.attackId));
+      if (!found.has(g.parent.attackId) && !subs.length) return [];
+      return [reactive({ parent: g.parent, subs, expanded: subs.length > 0 })];
+    }),
+  })).filter(col => col.groups.length);
 });
+
+const matchCount = computed(() => new Set(visibleColumns.value.flatMap(col => col.groups.flatMap(g =>
+  [g.parent, ...g.subs].map(t => t.attackId).filter(id => matches.value?.has(id))))).size);
 
 // ── Loaders ───────────────────────────────────────────────────────────────
 
@@ -129,46 +119,41 @@ async function loadMatrix() {
   }
 }
 
-async function loadTechniquesSearch() {
-  loadingTechniques.value = true;
-  errTechniques.value = null;
+async function runSearch() {
+  const seq = ++searchSeq;
+  const { mode, value } = searchState.value;
+  errSearch.value = null;
+  if (!value) {
+    matches.value = null;
+    searching.value = false;
+    return;
+  }
+  searching.value = true;
   try {
-    const result = await attackApi.techniques({
-      matrix: matrix.value,
-      q:   techSearchState.value.mode === 'basic' && techSearchState.value.value ? techSearchState.value.value : undefined,
-      aql: techSearchState.value.mode === 'aql' && techSearchState.value.value ? techSearchState.value.value : undefined,
-      page: techPage.value,
-      size: TECH_PAGE_SIZE,
-    });
-    techniques.value = result.items;
-    techTotalPages.value = result.totalPages;
-    techTotalElements.value = result.total;
+    const ids = new Set<string>();
+    let page = 0, totalPages = 1;
+    // The server caps a page at 200, and the matrix needs every match.
+    while (page < totalPages && seq === searchSeq) {
+      const result = await attackApi.techniques({
+        matrix: matrix.value,
+        [mode === 'aql' ? 'aql' : 'q']: value,
+        page: page++,
+        size: 200,
+      });
+      result.items.forEach(t => ids.add(t.attackId));
+      totalPages = result.totalPages;
+    }
+    if (seq === searchSeq) matches.value = ids;
   } catch (e: any) {
-    errTechniques.value = e?.response?.data?.detail ?? 'Failed to load techniques.';
+    if (seq === searchSeq) errSearch.value = e?.response?.data?.detail ?? 'Search failed.';
   } finally {
-    loadingTechniques.value = false;
+    if (seq === searchSeq) searching.value = false;
   }
 }
 
-function onTechQuerySearch(payload: { mode: 'basic' | 'aql'; value: string }) {
-  techSearchState.value = payload;
-  techPage.value = 0;
-  loadTechniquesSearch();
-}
-function techPrevPage() { if (techPage.value > 0) { techPage.value--; loadTechniquesSearch(); } }
-function techNextPage() { if (techPage.value < techTotalPages.value - 1) { techPage.value++; loadTechniquesSearch(); } }
-
-async function loadMitigations() {
-  loadingMitigations.value = true;
-  errMit.value = null;
-  mitigations.value = [];
-  try {
-    mitigations.value = await attackApi.allMitigations(matrix.value);
-  } catch (e: any) {
-    errMit.value = e?.response?.data?.detail ?? 'Failed to load mitigations.';
-  } finally {
-    loadingMitigations.value = false;
-  }
+function onSearch(payload: { mode: 'basic' | 'aql'; value: string }) {
+  searchState.value = payload;
+  runSearch();
 }
 
 async function loadStats() {
@@ -202,12 +187,8 @@ async function triggerSync() {
 
 // ── Actions ───────────────────────────────────────────────────────────────
 
-const rowClick = useRowLink();
 function goTechnique(t: AttackTechnique) {
-  router.push(techniqueRoute(t));
-}
-function techniqueRoute(t: AttackTechnique) {
-  return { name: 'kb-attack-technique-detail', params: { techniqueId: t.attackId }, query: { matrix: t.matrix } };
+  router.push({ name: 'kb-attack-technique-detail', params: { techniqueId: t.attackId }, query: { matrix: t.matrix } });
 }
 
 function handleParentClick(grp: TechGroup) {
@@ -221,21 +202,9 @@ function handleParentClick(grp: TechGroup) {
 // ── Watchers ──────────────────────────────────────────────────────────────
 
 watch(matrix, () => {
-  columns.value = [];
-  mitigations.value = [];
-  if (tab.value === 'matrix') loadMatrix();
-  else if (tab.value === 'techniques') { techPage.value = 0; loadTechniquesSearch(); }
-  else loadMitigations();
-});
-
-watch(tab, (newTab) => {
-  if (newTab === 'matrix') {
-    if (!columns.value.length) loadMatrix();
-  } else if (newTab === 'techniques') {
-    if (!techniques.value.length) loadTechniquesSearch();
-  } else {
-    if (!mitigations.value.length) loadMitigations();
-  }
+  matches.value = null;
+  loadMatrix();
+  runSearch();
 });
 
 watch(showSyncManager, (open) => {
@@ -286,47 +255,46 @@ onMounted(() => {
           @click="matrix = m.value"
         >{{ m.label }}</button>
       </div>
-      <!-- Tab selector -->
-      <div class="pill-group">
-        <button type="button" class="pill-btn" :class="{ active: tab === 'matrix' }" @click="tab = 'matrix'">
-          <i class="pi pi-table" /> Tactics &amp; Techniques
-        </button>
-        <button type="button" class="pill-btn" :class="{ active: tab === 'techniques' }" @click="tab = 'techniques'">
-          <i class="pi pi-search" /> Search Techniques
-        </button>
-        <button type="button" class="pill-btn" :class="{ active: tab === 'mitigations' }" @click="tab = 'mitigations'">
-          <i class="pi pi-shield" /> Mitigations
-        </button>
+      <div class="matrix-search">
+        <QueryBar entity="attackTechnique" placeholder="Search techniques by ID, name, description…" @search="onSearch" />
       </div>
+      <span v-if="matches && !searching" class="match-count" role="status">
+        {{ matchCount.toLocaleString() }} {{ matchCount === 1 ? 'match' : 'matches' }}
+      </span>
     </div>
 
-    <!-- ══ MATRIX TAB ══════════════════════════════════════════════════════ -->
-    <div v-if="tab === 'matrix'">
+    <!-- Matrix -->
+    <div>
+      <div v-if="errSearch" class="err-msg">{{ errSearch }}</div>
       <div v-if="errMatrix" class="err-msg">{{ errMatrix }}</div>
       <AresLoadingState v-if="loadingMatrix" label="Loading matrix…" />
       <div v-else-if="!columns.length && !errMatrix" class="ares-table-empty">
         No data. {{ !stats?.techniques ? 'Run Sync to import ATT&CK.' : 'Select a different matrix.' }}
       </div>
 
+      <div v-else-if="columns.length && !visibleColumns.length" class="ares-table-empty">
+        No techniques in this matrix match your search.
+      </div>
+
       <div v-else-if="columns.length" class="matrix-scroll">
         <div
           class="matrix-grid"
-          :style="{ gridTemplateColumns: `repeat(${columns.length}, minmax(158px, 1fr))` }"
+          :style="{ gridTemplateColumns: `repeat(${visibleColumns.length}, minmax(158px, ${matches ? '240px' : '1fr'}))` }"
         >
           <!-- Tactic headers -->
           <div
-            v-for="col in columns"
+            v-for="col in visibleColumns"
             :key="col.tactic.attackId"
             class="tactic-header"
           >
             <span class="tactic-id">{{ col.tactic.attackId }}</span>
             <span class="tactic-name">{{ col.tactic.name }}</span>
-            <span class="tactic-count">{{ col.groups.length }} techniques</span>
+            <span class="tactic-count">{{ col.groups.length }} {{ col.groups.length === 1 ? 'technique' : 'techniques' }}</span>
           </div>
 
           <!-- Technique columns -->
           <div
-            v-for="col in columns"
+            v-for="col in visibleColumns"
             :key="col.tactic.attackId + '-body'"
             class="tactic-body"
           >
@@ -386,101 +354,6 @@ onMounted(() => {
               </template>
             </template>
           </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ══ TECHNIQUES SEARCH TAB ═══════════════════════════════════════════ -->
-    <div v-else-if="tab === 'techniques'">
-      <div style="margin-bottom:1rem;">
-        <QueryBar entity="attackTechnique" placeholder="Search by ID, name, description…" @search="onTechQuerySearch" />
-      </div>
-
-      <p v-if="errTechniques" class="err-msg">{{ errTechniques }}</p>
-      <AresLoadingState v-if="loadingTechniques" />
-      <div v-else-if="!techniques.length" class="ares-table-empty">No techniques found.</div>
-
-      <div v-else class="ares-table-wrap">
-        <table class="ares-table">
-          <thead>
-            <tr>
-              <th style="width:110px;">ID</th>
-              <th>Name</th>
-              <th style="width:130px;">Matrix</th>
-              <th>Tactics</th>
-              <th>Platforms</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="t in techniques" :key="t.id" class="clickable-row" @click="rowClick($event, techniqueRoute(t))">
-              <td><RouterLink class="row-link" :to="techniqueRoute(t)"><code style="font-size:max(var(--ares-min-text), 0.72rem);">{{ t.attackId }}</code></RouterLink></td>
-              <td style="font-size:0.82rem;">
-                {{ t.name }}
-                <span v-if="t.subtechnique" class="ares-badge" style="font-size:max(var(--ares-min-text), 0.6rem); margin-left:0.35rem;">sub</span>
-                <span v-if="t.deprecated || t.revoked" class="ares-badge" style="font-size:max(var(--ares-min-text), 0.6rem); margin-left:0.35rem; opacity:0.6;">
-                  {{ t.deprecated ? 'deprecated' : 'revoked' }}
-                </span>
-              </td>
-              <td style="font-size:0.75rem; color:var(--ares-text-muted);">{{ t.matrix }}</td>
-              <td>
-                <span v-for="tc in t.tactics.slice(0, 2)" :key="tc" class="ares-badge" style="font-size:max(var(--ares-min-text), 0.62rem); margin-right:0.25rem;">{{ tc }}</span>
-                <span v-if="t.tactics.length > 2" class="ares-badge" style="font-size:max(var(--ares-min-text), 0.62rem); opacity:0.6;">+{{ t.tactics.length - 2 }}</span>
-              </td>
-              <td>
-                <span v-for="p in t.platforms.slice(0, 2)" :key="p" class="ares-badge" style="font-size:max(var(--ares-min-text), 0.62rem); margin-right:0.25rem;">{{ p }}</span>
-                <span v-if="t.platforms.length > 2" class="ares-badge" style="font-size:max(var(--ares-min-text), 0.62rem); opacity:0.6;">+{{ t.platforms.length - 2 }}</span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div v-if="techTotalPages > 1" style="display:flex; align-items:center; gap:0.75rem; margin-top:0.75rem; font-size:0.82rem;">
-        <Button text size="small" icon="pi pi-chevron-left" :disabled="techPage === 0" @click="techPrevPage" aria-label="Previous" />
-        <span style="color:var(--ares-text-muted);">Page {{ techPage + 1 }} / {{ techTotalPages }} &nbsp;({{ techTotalElements.toLocaleString() }} total)</span>
-        <Button text size="small" icon="pi pi-chevron-right" :disabled="techPage >= techTotalPages - 1" @click="techNextPage" aria-label="Expand" />
-      </div>
-    </div>
-
-    <!-- ══ MITIGATIONS TAB ═════════════════════════════════════════════════ -->
-    <div v-else-if="tab === 'mitigations'">
-      <div v-if="errMit" class="err-msg">{{ errMit }}</div>
-
-      <div class="mit-toolbar">
-        <input
-          v-model="mitSearch"
-          type="text"
-          class="ares-input"
-          placeholder="Search by ID, name or description…"
-          style="flex:1; max-width:480px;"
-        />
-        <span v-if="!loadingMitigations" class="mit-count">
-          {{ filteredMitigations.length.toLocaleString() }} mitigations
-        </span>
-      </div>
-
-      <AresLoadingState v-if="loadingMitigations" label="Loading mitigations…" />
-      <div v-else-if="!filteredMitigations.length" class="ares-table-empty">
-        {{ mitigations.length ? 'No matches for your search.' : 'No mitigations found.' }}
-      </div>
-
-      <div v-else class="mit-list">
-        <div
-          v-for="m in filteredMitigations"
-          :key="m.id"
-          class="mit-card"
-          :class="{ deprecated: m.deprecated }"
-        >
-          <div class="mit-header">
-            <code class="mit-id">{{ m.attackId }}</code>
-            <span class="mit-name">{{ m.name }}</span>
-            <a
-              :href="`https://attack.mitre.org/mitigations/${m.attackId}/`"
-              target="_blank" rel="noopener"
-              class="mit-ext" title="View on ATT&CK"
-            ><i class="pi pi-external-link" /></a>
-          </div>
-          <p v-if="m.description" class="mit-desc">{{ m.description }}</p>
         </div>
       </div>
     </div>
@@ -590,29 +463,8 @@ onMounted(() => {
 }
 .sub-cell .tech-name { font-weight: 400; font-style: italic; }
 
-/* ── Mitigations ── */
-.mit-toolbar { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
-.mit-count   { font-size: 0.78rem; color: var(--ares-text-muted); white-space: nowrap; }
-.mit-list    { display: flex; flex-direction: column; gap: 0.5rem; }
-.mit-card {
-  background: var(--ares-surface); border: 1px solid var(--ares-border);
-  border-radius: var(--ares-radius); padding: 0.75rem 1rem; transition: border-color 0.12s;
-}
-.mit-card:hover { border-color: var(--ares-accent); }
-.mit-card.deprecated { opacity: 0.5; }
-.mit-header { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.3rem; }
-.mit-id   { font-family: monospace; font-size: max(var(--ares-min-text), 0.72rem); color: var(--ares-accent); flex-shrink: 0; }
-.mit-name { font-size: 0.85rem; font-weight: 600; flex: 1; }
-.mit-ext  { color: var(--ares-text-muted); font-size: 0.8rem; text-decoration: none; transition: color 0.12s; }
-.mit-ext:hover { color: var(--ares-accent); }
-.mit-desc {
-  font-size: 0.78rem; color: var(--ares-text-muted); line-height: 1.6; margin: 0;
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
-}
-
-/* ── Techniques search tab ── */
-.clickable-row { cursor: pointer; }
-.clickable-row:hover td { background: var(--ares-surface); }
+.matrix-search { flex: 1 1 320px; min-width: 0; }
+.match-count   { font-size: 0.78rem; color: var(--ares-text-muted); white-space: nowrap; }
 
 @media (max-width: 767px) {
   .pill-group { flex-wrap: wrap; max-width: 100%; }
