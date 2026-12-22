@@ -426,25 +426,25 @@ onMounted(load);
               <Button label="Save" :loading="saving" :disabled="!canSave" @click="save" />
             </div>
 
-            <!-- Danger zone -->
-            <div class="danger-zone">
-              <div style="font-size:0.78rem; font-weight:600; color:var(--ares-tone-red); margin-bottom:0.5rem;">Danger zone</div>
-
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; padding-bottom:0.85rem; margin-bottom:0.85rem; border-bottom:1px solid color-mix(in srgb, var(--p-red-500) 25%, transparent);">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-top:1rem;">
                 <span v-if="project?.status !== 'completed'" style="font-size:0.8rem; color:var(--ares-text-muted);">Mark this project as complete. It stops counting toward active work.</span>
                 <span v-else style="font-size:0.8rem; color:var(--ares-text-muted);">Reopen this project so it counts as active again.</span>
                 <Button
                   v-if="project?.status !== 'completed'"
-                  label="Mark complete" icon="pi pi-check" severity="danger" outlined size="small"
+                  label="Mark complete" icon="pi pi-check" severity="secondary" outlined size="small"
                   :loading="completing" @click="completeProject"
                 />
                 <Button
                   v-else
-                  label="Reopen" icon="pi pi-refresh" severity="danger" outlined size="small"
+                  label="Reopen" icon="pi pi-refresh" severity="secondary" outlined size="small"
                   :loading="reopening" @click="reopenProject"
                 />
               </div>
               <Message v-if="completeError" severity="error" :closable="false" style="margin-bottom:0.85rem;">{{ completeError }}</Message>
+
+            <!-- Danger zone -->
+            <div class="danger-zone">
+              <div style="font-size:0.78rem; font-weight:600; color:var(--ares-tone-red); margin-bottom:0.5rem;">Danger zone</div>
 
               <div v-if="!showDeleteConfirm" style="display:flex; align-items:center; justify-content:space-between; gap:1rem;">
                 <span style="font-size:0.8rem; color:var(--ares-text-muted);">Permanently delete this project, including all findings, detections and assets.</span>

@@ -75,7 +75,7 @@ async function submit() {
       <div style="display:flex; align-items:center; gap:0.5rem;">
         <input type="color" v-model="color"
           style="width:2.2rem; height:2.2rem; padding:0; border:1px solid var(--ares-border); border-radius:var(--ares-radius); background:none; cursor:pointer;" />
-        <InputText v-model="name" placeholder="Tag name…" style="flex:1;" autofocus @keyup.enter="submit" />
+        <InputText aria-label="Tag name" v-model="name" placeholder="Tag name…" style="flex:1;" autofocus @keyup.enter="submit" />
       </div>
       <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
         <Button label="Cancel" severity="secondary" size="small" @click="close" />

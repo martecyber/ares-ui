@@ -124,7 +124,7 @@ async function deriveAssets() {
     message: `Create assets from the ${n} in-scope entr${n === 1 ? 'y' : 'ies'}? Assets that already exist are matched, not duplicated.`,
     acceptLabel: 'Derive assets',
     acceptSeverity: 'primary',
-    acceptIcon: 'pi pi-sync',
+    acceptIcon: 'pi pi-box',
   });
   if (!ok) return;
   deriving.value = true;
@@ -167,7 +167,7 @@ onMounted(() => {
       </div>
       <div style="display:flex; gap:0.5rem;">
         <Button
-          icon="pi pi-sync"
+          icon="pi pi-box"
           severity="secondary"
           :loading="deriving"
           :disabled="!inScopeEntries.length"
@@ -272,14 +272,21 @@ onMounted(() => {
     <!-- Add entry dialog -->
     <Dialog v-model:visible="showDialog" header="Add scope entry" modal style="width:30rem;">
       <div style="display:flex; flex-direction:column; gap:0.75rem; padding-top:0.5rem;">
-        <Select v-model="form.kind" :options="SCOPE_KINDS" option-label="label" option-value="value" placeholder="Type" class="w-full" />
         <div>
-          <Textarea v-model="form.value" rows="3" auto-resize
-            placeholder="Value (domain, URL, IP...) — one per line for multiple entries" class="w-full"
+          <label class="ares-label" for="scope-kind">Type</label>
+          <Select v-model="form.kind" input-id="scope-kind" :options="SCOPE_KINDS" option-label="label" option-value="value" placeholder="Type" class="w-full" />
+        </div>
+        <div>
+          <label class="ares-label" for="scope-value">Value</label>
+          <Textarea id="scope-value" v-model="form.value" rows="3" auto-resize
+            placeholder="Domain, URL, IP…" class="w-full"
             style="max-height:12rem; overflow-y:auto;" />
           <p class="scope-hint">One value per line to add multiple entries with the same type, notes, and scope.</p>
         </div>
-        <InputText v-model="form.notes" placeholder="Notes (optional)" class="w-full" />
+        <div>
+          <label class="ares-label" for="scope-notes">Notes (optional)</label>
+          <InputText id="scope-notes" v-model="form.notes" class="w-full" />
+        </div>
         <div style="display:flex; align-items:center; gap:0.6rem;">
           <ToggleSwitch v-model="form.inScope" />
           <span style="font-size:0.85rem;">{{ form.inScope ? 'In scope' : 'Out of scope' }}</span>

@@ -229,7 +229,7 @@ onMounted(() => { load(); loadStats(); });
 }
 
 .edition-btn.active {
-  background: var(--ares-accent);
+  background: var(--p-primary-color);
   color: #fff;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
 }

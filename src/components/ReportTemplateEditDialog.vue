@@ -219,7 +219,7 @@ onMounted(async () => {
               placeholder="Select…"
               style="width:100%;"
             />
-            <Select
+            <Select aria-label="Field type"
               v-else
               v-model="v.fieldTypeId"
               :options="fieldTypes"

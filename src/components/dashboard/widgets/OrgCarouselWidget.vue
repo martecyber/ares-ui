@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { orgLogoSrc } from '@/api/org-logos';
 import { orgSlug } from '@/api/org-refs';
-import { computed, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { organizationsApi, type Organization } from '@/api/organizations';
 import WidgetLoading from './WidgetLoading.vue';
@@ -33,6 +33,21 @@ onMounted(async () => {
     loading.value = false;
   }
 });
+
+const overflows = ref(false);
+function measure() {
+  const el = carouselRef.value;
+  overflows.value = !!el && el.scrollWidth > el.clientWidth + 1;
+}
+let observer: ResizeObserver | null = null;
+watch(carouselRef, (el) => {
+  observer?.disconnect();
+  if (!el) return;
+  observer = new ResizeObserver(measure);
+  observer.observe(el);
+});
+watch(() => filteredOrgs.value.length, () => nextTick(measure));
+onUnmounted(() => observer?.disconnect());
 </script>
 
 <template>
@@ -47,7 +62,7 @@ onMounted(async () => {
     <WidgetLoading v-if="loading" />
     <div v-else-if="!orgs.length" style="color:var(--ares-text-muted); font-size:0.82rem;">No organizations yet.</div>
     <div v-else class="dash-carousel-wrap">
-      <button class="dash-carousel-arrow" :disabled="!filteredOrgs.length" @click="scrollCarousel('prev')" aria-label="Previous"><i class="pi pi-chevron-left" /></button>
+      <button v-show="overflows" class="dash-carousel-arrow" @click="scrollCarousel('prev')" aria-label="Previous"><i class="pi pi-chevron-left" /></button>
       <div ref="carouselRef" class="dash-carousel-track">
         <div v-if="!filteredOrgs.length" style="font-size:0.82rem; color:var(--ares-text-muted); padding:0.5rem 0.25rem;">No organizations match "{{ orgSearch }}"</div>
         <div v-press v-for="org in filteredOrgs" :key="org.id" class="dash-org-card" @click="router.push({ name: 'organization-detail', params: { orgSlug: orgSlug(org.id) } })">
@@ -61,7 +76,7 @@ onMounted(async () => {
           </div>
         </div>
       </div>
-      <button class="dash-carousel-arrow" @click="scrollCarousel('next')" aria-label="Next"><i class="pi pi-chevron-right" /></button>
+      <button v-show="overflows" class="dash-carousel-arrow" @click="scrollCarousel('next')" aria-label="Next"><i class="pi pi-chevron-right" /></button>
     </div>
   </div>
 </template>

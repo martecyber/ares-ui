@@ -25,8 +25,7 @@
   --ares-error:   #ff7365;
   --ares-info:    #5dade2;
 
-  /* EXPERIMENTAL: squared-off aesthetic to match the ARES logo's angular mark — was 6px.
-     Revert this one line (+ the primitive.borderRadius override in main.ts) to go back. */
+  /* Square corners, matching the angular ARES mark (see DESIGN.md). */
   --ares-radius: 0px;
   --ares-min-text: 0.6875rem; /* 11px; raised further on phones, see the end of this file */
   --ares-transition: 0.2s ease;
@@ -95,6 +94,16 @@ input[type='checkbox'],
 input[type='radio'] {
   accent-color: var(--ares-accent-bg);
 }
+/* The browser draws an unticked box near-black in dark mode: draw it from the app's surfaces. */
+:root[data-theme="dark"] input[type='checkbox']:not(:checked):not(:indeterminate),
+:root[data-theme="dark"] input[type='radio']:not(:checked) {
+  appearance: none;
+  background: var(--ares-surface-2);
+  border: 1.5px solid var(--ares-accent-muted);
+  border-radius: 3px;
+}
+:root[data-theme="dark"] input[type='radio']:not(:checked) { border-radius: 50%; }
+:root[data-theme="dark"] input:is([type='checkbox'], [type='radio']):disabled { opacity: 0.45; }
 
 body {
   font-family: 'Roboto Flex', 'Segoe UI', system-ui, sans-serif;
@@ -1369,6 +1378,10 @@ body {
   border: 1px solid var(--ares-border) !important;
   background: var(--ares-bg) !important;
 }
+:root[data-theme="dark"] .p-multiselect-option .p-checkbox:not(.p-checkbox-checked) .p-checkbox-box {
+  border-color: var(--ares-accent-muted) !important;
+  background: var(--ares-surface-2) !important;
+}
 .p-multiselect-option .p-checkbox.p-checkbox-checked .p-checkbox-box {
   background: var(--ares-accent-bg) !important;
   /* White border, not accent-on-accent — a checked+selected row is already accent-colored end to
@@ -1416,10 +1429,12 @@ body {
   padding: 0.75rem !important;
 }
 
-/* InputText placeholder contrast */
+/* Placeholder contrast, PrimeVue and native fields alike */
+input::placeholder,
+textarea::placeholder,
 .p-inputtext::placeholder {
   color: var(--ares-text-muted) !important;
-  opacity: 0.75;
+  opacity: 1;
 }
 
 /* Scrollbars */
@@ -1549,23 +1564,17 @@ body {
   /* Page padding tighter so cards span more of the viewport. */
   .ares-page { padding: 0.75rem !important; }
 
-  /* Page header stacks vertically so the title gets its own row and the
-     action buttons don't get crammed (which made e.g. "Mark complete" wrap
-     to two lines and look oversized). */
+  /* Actions share the title's row and drop below only when they don't fit beside it. */
   .ares-page-header {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.75rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
   }
   .ares-page-header > * {
     min-width: 0;
   }
-  /* Action button groups (typically the second direct child of the header)
-     wrap if needed instead of overflowing. */
-  .ares-page-header > div:last-child {
-    flex-wrap: wrap;
-    justify-content: flex-start;
-  }
+  .ares-page-header > :first-child { flex: 1 1 13rem; }
+  .ares-page-header > div:last-child:not(:first-child) { flex-wrap: wrap; }
   .ares-page-title { font-size: 1.2rem; }
 
   /* Ensure the table-wrap actually scrolls inside the page (the parent now
@@ -2142,3 +2151,73 @@ input[type="checkbox"] { min-width: 16px; min-height: 16px; }
 .vue-flow__controls .vue-flow__controls-button { background: var(--ares-surface); border-bottom-color: var(--ares-border); color: var(--ares-text); }
 .vue-flow__controls .vue-flow__controls-button:hover { background: var(--ares-surface-2); }
 .vue-flow__controls .vue-flow__controls-button svg { fill: currentColor; }
+
+/* overdue says so in words as well as in red */
+.overdue-mark { display: inline-block; margin-left: 0.35rem; font-weight: 600; color: var(--ares-error); }
+
+/* a card clipping its corners must not also clip the table inside it */
+.ares-card:has(> .ares-table) { overflow-x: auto !important; }
+
+/* keyboard focus must show even on controls that appear on hover or draw their own box */
+.act-btn:focus-visible { opacity: 1 !important; outline: 2px solid var(--p-primary-color); outline-offset: 1px; }
+:has(> .org-search-input:focus-visible) { outline: 2px solid var(--p-primary-color); outline-offset: 1px; }
+@media (pointer: fine) { .ares-sidebar a[class*="back"] { display: inline-flex; min-width: 24px; min-height: 24px; align-items: center; } }
+/* statuses read the same whatever casing they are stored in */
+.ares-badge { text-transform: capitalize; }
+
+/* phone: read the thing first, then its details */
+@media (max-width: 767px) {
+  div.detail-grid.detail-grid--findinglike > .detail-grid__data { order: 1 !important; }
+  div.detail-grid.detail-grid--findinglike > .detail-grid__meta { order: 2 !important; }
+}
+.phone-summary { display: none; font-size: 0.82rem; font-weight: 600; color: var(--ares-text-2); margin-top: 0.15rem; }
+@media (max-width: 767px) { .phone-summary { display: block; } }
+
+.sortfilter-toggle { display: none; }
+@media (max-width: 767px) {
+  .sortfilter-toggle {
+    display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; margin: 0.5rem; padding: 0 0.9rem;
+    background: var(--ares-surface-2); color: var(--ares-text); border: 1px solid var(--ares-border);
+    border-radius: var(--ares-radius); font: inherit; font-size: 0.85rem; cursor: pointer;
+  }
+  .sortfilter-toggle + .ares-table--rows:not(.ares-table--sort-open) > thead { display: none; }
+  .sortfilter-toggle + .ares-table--rows > thead > tr { flex-wrap: wrap !important; overflow: visible !important; }
+}
+/* F4: results under a query that does not parse are the previous ones */
+body:has(.query-bar__input--error) main .ares-table > tbody { opacity: 0.4; }
+.query-bar__error::after { content: ' Showing the last valid result.'; }
+/* F26 */
+@media (max-width: 767px) { .source-badge__name { display: inline; } }
+
+/* dates and codes in compact lists stay on one line */
+.widget-shell td:first-child, .widget-shell td:last-child { white-space: nowrap; }
+.widget-shell .widget-body { overflow: auto; }
+@media (pointer: coarse) {
+  .p-button.p-button-icon-only, .col-header__btn, .type-pill, .query-bar__mode-btn, .query-bar__input { min-height: 44px; }
+  .p-button.p-button-icon-only, .col-header__btn { min-width: 44px; }
+}
+@media (max-width: 767px) {
+  /* one swipeable row of types instead of five rows before the first asset */
+  .type-pills { flex-wrap: nowrap !important; overflow-x: auto; padding-bottom: 0.25rem; }
+  .type-pills > * { flex-shrink: 0; }
+}
+
+/* editing a dashboard: the drag bar already names the widget */
+.widget-shell.editing .widget-content .ares-card-section-header,
+.widget-shell.editing .widget-content .schedule-title,
+.widget-shell.editing .widget-content .aql-chart-title,
+.widget-shell.editing .widget-content .attention h2 { display: none; }
+.plugin-badge { max-width: 100%; }
+.plugin-badge span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ares-sidebar a:has(> .pi-arrow-left) { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; }
+/* phone agenda: skip the days with nothing on them */
+.agenda-day:has(.agenda-empty) { display: none; }
+.agenda:not(:has(.agenda-day:not(:has(.agenda-empty))))::after { content: 'Nothing scheduled.'; color: var(--ares-text-muted); font-size: 0.85rem; }
+
+/* Tablet: tighter cells and two-line titles, so priority and status stay in view. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ares-table--rows th, .ares-table--rows td { padding-left: 0.4rem !important; padding-right: 0.4rem !important; }
+  .col-project { display: none; }
+  .ares-table--rows th { width: auto !important; }
+  .ares-table--rows td[data-cell="primary"] { max-width: 15rem; white-space: normal !important; overflow-wrap: anywhere; }
+}

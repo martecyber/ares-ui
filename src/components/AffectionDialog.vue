@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useDiscardGuard } from '@/composables/useDiscardGuard';
 import { fmtDate } from '@/utils/date';
 import { ref, watch, computed } from 'vue';
 import Dialog from 'primevue/dialog';
@@ -127,6 +128,10 @@ function cancelEditAffection() {
   description.value = aff?.description ?? '';
   emit('update:visible', false);
 }
+const { markDirty, requestClose } = useDiscardGuard(
+  () => props.visible,
+  () => { if (isEdit.value) cancelEditAffection(); else emit('update:visible', false); },
+);
 
 // ── Batch detection navigation ─────────────────────────────────────────────
 const detIdx = ref(0);
@@ -481,9 +486,10 @@ async function save() {
     modal
     :style="{ width: sideContext ? 'min(1100px, 96vw)' : (activeDetection ? 'min(900px, 96vw)' : 'min(660px, 96vw)') }"
     :pt="{ content: { style: 'padding:0;' } }"
-    @update:visible="$emit('update:visible', $event)"
+    @update:visible="requestClose"
   >
     <div
+      @input="markDirty"
       class="aff-layout"
       :class="{ 'aff-layout--with-side': !!activeDetection, 'aff-layout--with-context': !!sideContext }"
     >
@@ -590,7 +596,7 @@ async function save() {
              above have already persisted immediately and aren't affected by Cancel. -->
         <div class="aff-footer">
           <Button type="button" label="Cancel" severity="secondary" size="small"
-            @click="isEdit ? cancelEditAffection() : $emit('update:visible', false)" />
+            @click="requestClose" />
           <Button type="submit" :label="submitLabel" :icon="submitIcon" size="small" :loading="saving" />
         </div>
       </form>
@@ -654,7 +660,7 @@ async function save() {
             <span class="transition-row__title">{{ row.title }}</span>
             <span class="det-row-status" :class="'det-status--' + row.status">{{ detectionStatusLabel(row.status) }}</span>
           </div>
-          <Select v-if="(DETECTION_STATUS_TRANSITIONS[row.status] ?? []).length" v-model="row.newStatus"
+          <Select aria-label="Select new status" v-if="(DETECTION_STATUS_TRANSITIONS[row.status] ?? []).length" v-model="row.newStatus"
             :options="transitionOptions(row.status)" option-label="label" option-value="value"
             placeholder="Select new status" style="width:100%;" />
           <p v-else class="empty-hint" style="margin:0; font-style:italic;">No further transition available</p>

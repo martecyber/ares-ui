@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useDiscardGuard } from '@/composables/useDiscardGuard';
 import { computed, onMounted, ref, watch } from 'vue';
 import Button from 'primevue/button';
 import Dialog from 'primevue/dialog';
@@ -134,7 +135,7 @@ async function submit() {
   }
 }
 
-function close() { emit('update:visible', false); }
+const { markDirty, requestClose: close } = useDiscardGuard(() => props.visible, () => emit('update:visible', false));
 
 onMounted(async () => {
   const [fts, sts, cats] = await Promise.all([
@@ -161,7 +162,7 @@ onMounted(async () => {
     :pt="{ content: { style: 'padding:1.25rem 1.5rem 1.5rem; overflow-y:auto; max-height:82vh;' } }"
     @update:visible="close"
   >
-    <form @submit.prevent="submit" style="display:flex; flex-direction:column; gap:1.1rem;">
+    <form @submit.prevent="submit" @input="markDirty" style="display:flex; flex-direction:column; gap:1.1rem;">
 
       <!-- ── 1. Title ─────────────────────────────────────────────────── -->
       <section class="fs">
@@ -169,7 +170,7 @@ onMounted(async () => {
           <span class="fs-num">1</span>
           <h3 class="fs-title">Title <span class="req">*</span></h3>
         </div>
-        <InputText v-model="title" style="width:100%;" placeholder="e.g. SQL Injection" autofocus />
+        <InputText aria-label="Title" v-model="title" style="width:100%;" placeholder="e.g. SQL Injection" autofocus />
       </section>
 
       <!-- ── 2. Scores ────────────────────────────────────────────────── -->
@@ -256,7 +257,7 @@ onMounted(async () => {
         <div v-if="extraFields.length" style="display:flex; flex-direction:column; gap:0.85rem; margin-top:0.85rem; padding-top:0.85rem; border-top:1px solid var(--ares-border);">
           <div v-for="(field, idx) in extraFields" :key="idx" class="field-block">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.35rem;">
-              <Select
+              <Select aria-label="Field type"
                 :model-value="field.typeId"
                 :options="nonMandatoryFieldTypes"
                 option-label="title"

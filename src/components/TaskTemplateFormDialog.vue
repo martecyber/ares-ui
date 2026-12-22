@@ -327,7 +327,8 @@ async function submit() {
             {{ opt.label }}
           </button>
         </div>
-        <Textarea v-if="targetsSource === 'manual'"
+        <Textarea aria-label="10.0.0.0/24
+example.com" v-if="targetsSource === 'manual'"
           v-model="targetsRaw" rows="3"
           placeholder="10.0.0.0/24
 example.com"
@@ -399,7 +400,7 @@ example.com"
         <summary style="cursor:pointer; font-size:0.8rem; color:var(--ares-text-muted);">
           Advanced — extra args (JSON)
         </summary>
-        <Textarea v-model="extraJson" rows="3" placeholder='{"someField": "value"}'
+        <Textarea aria-label="Extra json" v-model="extraJson" rows="3" placeholder='{"someField": "value"}'
           class="w-full" auto-resize style="margin-top:0.5rem;" />
       </details>
 

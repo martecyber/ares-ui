@@ -63,7 +63,7 @@ async function doMerge() {
         <i class="pi pi-arrow-right merge-strip-arrow" />
         <div class="merge-strip-side merge-strip-target">
           <span class="merge-strip-role">Target — will survive</span>
-          <Select
+          <Select aria-label="Pick a board"
             v-model="targetId"
             :options="candidates"
             option-label="title" option-value="id"

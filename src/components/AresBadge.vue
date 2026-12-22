@@ -35,7 +35,7 @@ defineProps<{
 .ares-badge--info      { background: color-mix(in srgb, var(--ares-tone-blue) 13%, transparent); color: var(--ares-tone-blue); }
 .ares-badge--warn      { background: color-mix(in srgb, var(--ares-tone-orange) 13%, transparent); color: var(--ares-tone-orange); }
 .ares-badge--danger    { background: color-mix(in srgb, var(--ares-tone-red) 13%, transparent); color: var(--ares-tone-red); }
-.ares-badge--secondary { background: color-mix(in srgb, var(--ares-text-muted) 13%, transparent); color: var(--ares-text-muted); }
+.ares-badge--secondary { background: color-mix(in srgb, var(--ares-text-muted) 13%, transparent); color: var(--ares-text-2); }
 .ares-badge--contrast  { background: color-mix(in srgb, var(--ares-text) 13%, transparent); color: var(--ares-text); }
 .ares-badge--critical  { background: color-mix(in srgb, var(--ares-tone-red) 13%, transparent); color: var(--ares-tone-red); }
 .ares-badge--high      { background: color-mix(in srgb, var(--ares-tone-orange) 13%, transparent); color: var(--ares-tone-orange); }

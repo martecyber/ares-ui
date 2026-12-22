@@ -34,7 +34,7 @@ const previewHtml = computed(() => sanitizeHtmlDocument(props.modelValue ?? ''))
 const highlightStyle = HighlightStyle.define([
   { tag: tags.angleBracket, color: 'var(--ares-text-muted)' },
   { tag: tags.tagName, color: 'var(--ares-accent)', fontWeight: 'bold' },
-  { tag: tags.attributeName, color: 'var(--p-primary-400)' },
+  { tag: tags.attributeName, color: 'var(--ares-accent-muted)' },
   { tag: tags.attributeValue, color: 'var(--ares-text)' },
   { tag: tags.comment, color: 'var(--ares-text-muted)', fontStyle: 'italic' },
   {

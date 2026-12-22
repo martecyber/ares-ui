@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { severityToPriorityLabel } from '@/utils/cvss';
+import { isOverdue } from '@/utils/findingDue';
 import { fmtDate, fmtDateTime } from '@/utils/date';
 import FindingStatusBadges from '@/components/FindingStatusBadges.vue';
 import { entityIdFromRoute } from '@/api/entity-refs';
@@ -693,13 +695,14 @@ onMounted(async () => {
           <div style="min-width:0;">
             <div v-if="!editingTitle || coreReadonly" class="title-row">
               <h1 class="ares-page-title" style="margin:0;">{{ finding.title }}</h1>
+              <span class="phone-summary">{{ severityToPriorityLabel(finding.severity) }} · {{ String(finding.statusName ?? '').replace(/_/g, ' ') }}</span>
               <button v-if="!coreReadonly" class="title-edit-btn"
                 v-tooltip.right="'Edit title'" @click="openTitleEditor" aria-label="Edit title">
                 <i class="pi pi-pencil" />
               </button>
             </div>
             <div v-else class="title-row title-row--editing">
-              <InputText v-model="titleDraft" class="title-input"
+              <InputText aria-label="Title" v-model="titleDraft" class="title-input"
                 @keyup.enter="saveTitle" @keyup.escape="editingTitle = false" autofocus />
               <Button icon="pi pi-check" size="small" severity="success" text
                 :loading="savingTitle" @click="saveTitle" v-tooltip.top="'Save (Enter)'" aria-label="Save (Enter)" />
@@ -766,7 +769,7 @@ onMounted(async () => {
       </div>
 
       <!-- ── Scores + References (2/3, left) | Metadata (1/3, right) ── -->
-      <div :class="['detail-grid', { 'detail-grid--stacked': isMobile }]" style="margin-bottom:1.25rem;">
+      <div :class="['detail-grid detail-grid--findinglike', { 'detail-grid--stacked': isMobile }]" style="margin-bottom:1.25rem;">
         <div class="detail-grid__data" style="display:flex; flex-direction:column; gap:1.25rem;">
 
         <!-- ── Fields ──────────────────────────────────────────────── -->
@@ -774,7 +777,6 @@ onMounted(async () => {
           <div class="ares-card-section-header">
             <span class="section-header-label">
               Fields
-              <span v-if="sortedFields.length" class="section-badge">{{ sortedFields.length }}</span>
             </span>
             <Button v-if="!coreReadonly" icon="pi pi-plus" size="small" severity="secondary" text v-tooltip.left="'Add field'" @click="openAddField" aria-label="Add field" />
           </div>
@@ -915,14 +917,15 @@ onMounted(async () => {
                 <dt>Due date</dt>
                 <dd style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
                   <template v-if="!editingDue">
-                    <span :style="{ color: finding.dueDate && new Date(finding.dueDate) < new Date() ? 'var(--ares-error)' : 'inherit' }">
+                    <span :style="{ color: isOverdue(finding) ? 'var(--ares-error)' : 'inherit' }">
                       {{ finding.dueDate ? fmtDate(finding.dueDate) : '—' }}
+                      <span v-if="isOverdue(finding)" class="overdue-mark">Overdue</span>
                     </span>
                     <Button v-if="!coreReadonly" icon="pi pi-pencil" text size="small" severity="secondary"
                       v-tooltip.top="'Edit deadline'" @click="openDuePicker" aria-label="Edit deadline" />
                   </template>
                   <template v-else>
-                    <DatePicker v-model="duePickerVal" show-button-bar date-format="yy-mm-dd" :first-day-of-week="1" style="width:160px;" />
+                    <DatePicker aria-label="Due picker" v-model="duePickerVal" show-button-bar date-format="yy-mm-dd" :first-day-of-week="1" style="width:160px;" />
                     <Button icon="pi pi-check" size="small" severity="success" text @click="saveDueDate" aria-label="Confirm" />
                     <Button icon="pi pi-times" size="small" severity="secondary" text @click="editingDue = false" aria-label="Cancel" />
                   </template>
@@ -933,7 +936,7 @@ onMounted(async () => {
                 <dd>{{ fmtDateTime(finding.resolvedAt) }}</dd>
               </template>
 
-              <dt>Affections</dt>
+              <dt>Affected locations</dt>
               <dd>{{ finding.affections.length }}</dd>
 
               <dt>Last modified</dt>
@@ -947,7 +950,7 @@ onMounted(async () => {
       <div class="ares-card" style="padding:0; margin-bottom:1.25rem; overflow:hidden;">
         <div class="ares-card-section-header">
           <span class="section-header-label">
-            Affections
+            Affected locations
             <span v-if="finding.affections.length" class="section-badge">{{ finding.affections.length }}</span>
           </span>
           <Button v-if="!coreReadonly" icon="pi pi-plus" size="small" severity="secondary" text
@@ -1123,7 +1126,7 @@ onMounted(async () => {
         <div v-if="closeAffectionRows.length" style="display:flex; flex-direction:column; gap:0.6rem;">
           <div v-for="row in closeAffectionRows" :key="row.id" style="display:flex; align-items:center; gap:0.6rem;">
             <span style="flex:1; font-size:0.82rem;">{{ row.label }}</span>
-            <Select v-model="row.status"
+            <Select aria-label="Status" v-model="row.status"
               :options="AFFECT_STATUSES.filter(s => s !== 'open').map(s => ({ label: affectStatusLabel(s), value: s }))"
               option-label="label" option-value="value" style="width:170px;" size="small" />
           </div>
@@ -1156,7 +1159,7 @@ onMounted(async () => {
         <div v-if="closeFindingRows.length" style="display:flex; flex-direction:column; gap:0.6rem; max-height:260px; overflow-y:auto;">
           <div v-for="row in closeFindingRows" :key="row.affectionId + '-' + row.id" style="display:flex; align-items:center; gap:0.6rem;">
             <span style="flex:1; font-size:0.82rem;">{{ row.label }}</span>
-            <Select v-model="row.status"
+            <Select aria-label="Status" v-model="row.status"
               :options="AFFECT_STATUSES.filter(s => s !== 'open').map(s => ({ label: affectStatusLabel(s), value: s }))"
               option-label="label" option-value="value" style="width:170px;" size="small" />
           </div>
@@ -1219,7 +1222,7 @@ onMounted(async () => {
         <p style="margin:0; font-size:0.82rem; color:var(--ares-text-muted);">
           Re-codes this finding (and its affections) under the target iteration.
         </p>
-        <Select
+        <Select aria-label="Iteration label"
           v-model="iterationTarget"
           :options="iterationOptions"
           editable

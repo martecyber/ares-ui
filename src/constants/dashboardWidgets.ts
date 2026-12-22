@@ -94,6 +94,7 @@ const CATALOG: WidgetCatalogEntry[] = [
   // height has a real range too as a self-service escape hatch if a browser/zoom combination
   // still doesn't quite fit the default — see the card-height math in the dashboards-remodel
   // follow-up. minH=9/defaultH=9 is sized for one row of cards + the search bar with margin.
+  { type: 'CLIENT_ATTENTION', label: 'Needs attention', defaultW: 12, defaultH: 6, minW: 6, maxW: 12, minH: 5, maxH: 16, configurable: false },
   { type: 'ORG_CAROUSEL', label: 'Organizations', defaultW: 12, defaultH: 9, minW: 6, maxW: 12, minH: 7, maxH: 14, configurable: false },
   // minH=12 is the computed minimum for 5 full week-rows, each a fixed height regardless of
   // content (day number + one truncated projects line + one truncated OoO line; holidays show
@@ -135,7 +136,7 @@ const CATALOG_BY_TYPE = new Map(CATALOG.map((e) => [e.type, e]));
 // there's no entity that's both queryable and has somewhere to click through to at that level
 // (see DASHBOARD_AQL_ENTITIES_BY_LEVEL above).
 const LEVEL_TYPES: Record<DashboardLevel, DashboardWidgetType[]> = {
-  PLATFORM: ['ORG_CAROUSEL', 'SCHEDULE_CALENDAR', 'CONTINUOUS_PROJECTS'],
+  PLATFORM: ['CLIENT_ATTENTION', 'ORG_CAROUSEL', 'SCHEDULE_CALENDAR', 'CONTINUOUS_PROJECTS'],
   ORGANIZATION: ['AQL_COUNT', 'AQL_CHART', 'AQL_LIST', 'ACTIVE_PROJECTS_LIST', 'ORG_INFO_STRIP'],
   PROJECT: ['AQL_COUNT', 'AQL_CHART', 'AQL_LIST', 'PROJECT_IDENTITY_STRIP', 'PROJECT_INFO_STRIP', 'PROJECT_DATE_PROGRESS', 'MONITOR_STATS', 'PROJECT_RULES_LIST', 'PROJECT_SCOPE_SUMMARY', 'PROJECT_TEAM_LIST'],
 };

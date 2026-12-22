@@ -32,7 +32,7 @@ async function create() {
 <template>
   <Dialog :visible="visible" @update:visible="emit('update:visible', $event)" header="New research board" modal style="width:26rem;">
     <div style="display:flex; flex-direction:column; gap:0.85rem;">
-      <InputText v-model="title" placeholder="Board title…" autofocus @keyup.enter="create" />
+      <InputText aria-label="Board title" v-model="title" placeholder="Board title…" autofocus @keyup.enter="create" />
       <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
         <Button label="Cancel" severity="secondary" @click="emit('update:visible', false)" />
         <Button label="Create" :disabled="!title.trim()" :loading="creating" @click="create" />

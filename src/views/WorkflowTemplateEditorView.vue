@@ -162,10 +162,10 @@ onMounted(load);
         <AresBadge value="Template" severity="secondary" />
         <div style="flex:1;"></div>
 
-        <label style="font-size:0.78rem; color:var(--ares-text-muted); white-space:nowrap;">Scope</label>
+        <label class="wf-editor__scope-label">Scope</label>
         <Select aria-label="Scope" v-model="scopeKind" :options="SCOPE_OPTIONS" option-label="label" option-value="value" size="small" style="width:160px;" />
 
-        <Button icon="pi pi-save" label="Save" size="small" :loading="saving" @click="save" />
+        <Button icon="pi pi-save" text size="small" :loading="saving" v-tooltip.bottom="'Save'" aria-label="Save" @click="save" />
       </div>
 
       <div class="wf-editor__body">
@@ -235,5 +235,19 @@ onMounted(load);
 }
 .wf-editor__body > :deep(.wf-canvas-wrap) {
   flex: 1;
+}
+.wf-editor__scope-label { font-size: 0.78rem; color: var(--ares-text-muted); white-space: nowrap; }
+
+@media (max-width: 767px) {
+  .wf-editor { margin: -0.75rem; }
+  .wf-editor__header { flex-wrap: wrap; row-gap: 0.25rem; padding: 0.5rem 0.75rem; }
+  /* the name gets its own line beside Back; controls wrap under it */
+  .title-row { flex: 1 1 calc(100% - 5rem); }
+  .wf-editor__name { max-width: none; }
+  .title-input { min-width: 0; width: 100%; }
+  .wf-editor__scope-label { display: none; }
+  .wf-editor__body { position: relative; }
+  /* the node panel covers the canvas rather than squeezing it to nothing */
+  .wf-editor__body > :deep(.node-panel) { position: absolute; inset: 0; width: auto !important; z-index: 5; }
 }
 </style>

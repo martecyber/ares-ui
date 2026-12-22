@@ -240,7 +240,7 @@ onMounted(load);
           <i class="pi pi-times" />
         </button>
       </div>
-      <span class="tp-total">{{ total }} entries</span>
+      <span class="tp-total">{{ total }} {{ total === 1 ? 'entry' : 'entries' }}</span>
     </div>
 
     <div v-if="err" class="ares-alert ares-alert--error">{{ err }}</div>
@@ -335,7 +335,7 @@ onMounted(load);
             <InputText aria-label="Value" v-if="editing" v-model="form.value" placeholder="e.g. *.twitter.com" style="width:100%;"
               @keydown.enter="save" />
             <template v-else>
-              <Textarea v-model="form.value" rows="3" auto-resize
+              <Textarea aria-label="Values" v-model="form.value" rows="3" auto-resize
                 placeholder="e.g. *.twitter.com&#10;198.51.100.10" style="width:100%; max-height:12rem; overflow-y:auto;" />
               <p class="tp-hint">One value per line to create multiple entries with the same type, category, and notes.</p>
             </template>

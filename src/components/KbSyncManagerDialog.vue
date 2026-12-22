@@ -350,7 +350,7 @@ async function vcFull() {
         </div>
 
         <div v-if="(vcStats && !vcStats.apiKeyConfigured) || editingVcKey" style="display:flex; gap:0.5rem; margin-bottom:0.6rem;">
-          <InputText
+          <InputText aria-label="VulnCheck API key"
             v-model="vcApiKeyInput"
             type="password"
             placeholder="VulnCheck API key"

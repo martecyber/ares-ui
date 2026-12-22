@@ -66,7 +66,7 @@ async function save() {
   <Dialog :visible="visible" @update:visible="emit('update:visible', $event)"
     modal :header="`Members of ${pool?.name ?? ''}`" :style="{ width: 'min(520px, 95vw)' }">
     <div style="display:flex; flex-direction:column; gap:0.75rem;">
-      <InputText v-model="search" placeholder="Search agents…" style="width:100%;" />
+      <InputText aria-label="Search agents" v-model="search" placeholder="Search agents…" style="width:100%;" />
       <div v-if="loading" style="color:var(--ares-text-muted);">Loading…</div>
       <div v-else style="border:1px solid var(--ares-border); border-radius: var(--ares-radius); max-height:360px; overflow-y:auto;">
         <label v-for="a in visibleAgents" :key="a.id"

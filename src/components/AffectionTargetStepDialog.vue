@@ -88,7 +88,7 @@ function next() {
       </div>
 
       <template v-if="mode === 'existing_affection'">
-        <InputText v-model="affectionSearch" placeholder="Search by code or title…" style="width:100%;" />
+        <InputText aria-label="Search by code or title" v-model="affectionSearch" placeholder="Search by code or title…" style="width:100%;" />
         <div class="stp-list">
           <div v-if="loading" class="stp-empty">Loading affections…</div>
           <div v-else-if="!filteredAffections.length" class="stp-empty">No affections found.</div>

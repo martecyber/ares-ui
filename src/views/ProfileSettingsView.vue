@@ -278,7 +278,7 @@ onMounted(() => { loadTokens(); });
       <div class="profile-header__identity">
         <div class="profile-header__name-row">
           <h1 class="sr-only">Profile settings</h1>
-          <InputText v-model="displayName" class="profile-header__name-input" placeholder="Your display name" @keydown.enter="saveName" />
+          <InputText aria-label="Display name" v-model="displayName" class="profile-header__name-input" placeholder="Your display name" @keydown.enter="saveName" />
           <Button icon="pi pi-check" size="small" text :loading="nameLoading" v-tooltip.top="'Save name'" @click="saveName" aria-label="Save name" />
         </div>
         <div class="profile-header__meta">
@@ -415,7 +415,7 @@ onMounted(() => { loadTokens(); });
         <p style="font-size:0.82rem; color:var(--ares-text-muted); margin:0 0 1rem;">
           Give the key a descriptive name so you can identify it later.
         </p>
-        <InputText
+        <InputText aria-label="Key name"
           v-model="newTokenName"
           placeholder="e.g. Personal laptop CLI"
           style="width:100%;"

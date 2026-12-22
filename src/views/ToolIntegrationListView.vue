@@ -218,7 +218,7 @@ function connStatus(status: string, isOkValue = false): 'ok' | 'error' | 'unknow
 }
 
 function typeMeta(type: string) {
-  return integrationTypeOptions.value.find((t) => t.id === type) ?? { label: type, icon: 'pi-plug', color: 'var(--ares-text-muted)', logo: '' };
+  return integrationTypeOptions.value.find((t) => t.id === type) ?? { label: type.split(/[-_]/).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' '), icon: 'pi-plug', color: 'var(--ares-text-muted)', logo: '' };
 }
 
 onMounted(load);

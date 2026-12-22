@@ -188,7 +188,7 @@ onMounted(load);
             <td data-cell="meta" data-label="Version" style="font-family:monospace; font-size:0.78rem;">
               <span :class="{ 'version-outdated': isOutdated(a) }"
                 v-tooltip.top="isOutdated(a) ? `Latest: ${latestVersion}` : ''">
-                {{ a.version ?? '—' }}
+                {{ a.version ?? '—' }}<span v-if="isOutdated(a)"> (outdated)</span>
               </span>
             </td>
             <td data-cell="meta" data-label="Slots" style="font-size:0.82rem;">{{ a.maxConcurrentTasks ?? 1 }}</td>

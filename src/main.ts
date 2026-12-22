@@ -1,4 +1,5 @@
 import { createApp } from 'vue';
+import { modal } from './directives/modal';
 import * as Sentry from '@sentry/vue';
 import { createPinia } from 'pinia';
 import PrimeVue from 'primevue/config';
@@ -16,7 +17,7 @@ import { press } from './directives/press';
 
 // Ares purple/blue preset based on the original platform palette
 const AresPreset = definePreset(Aura, {
-  // EXPERIMENTAL: squared-off aesthetic to match the ARES logo's angular mark — zeroes
+  // Square corners, matching the angular ARES mark — zeroes
   // PrimeVue's whole border-radius scale (buttons, inputs, dialogs, cards, etc. all pull
   // from these tokens). Revert by deleting this block (+ the --ares-radius change in
   // main.css) to go back to the original rounded look.
@@ -74,7 +75,10 @@ const AresPreset = definePreset(Aura, {
   components: {
     checkbox: {
       // Aura's dark border is nearly invisible on Ares surfaces.
-      colorScheme: { dark: { root: { borderColor: 'var(--ares-accent-muted)' } } },
+      colorScheme: { dark: { root: { borderColor: 'var(--ares-accent-muted)', background: 'var(--ares-surface-2)' } } },
+    },
+    radiobutton: {
+      colorScheme: { dark: { root: { borderColor: 'var(--ares-accent-muted)', background: 'var(--ares-surface-2)' } } },
     },
     button: {
       // Aura's solid "secondary" is near-white in dark theme, which made Cancel and other
@@ -141,6 +145,7 @@ app.use(ToastService);
 app.use(ConfirmationService);
 app.directive('tooltip', Tooltip);
 app.directive('press', press);
+app.directive('modal', modal);
 
 app.mount('#app');
 

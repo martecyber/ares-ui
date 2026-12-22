@@ -289,8 +289,11 @@ defineExpose({ reload: load });
           </tr>
         </tbody>
       </table>
-      <AresEmptyState v-if="!items.length" message="No workflows yet. Build one, or start from a template with “New from template” above."
+      <AresEmptyState v-if="!items.length" message="No workflows yet."
         action-label="New workflow" @action="openCreate" />
+      <div v-if="!items.length" style="text-align:center; margin-top:-0.5rem; padding-bottom:1rem;">
+        <Button label="Start from a template" text size="small" @click="openFromTemplate" />
+      </div>
       <AresEmptyState v-else-if="!processed.length" message="No workflows match these filters."
         action-label="Clear filters" action-icon="pi-filter-slash" @action="filterStatus = []" />
     </div>

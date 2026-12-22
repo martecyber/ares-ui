@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue';
+import { ref, computed, onMounted, onUnmounted, nextTick, watchEffect } from 'vue';
 
 const props = withDefaults(defineProps<{
   label: string;
@@ -112,12 +112,33 @@ function clearFilter() {
   emit('update:filterValue', []);
 }
 
+const rootRef = ref<HTMLElement | null>(null);
+watchEffect(() => {
+  const th = rootRef.value?.closest('th');
+  if (!th || !props.sortable) return;
+  if (props.sortDir) th.setAttribute('aria-sort', props.sortDir === 'asc' ? 'ascending' : 'descending');
+  else th.removeAttribute('aria-sort');
+});
+
+// Phones: a row-card table keeps its column controls behind one button.
+onMounted(() => {
+  const table = rootRef.value?.closest('table.ares-table--rows');
+  if (!table || table.previousElementSibling?.classList.contains('sortfilter-toggle')) return;
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'sortfilter-toggle';
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.innerHTML = '<i class="pi pi-sliders-h" aria-hidden="true"></i> Sort and filter';
+  toggle.addEventListener('click', () => toggle.setAttribute('aria-expanded', String(table.classList.toggle('ares-table--sort-open'))));
+  table.before(toggle);
+});
+
 onMounted(() => document.addEventListener('mousedown', onClickOutside));
 onUnmounted(() => document.removeEventListener('mousedown', onClickOutside));
 </script>
 
 <template>
-  <span class="col-header">
+  <span ref="rootRef" class="col-header">
     <span class="col-header__label">{{ label }}</span>
     <button
       v-if="sortable || hasFilter"

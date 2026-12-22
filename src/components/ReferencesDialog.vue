@@ -404,7 +404,7 @@ function cweUsageTag(usage: string): BadgeSeverity {
       <TabPanel value="cwe">
         <div class="tab-body">
           <div class="tab-left">
-            <InputText
+            <InputText aria-label="Search by ID or name"
               v-model="cweSearch"
               placeholder="Search by ID or name…"
               class="tab-search"
@@ -477,7 +477,7 @@ function cweUsageTag(usage: string): BadgeSeverity {
       <TabPanel value="capec">
         <div class="tab-body">
           <div class="tab-left">
-            <InputText
+            <InputText aria-label="Search by ID or name"
               v-model="capecSearch"
               placeholder="Search by ID or name…"
               class="tab-search"
@@ -549,7 +549,7 @@ function cweUsageTag(usage: string): BadgeSeverity {
                 @click="attackMatrix = m.value"
               />
             </div>
-            <InputText
+            <InputText aria-label="Search techniques by ID or name"
               v-model="attackSearch"
               placeholder="Search techniques by ID or name…"
               class="tab-search"
@@ -605,7 +605,7 @@ function cweUsageTag(usage: string): BadgeSeverity {
       <TabPanel value="owasp">
         <div class="tab-body">
           <div class="tab-left">
-            <InputText
+            <InputText aria-label="Search by ID or name"
               v-model="owaspSearch"
               placeholder="Search by ID or name…"
               class="tab-search"
@@ -663,7 +663,7 @@ function cweUsageTag(usage: string): BadgeSeverity {
       <TabPanel value="cve">
         <div class="tab-body">
           <div class="tab-left">
-            <InputText
+            <InputText aria-label="Search by CVE-ID or keyword"
               v-model="cveSearch"
               placeholder="Search by CVE-ID or keyword…"
               class="tab-search"
@@ -746,13 +746,13 @@ function cweUsageTag(usage: string): BadgeSeverity {
       <TabPanel value="url">
         <div class="url-tab-body">
           <div class="url-form">
-            <InputText
+            <InputText aria-label="Reference URL"
               v-model="urlInput"
               placeholder="https://example.com/advisory"
               class="tab-search"
               @keyup.enter="addUrlEntry"
             />
-            <InputText
+            <InputText aria-label="Title"
               v-model="urlTitleInput"
               placeholder="Title (optional — fetched from the page if left blank)"
               class="tab-search"

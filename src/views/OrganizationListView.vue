@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ALL_ROWS, matchesSearch } from '@/utils/search';
+import ListSearch from '@/components/ListSearch.vue';
 import { fmtDate } from '@/utils/date';
 import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
 import { useRowLink } from '@/composables/useRowLink';
@@ -45,8 +47,10 @@ const statusOptions = [
   { label: 'Inactive', value: 'inactive' },
 ];
 
+const search = ref('');
 const processedItems = computed(() => {
   let data = [...items.value];
+  if (search.value) data = data.filter((x) => matchesSearch(search.value, x.name, x.slug));
   if (filterStatus.value.length) data = data.filter((o) => filterStatus.value.includes(o.status));
   if (sortCol.value && sortDir.value) {
     const dir = sortDir.value === 'asc' ? 1 : -1;
@@ -69,11 +73,14 @@ function organizationRoute(id: number) {
   return { name: 'organization-detail', params: { orgSlug: orgSlug(id) } };
 }
 
+const everything = computed(() => !!search.value || !!sortCol.value);
+watch(everything, () => { page.value = 0; load(); });
+
 async function load() {
   loading.value = true;
   loadError.value = null;
   try {
-    const res = await organizationsApi.list({ page: page.value, size: pageSize.value });
+    const res = await organizationsApi.list({ page: everything.value ? 0 : page.value, size: everything.value ? ALL_ROWS : pageSize.value });
     items.value = res.items;
     total.value = res.total;
     totalPages.value = res.totalPages;
@@ -122,6 +129,8 @@ async function archive(org: Organization) {
       </div>
       <Button v-if="auth.isAdmin" icon="pi pi-plus" @click="router.push({ name: 'organization-new' })" text size="small" v-tooltip.top="'New organization'" aria-label="New organization" />
     </div>
+
+    <div style="margin-bottom:0.75rem;"><ListSearch v-model="search" label="Search" /></div>
 
     <div v-if="loading" class="ares-table-empty">Loading…</div>
     <AresErrorState v-else-if="loadError" :error="loadError" what="organizations" @retry="load" />
@@ -185,7 +194,7 @@ async function archive(org: Organization) {
           </tbody>
         </table>
       </div>
-      <AppPagination :page="page" :total-pages="totalPages" :total="total" @prev="page--" @next="page++" @go="page = $event" :page-size="pageSize" @update:page-size="pageSize = $event" />
+      <AppPagination v-if="!everything" :page="page" :total-pages="totalPages" :total="total" @prev="page--" @next="page++" @go="page = $event" :page-size="pageSize" @update:page-size="pageSize = $event" />
     </template>
   </div>
 </template>

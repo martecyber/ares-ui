@@ -135,7 +135,7 @@ async function createAndAssign() {
 
         <div style="display:flex; align-items:center; gap:0.5rem; padding-top:0.5rem; border-top:1px solid var(--ares-border);">
           <input type="color" v-model="newColor" style="width:2.2rem; height:2.2rem; padding:0; border:1px solid var(--ares-border); border-radius: var(--ares-radius); background:none; cursor:pointer;" />
-          <InputText v-model="newName" placeholder="New tag name…" style="flex:1;" @keyup.enter="createAndAssign" />
+          <InputText aria-label="New tag name" v-model="newName" placeholder="New tag name…" style="flex:1;" @keyup.enter="createAndAssign" />
           <Button label="Add" icon="pi pi-plus" size="small" :loading="creating" :disabled="!newName.trim()" @click="createAndAssign" />
         </div>
       </template>

@@ -107,7 +107,7 @@ async function save() {
         <label class="dlg-label">{{ field.label }}{{ field.required ? ' *' : '' }}</label>
         <Password v-if="field.inputType === 'password'" v-model="credentials[field.key]" style="width:100%;" :feedback="false"
           :placeholder="isEdit ? '(unchanged — enter to update)' : (field.placeholder ?? '')" />
-        <InputText v-else v-model="credentials[field.key]" style="width:100%;"
+        <InputText aria-label="Credentials" v-else v-model="credentials[field.key]" style="width:100%;"
           :placeholder="isEdit ? '(unchanged)' : (field.placeholder ?? '')" />
       </div>
 

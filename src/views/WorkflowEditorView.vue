@@ -237,7 +237,7 @@ onMounted(load);
           </button>
         </div>
         <div v-else class="title-row title-row--editing">
-          <InputText v-model="titleDraft" class="title-input"
+          <InputText aria-label="Title" v-model="titleDraft" class="title-input"
             @keyup.enter="saveTitle" @keyup.escape="editingTitle = false" autofocus />
           <Button icon="pi pi-check" size="small" severity="success" text
             :loading="savingTitle" @click="saveTitle" v-tooltip.top="'Save (Enter)'" aria-label="Save (Enter)" />
@@ -253,8 +253,9 @@ onMounted(load);
         </div>
         <Button icon="pi pi-play" text size="small" severity="secondary" :loading="running" v-tooltip.bottom="'Run now'" aria-label="Run now" @click="runNow" />
         <template v-if="!readonly">
-          <Button :label="workflow.status === 'active' ? 'Disable' : 'Activate'" size="small" severity="secondary" @click="activate" />
-          <Button icon="pi pi-copy" label="Save as template" size="small" severity="secondary" @click="openSaveAsTemplate" />
+          <Button :icon="workflow.status === 'active' ? 'pi pi-pause' : 'pi pi-power-off'" text size="small" severity="secondary"
+            v-tooltip.bottom="workflow.status === 'active' ? 'Disable' : 'Activate'" :aria-label="workflow.status === 'active' ? 'Disable' : 'Activate'" @click="activate" />
+          <Button icon="pi pi-copy" text size="small" severity="secondary" v-tooltip.bottom="'Save as template'" aria-label="Save as template" @click="openSaveAsTemplate" />
           <Button icon="pi pi-save" text size="small" :loading="saving" v-tooltip.bottom="'Save'" aria-label="Save" @click="save" />
         </template>
       </div>
@@ -390,8 +391,11 @@ onMounted(load);
 
 @media (max-width: 767px) {
   .wf-editor { margin: -0.75rem; }
-  .wf-editor__header { flex-wrap: wrap; padding: 0.5rem 0.75rem; }
-  .wf-editor__name { max-width: 60vw; }
+  .wf-editor__header { flex-wrap: wrap; row-gap: 0.25rem; padding: 0.5rem 0.75rem; }
+  /* the name gets its own line beside Back; controls wrap under it */
+  .wf-editor__header .title-row { flex: 1 1 calc(100% - 5rem); }
+  .wf-editor__name { max-width: none; }
+  .title-input { min-width: 0; width: 100%; }
   .wf-editor__body { position: relative; }
   /* the node panel covers the canvas rather than squeezing it to nothing */
   .wf-editor__body > :deep(.node-panel) { position: absolute; inset: 0; width: auto !important; z-index: 5; }

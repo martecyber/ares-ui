@@ -143,13 +143,13 @@ async function submit() {
               <span class="mono">{{ o.direction === 'out' ? props.target.identifier : source.identifier }}</span>
             </label>
           </div>
-          <Select v-else v-model="selectedKey" :options="options" option-label="label" option-value="key"
+          <Select aria-label="Choose a relationship type" v-else v-model="selectedKey" :options="options" option-label="label" option-value="key"
             placeholder="Choose a relationship type" class="w-full" filter />
         </div>
 
         <div v-if="!props.target && selected">
           <label class="form-label">{{ selected.direction === 'out' ? 'Target' : 'Source' }} ({{ selected.otherTypes.map(typeLabel).join(' / ') }})</label>
-          <InputText v-model="query" placeholder="Search by identifier…" class="w-full" />
+          <InputText aria-label="Search by identifier" v-model="query" placeholder="Search by identifier…" class="w-full" />
           <div class="results">
             <div v-if="searching" class="muted" style="padding:0.5rem;"><i class="pi pi-spin pi-spinner" /> Searching…</div>
             <template v-else>

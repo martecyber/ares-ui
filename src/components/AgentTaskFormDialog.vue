@@ -806,7 +806,7 @@ const submitIcon = computed(() => {
           Apply template <span style="opacity:0.6;">(optional)</span>
         </label>
         <div style="display:flex; gap:0.5rem; align-items:center;">
-          <Select v-model="templateId"
+          <Select aria-label="Pick a saved task template" v-model="templateId"
             :options="templates" option-label="name" option-value="id"
             placeholder="Pick a saved task template…" filter
             :filter-fields="['name', 'tool', 'description']"
@@ -876,7 +876,8 @@ const submitIcon = computed(() => {
           </button>
         </div>
 
-        <Textarea v-if="targetsSource === 'manual'"
+        <Textarea aria-label="10.0.0.0/24
+example.com" v-if="targetsSource === 'manual'"
           v-model="targetsRaw" rows="3"
           placeholder="10.0.0.0/24
 example.com"
@@ -906,7 +907,7 @@ example.com"
           <template v-else>
             <div v-if="loadingScopePick" style="font-size:0.78rem; color:var(--ares-text-muted);">Loading…</div>
             <template v-else>
-              <InputText v-model="scopePickSearch" placeholder="Search entries…" size="small"
+              <InputText aria-label="Search entries" v-model="scopePickSearch" placeholder="Search entries…" size="small"
                 style="width:100%; margin-bottom:0.4rem;" />
               <div class="pick-list">
                 <label v-for="item in filteredScopePickList" :key="item.id" class="pick-row"
@@ -965,7 +966,7 @@ example.com"
               </div>
               <div v-if="loadingAssetPick" style="font-size:0.78rem; color:var(--ares-text-muted);">Loading…</div>
               <template v-else>
-                <InputText v-model="assetPickSearch" placeholder="Search assets…" size="small"
+                <InputText aria-label="Search assets" v-model="assetPickSearch" placeholder="Search assets…" size="small"
                   style="width:100%; margin-bottom:0.4rem;" />
                 <div class="pick-list">
                   <label v-for="item in filteredAssetPickList" :key="item.id" class="pick-row"
@@ -1148,7 +1149,7 @@ example.com"
         <summary style="cursor:pointer; font-size:0.8rem; color:var(--ares-text-muted);">
           Advanced — extra args (JSON)
         </summary>
-        <Textarea v-model="extraJson" rows="3" placeholder='{"someField": "value"}'
+        <Textarea aria-label="Extra json" v-model="extraJson" rows="3" placeholder='{"someField": "value"}'
           class="w-full" auto-resize style="margin-top:0.5rem;" />
       </details>
 

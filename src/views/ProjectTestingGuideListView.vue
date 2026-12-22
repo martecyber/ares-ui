@@ -256,7 +256,7 @@ onMounted(load);
                   style="font-size:0.8rem; color:var(--ares-text-muted); margin-top:0.15rem;">
                   {{ item.description }}
                 </div>
-                <Textarea
+                <Textarea aria-label="Notes"
                   :model-value="item.notes ?? ''"
                   rows="1"
                   auto-resize

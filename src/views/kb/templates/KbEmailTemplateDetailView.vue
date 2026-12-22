@@ -32,6 +32,15 @@ const DEFAULT_PRIORITY_COLORS: Record<string, PriorityDisplayEntry> = {
   low:      { label: '', color: '#16a34a' },
   info:     { label: '', color: '#3b82f6' },
 };
+/** Dark or white text, whichever reads better on the author's colour. */
+function textOn(hex = '#888888') {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b! > 0.179 ? '#111' : '#fff';
+}
+
 const priorityColors = ref<Record<string, PriorityDisplayEntry>>({ ...DEFAULT_PRIORITY_COLORS });
 
 /** What actually gets used at send time: the author's custom label if set, else the P0-P4
@@ -130,7 +139,7 @@ onMounted(load);
         </p>
         <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:0.5rem;">
           <div v-for="sev in SEVERITY_LEVELS" :key="sev" style="display:flex; flex-direction:column; gap:0.3rem; align-items:center;">
-            <div :style="{ background: priorityColors[sev]?.color, color:'#fff',
+            <div :style="{ background: priorityColors[sev]?.color, color: textOn(priorityColors[sev]?.color),
               padding:'0.25rem 0.4rem', borderRadius:'4px', fontSize:'0.7rem', fontWeight:700, width:'100%', textAlign:'center' }">
               {{ resolvedLabel(sev) }}
             </div>

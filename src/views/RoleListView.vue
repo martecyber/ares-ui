@@ -321,7 +321,7 @@ function roleColor(code: string) {
             Add permission
           </div>
           <div style="display:flex; gap:0.5rem;">
-            <Select
+            <Select aria-label="Select permission"
               v-model="addPermId"
               :options="availablePermsForEdit"
               option-label="label"

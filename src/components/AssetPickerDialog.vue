@@ -155,7 +155,7 @@ function apply() {
     <!-- ── List mode ─────────────────────────────────────────────────── -->
     <template v-if="mode === 'list'">
       <!-- Search -->
-      <InputText v-model="search" placeholder="Search by identifier or code…" style="width:100%;" />
+      <InputText aria-label="Search by identifier or code" v-model="search" placeholder="Search by identifier or code…" style="width:100%;" />
 
       <!-- Type filter pills -->
       <div v-if="availableTypes.length > 1" class="type-pills">

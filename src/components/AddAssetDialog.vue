@@ -138,7 +138,7 @@ async function onSubmit() {
 
       <div v-else>
         <label class="form-label">{{ isNetwork ? 'CIDR' : 'Identifier' }}</label>
-        <Textarea
+        <Textarea aria-label="Identifier"
           v-if="form.type === 'text_data'"
           :model-value="form.identifier"
           class="w-full"
@@ -150,7 +150,7 @@ async function onSubmit() {
           autofocus
           @update:model-value="(v: string | undefined) => form.identifier = (v ?? '').replace(/[\r\n]+/g, '')"
         />
-        <InputText
+        <InputText aria-label="Identifier"
           v-else
           v-model="form.identifier"
           class="w-full"

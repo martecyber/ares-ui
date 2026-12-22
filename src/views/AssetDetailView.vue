@@ -64,6 +64,8 @@ const visibility = ref<ServiceVisibility[]>([]);
 const toolSightings = ref<AssetToolSighting[]>([]);
 const externalIds = ref<AssetExternalId[]>([]);
 const sightingProjects = ref<AssetToolSightingProject[]>([]);
+const sightingsHidden = ref(false);
+const visibilityHidden = ref(false);
 const loading = ref(true);
 
 const orgId = computed(() => orgIdFromSlug(route.params.orgSlug) ?? null);
@@ -264,6 +266,11 @@ const dataFields = computed<DataFieldDef[]>(() => {
   return dataFieldsFor(asset.value.type, meta.value);
 });
 
+// a client can't fill a blank in, so blanks are not listed for them
+const shownDataFields = computed(() => (auth.isClient
+  ? dataFields.value.filter((f) => fieldDisplayValue(f.key) || fieldListValue(f.key).length || f.key === 'identifier' || f.editor === 'url-list' || f.editor === 'hostname-list')
+  : dataFields.value));
+
 function fieldDisplayValue(key: string): string {
   if (key === 'identifier') return asset.value?.identifier ?? '';
   if (key === 'displayName') return asset.value?.displayName ?? '';
@@ -404,7 +411,10 @@ async function load() {
         : Promise.resolve([] as AssetToolSighting[]),
       isProjectCtx
         ? Promise.resolve([] as AssetToolSightingProject[])
-        : assetsApi.listToolSightingProjects(assetId, orgId.value!).catch(() => [] as AssetToolSightingProject[]),
+        : assetsApi.listToolSightingProjects(assetId, orgId.value!).catch((e: any) => {
+            if (e?.response?.status === 403) sightingsHidden.value = true;
+            return [] as AssetToolSightingProject[];
+          }),
     ]);
     asset.value = a;
     relationships.value = rel;
@@ -418,7 +428,10 @@ async function load() {
     findPage.value = 0;
     // Visibility — only meaningful for SERVICE-type assets
     if (a.type === 'service') {
-      visibility.value = await assetsApi.visibility(assetId).catch(() => [] as ServiceVisibility[]);
+      visibility.value = await assetsApi.visibility(assetId).catch((e: any) => {
+        if (e?.response?.status === 403) visibilityHidden.value = true;
+        return [] as ServiceVisibility[];
+      });
     } else {
       visibility.value = [];
     }
@@ -599,7 +612,7 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
       <!-- Data (type-specific, editable) + Meta (code/type/scope/stats) -->
       <div :class="['detail-grid', { 'detail-grid--stacked': isMobile }]" style="margin-bottom:1.25rem;">
         <div class="ares-card detail-grid__meta" style="padding:0;">
-          <div class="ares-card-section-header"><span class="section-header-label">Meta</span></div>
+          <div class="ares-card-section-header"><span class="section-header-label">Metadata</span></div>
           <div class="detail-grid__body">
             <dl class="ares-dl">
               <dt>Code</dt>
@@ -668,7 +681,7 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
           <div class="ares-card-section-header"><span class="section-header-label">Data</span></div>
           <div class="detail-grid__body">
             <dl class="ares-dl">
-              <template v-for="f in dataFields" :key="f.key">
+              <template v-for="f in shownDataFields" :key="f.key">
                 <dt>{{ f.label }}</dt>
                 <dd>
                   <!-- Read-only for clients — plain text, no edit affordances -->
@@ -823,7 +836,7 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
 
       <!-- Discovered by (all asset types) — project context: which tools; organization
            context: which projects instead, never the tool (project-exclusive information). -->
-      <div class="ares-card" style="padding:0; margin-bottom:1.25rem;">
+      <div v-if="!sightingsHidden" class="ares-card" style="padding:0; margin-bottom:1.25rem;">
         <div class="ares-card-section-header">
           <span class="section-header-label">Discovered by
             <span v-if="projectId ? toolSightings.length : sightingProjects.length" class="section-badge">{{ projectId ? toolSightings.length : sightingProjects.length }}</span>
@@ -871,7 +884,7 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
               <td style="font-size:0.8rem; color:var(--ares-text-muted);">{{ fmtDateTime(p.firstSeenAt) }}</td>
               <td style="font-size:0.8rem; color:var(--ares-text-muted);">{{ fmtDateTime(p.lastSeenAt) }}</td>
               <td>
-                <Button label="View in project" size="small" severity="secondary" text
+                <Button label="View in project" style="white-space:nowrap" size="small" severity="secondary" text
                   @click="router.push({ name: 'organization-project-asset-detail', params: { orgSlug: orgSlug(orgId!), projectRef: projectRef(p.projectId), assetRef: byId(asset!.id) } })" />
               </td>
             </tr>
@@ -1111,7 +1124,7 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
       </div>
 
       <!-- Visibility (SERVICE assets only) -->
-      <div v-if="asset.type === 'service'" class="ares-card" style="padding:0; margin-bottom:1.25rem;">
+      <div v-if="asset.type === 'service' && !visibilityHidden" class="ares-card" style="padding:0; margin-bottom:1.25rem;">
         <div class="ares-card-section-header">
           <span class="section-header-label">Visibility <span v-if="visibility.length" class="section-badge">{{ visibility.length }}</span></span>
         </div>
@@ -1188,7 +1201,7 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
         <p style="font-size:0.85rem; color:var(--ares-text-muted); margin:0;">
           The classifier will not overwrite this until the override is cleared.
         </p>
-        <Select v-model="overrideStatus" :options="SCOPE_OPTIONS" option-label="label" option-value="value" class="w-full" />
+        <Select aria-label="Override status" v-model="overrideStatus" :options="SCOPE_OPTIONS" option-label="label" option-value="value" class="w-full" />
         <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
           <Button label="Cancel" severity="secondary" size="small" @click="overrideDialog = false" />
           <Button label="Save" size="small" :loading="overrideSaving" @click="saveOverrideAndReload" />

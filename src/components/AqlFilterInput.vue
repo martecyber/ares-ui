@@ -65,8 +65,10 @@ function positionSuggestions() {
   suggestionsStyle.value = {
     position: 'fixed',
     top: `${rect.bottom + 4}px`,
-    left: `${rect.left}px`,
-    width: `${rect.width}px`,
+    // a narrow box on a phone would cut field names: use the screen
+    ...(window.innerWidth < 600
+      ? { left: '8px', width: `${window.innerWidth - 16}px` }
+      : { left: `${rect.left}px`, width: `${rect.width}px` }),
     zIndex: '1200',
   };
 }
@@ -82,6 +84,8 @@ function onKeydown(e: KeyboardEvent) {
     if (e.key === 'ArrowUp') { e.preventDefault(); arrowed = true; activeIndex.value = (activeIndex.value - 1 + suggestions.value.length) % suggestions.value.length; return; }
     const before = text.value.slice(0, inputRef.value?.selectionStart ?? text.value.length);
     if (e.key === 'Tab' && !tabAcceptsSuggestion(before, e.shiftKey, arrowed)) { showSuggestions.value = false; return; }
+    // Enter runs the query unless a suggestion was picked with the arrows; Tab completes while typing
+    if (e.key === 'Enter' && !arrowed) { showSuggestions.value = false; return; }
     if (e.key === 'Enter' || e.key === 'Tab') {
       e.preventDefault();
       selectSuggestion(suggestions.value[activeIndex.value]);

@@ -103,8 +103,8 @@ async function remove(e: Event, id: number) {
     </div>
 
     <div style="display:flex; gap:0.6rem; margin-bottom:0.85rem; flex-wrap:wrap;">
-      <Select v-model="level" :options="LEVEL_OPTIONS" option-label="label" option-value="value" style="width:160px;" />
-      <InputText v-model="q" placeholder="Search templates…" style="max-width:280px;" />
+      <Select aria-label="Level" v-model="level" :options="LEVEL_OPTIONS" option-label="label" option-value="value" style="width:160px;" />
+      <InputText aria-label="Search templates" v-model="q" placeholder="Search templates…" style="max-width:280px;" />
     </div>
 
     <div v-if="err" class="ares-alert ares-alert--error" style="margin-bottom:0.75rem;">{{ err }}</div>

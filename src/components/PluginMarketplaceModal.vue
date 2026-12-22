@@ -241,7 +241,7 @@ watch(visible, (v) => {
       </TabList>
       <TabPanels>
         <TabPanel value="browse">
-          <InputText v-model="search" placeholder="Search plugins…" class="w-full" style="margin-bottom:0.85rem;" />
+          <InputText aria-label="Search plugins" v-model="search" placeholder="Search plugins…" class="w-full" style="margin-bottom:0.85rem;" />
 
           <div v-if="loadingBrowse" class="ares-table-empty"><ProgressSpinner style="width:32px;height:32px;" /></div>
           <div v-else-if="!filtered.length" class="ares-table-empty" style="color:var(--ares-text-muted);">
@@ -294,7 +294,7 @@ watch(visible, (v) => {
                   </div>
 
                   <div class="browse-detail-install">
-                    <Select
+                    <Select aria-label="Select a version"
                       v-model="selectedVersion"
                       :options="versionOptions"
                       option-label="label" option-value="value" option-disabled="disabled"
@@ -348,8 +348,8 @@ watch(visible, (v) => {
           <div class="add-repo-form">
             <div style="font-size:0.78rem; font-weight:600; color:var(--ares-text-muted); margin-bottom:0.5rem;">Add repository</div>
             <div style="display:flex; gap:0.5rem;">
-              <InputText v-model="newRepoName" placeholder="Name (optional)" style="flex:0 0 40%;" size="small" />
-              <InputText v-model="newRepoUrl" placeholder="https://…" style="flex:1;" size="small" @keyup.enter="addRepo" />
+              <InputText aria-label="Name (optional)" v-model="newRepoName" placeholder="Name (optional)" style="flex:0 0 40%;" size="small" />
+              <InputText aria-label="URL" v-model="newRepoUrl" placeholder="https://…" style="flex:1;" size="small" @keyup.enter="addRepo" />
               <Button label="Add" size="small" :loading="addingRepo" :disabled="!newRepoUrl.trim()" @click="addRepo" />
             </div>
           </div>

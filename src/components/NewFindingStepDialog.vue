@@ -4,6 +4,7 @@
 // section 6 (affection) is gone since affection handling now lives in its own wizard step
 // (AffectionDialog, reused). On Next, creates the finding via findingsApi.create() with no
 // affection and hands the new id forward — the wizard resolves the affection afterward.
+import { useDiscardGuard } from '@/composables/useDiscardGuard';
 import { computed, onMounted, ref, watch } from 'vue';
 import Button from 'primevue/button';
 import Dialog from 'primevue/dialog';
@@ -36,6 +37,8 @@ const props = defineProps<{
    *  references are pre-seeded here, same merge FindingFormDialog's applyDetectionData() did.
    *  Absent for the standalone "New Finding" entry point. */
   contextDetections?: Detection[];
+  /** No step comes before this one, so there is nothing to go back to. */
+  firstStep?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -45,6 +48,7 @@ const emit = defineEmits<{
 }>();
 
 const toast = useToast();
+const { markDirty, requestClose } = useDiscardGuard(() => props.visible, () => emit('update:visible', false));
 
 // ── option lists ──────────────────────────────────────────────────────────────
 const templates = ref<FindingTemplate[]>([]);
@@ -367,13 +371,13 @@ onMounted(async () => {
 
   <Dialog
     :visible="visible"
-    header="New finding"
+    header="New finding · step 1 of 2"
     modal
     :style="{ width: 'min(940px, 96vw)' }"
     :pt="{ content: { style: 'padding:0;' } }"
-    @update:visible="emit('update:visible', $event)"
+    @update:visible="requestClose"
   >
-    <div class="nfs-body">
+    <div class="nfs-body" @input="markDirty">
       <form @submit.prevent="next" style="display:flex; flex-direction:column; gap:1.1rem;">
 
         <!-- ── Template ──────────────────────────────────────────────── -->
@@ -383,7 +387,7 @@ onMounted(async () => {
           </div>
           <div class="fs-body">
             <div v-if="!templateId">
-              <Select
+              <Select aria-label="Search finding templates"
                 v-model="templateId"
                 :options="templates"
                 option-label="title"
@@ -416,7 +420,7 @@ onMounted(async () => {
             <span class="section-header-label">Finding title <span class="req">*</span></span>
           </div>
           <div class="fs-body">
-            <InputText v-model="title" style="width:100%;" placeholder="e.g. SQL Injection in /api/login" autofocus />
+            <InputText aria-label="Title" v-model="title" style="width:100%;" placeholder="e.g. SQL Injection in /api/login" autofocus />
           </div>
         </div>
 
@@ -504,7 +508,7 @@ onMounted(async () => {
             <div v-if="extraFields.length" style="display:flex; flex-direction:column; gap:0.85rem; margin-top:0.85rem; padding-top:0.85rem; border-top:1px solid var(--ares-border);">
               <div v-for="(field, idx) in extraFields" :key="idx" class="field-block">
                 <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.35rem;">
-                  <Select
+                  <Select aria-label="Field type"
                     :model-value="field.typeId"
                     :options="nonMandatoryFieldTypes"
                     option-label="title"
@@ -529,8 +533,8 @@ onMounted(async () => {
         <Message v-if="error" severity="error" :closable="false">{{ error }}</Message>
 
         <div style="display:flex; gap:0.65rem; justify-content:flex-end;">
-          <Button type="button" label="Back" severity="secondary" text @click="emit('back')" />
-          <Button type="submit" label="Next" icon="pi pi-arrow-right" icon-pos="right" :loading="saving" :disabled="!canNext" />
+          <Button type="button" :label="firstStep ? 'Cancel' : 'Back'" severity="secondary" text @click="firstStep ? requestClose() : emit('back')" />
+          <Button type="submit" label="Create finding" icon="pi pi-arrow-right" icon-pos="right" :loading="saving" :disabled="!canNext" />
         </div>
       </form>
     </div>
@@ -539,6 +543,8 @@ onMounted(async () => {
 
 <style scoped>
 .nfs-body { padding: 1.25rem 1.5rem 1.5rem; max-height: 82vh; overflow-y: auto; display: flex; flex-direction: column; gap: 1.1rem; }
+/* the dialog scrolls; its actions stay in view */
+.nfs-body form > div:last-child { position: sticky; bottom: -1.5rem; z-index: 2; background: var(--ares-surface); margin: 0 -1.5rem -1.5rem; padding: 0.8rem 1.5rem; border-top: 1px solid var(--ares-border); }
 
 /* Section headers use the global .ares-card-section-header (same padding everywhere) instead
    of a locally-rolled one, so every section lines up — that's what was misaligned before. */

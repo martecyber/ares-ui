@@ -370,11 +370,11 @@ async function submit() {
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
         <div class="form-field">
           <label>Start date{{ isRetestType ? ' *' : '' }}</label>
-          <DatePicker v-model="form.startDate" date-format="yy-mm-dd" placeholder="yyyy-mm-dd" :first-day-of-week="1" append-to="body" class="w-full" />
+          <DatePicker aria-label="Start date" v-model="form.startDate" date-format="yy-mm-dd" placeholder="yyyy-mm-dd" :first-day-of-week="1" append-to="body" class="w-full" />
         </div>
         <div v-if="!isMonitorType" class="form-field">
           <label>End date{{ isRetestType ? ' *' : '' }}</label>
-          <DatePicker v-model="form.endDate" date-format="yy-mm-dd" placeholder="yyyy-mm-dd" :first-day-of-week="1" append-to="body" class="w-full" :invalid="datesInverted" />
+          <DatePicker aria-label="End date" v-model="form.endDate" date-format="yy-mm-dd" placeholder="yyyy-mm-dd" :first-day-of-week="1" append-to="body" class="w-full" :invalid="datesInverted" />
           <small v-if="datesInverted" role="alert" style="color:var(--ares-error);">The end date is before the start date.</small>
         </div>
         <div v-if="isMonitorType" class="form-field">

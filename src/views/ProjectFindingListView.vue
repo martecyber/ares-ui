@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import FindingBulkBar from '@/components/FindingBulkBar.vue';
+import { isOverdue } from '@/utils/findingDue';
 import { fmtDate } from '@/utils/date';
 import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
 import { useRowLink } from '@/composables/useRowLink';
@@ -61,6 +63,13 @@ const retestLinkByFindingId = ref<Record<number, { linkId: number; originProject
 const severityFilter = ref<string[]>([]);
 const sortCol = ref<string | null>(null);
 const sortDir = ref<'asc' | 'desc' | null>(null);
+const selected = ref<number[]>([]);
+const statusFilter = ref<string[]>([]);
+const statusOptions = computed(() => statusChoices.value.map((s) => ({ label: s.label, value: String(s.value) })));
+const statusChoices = ref<{ label: string; value: number }[]>([]);
+const allSelected = computed(() => !!findings.value.length && findings.value.every((f) => selected.value.includes(f.id)));
+function toggleAll() { selected.value = allSelected.value ? [] : findings.value.map((f) => f.id); }
+function onBulkDone() { selected.value = []; load(); }
 const searchState = ref<{ mode: 'basic' | 'aql'; value: string }>({ mode: 'basic', value: '' });
 
 function onSearch(payload: { mode: 'basic' | 'aql'; value: string }) {
@@ -106,7 +115,7 @@ function onFindingCreated(f: Finding) {
 }
 
 const sortedFindings = computed(() => {
-  if (!sortCol.value || !sortDir.value) return findings.value;
+  if (!isRetestType.value || !sortCol.value || !sortDir.value) return findings.value;
   const dir = sortDir.value === 'asc' ? 1 : -1;
   return [...findings.value].sort((a, b) => {
     if (sortCol.value === 'severity') {
@@ -125,6 +134,7 @@ const sortedFindings = computed(() => {
 });
 
 async function load() {
+  selected.value = [];
   loading.value = true;
   loadError.value = null;
   try {
@@ -149,7 +159,10 @@ async function load() {
       includeDrafts: true,
       page: page.value,
       size: pageSize.value,
+      sortBy: sortCol.value === 'severity' ? 'priority' : sortCol.value ?? undefined,
+      sortDir: sortDir.value ?? undefined,
       severity: severityFilter.value.length ? severityFilter.value : undefined,
+      statusId: statusFilter.value.length ? statusFilter.value.map(Number) : undefined,
       q: searchState.value.mode === 'basic' && searchState.value.value ? searchState.value.value : undefined,
       aql: searchState.value.mode === 'aql' && searchState.value.value ? searchState.value.value : undefined,
     });
@@ -189,7 +202,7 @@ function onRetestFindingsLinked() {
   load();
 }
 
-useUrlState({ search: searchState, severity: severityFilter, sort: sortCol, dir: sortDir, page, size: pageSize });
+useUrlState({ search: searchState, severity: severityFilter, status: statusFilter, sort: sortCol, dir: sortDir, page, size: pageSize });
 useScrollMemory(loading);
 const rowClick = useRowLink();
 watch(pageSize, () => { if (page.value === 0) load(); else page.value = 0; });
@@ -199,6 +212,7 @@ function onFilter() { page.value = 0; load(); }
 function onSort(col: string, dir: 'asc' | 'desc' | null) {
   sortDir.value = dir;
   sortCol.value = dir === null ? null : col;
+  onFilter();
 }
 
 watch(page, load);
@@ -266,6 +280,7 @@ onMounted(async () => {
   try {
     const statuses = auth.isClient ? [] : await findingsApi.listStatuses();
     statusMap.value = Object.fromEntries(statuses.map((s: FindingStatus) => [s.name, s.id]));
+    statusChoices.value = statuses.map((s: FindingStatus) => ({ label: s.name.replace(/_/g, ' '), value: s.id }));
   } catch { /* silent */ }
   await load();
 });
@@ -309,6 +324,7 @@ onMounted(async () => {
         <table class="ares-table ares-table--rows">
           <thead>
             <tr>
+              <th v-if="!auth.isClient" style="width:44px;"><input type="checkbox" :checked="allSelected" aria-label="Select all on this page" @change="toggleAll" /></th>
               <th style="width:130px;">Code</th>
               <th style="position:relative;">
                 <ColumnHeader
@@ -335,7 +351,10 @@ onMounted(async () => {
                   @update:filter-value="severityFilter = $event; onFilter()"
                 />
               </th>
-              <th style="width:140px; text-align:center;">Status</th>
+              <th style="width:140px; text-align:center; position:relative;">
+                <ColumnHeader label="Status" :filter-options="statusOptions" :filter-value="statusFilter" popup-align="left"
+                  @update:filter-value="statusFilter = $event; onFilter()" />
+              </th>
               <th v-if="isRetestType" style="width:160px;">Origin project</th>
               <th v-if="!auth.isClient" style="width:140px; text-align:center;">Action</th>
               <th v-if="!isRetestType" style="width:100px; position:relative;">
@@ -358,6 +377,7 @@ onMounted(async () => {
               style="cursor:pointer;"
               @click="rowClick($event, findingRoute(f))"
             >
+              <td v-if="!auth.isClient" data-cell="select" @click.stop><input v-model="selected" type="checkbox" :value="f.id" :aria-label="`Select ${f.title}`" /></td>
               <td data-cell="meta">
                 <span style="font-family:monospace; font-size:0.8rem;" :style="f.isDraft ? { color: 'var(--ares-text-muted)' } : {}">
                   {{ f.code ?? '—' }}
@@ -423,8 +443,9 @@ onMounted(async () => {
                 />
               </td>
               <td data-cell="meta" data-label="Due" v-if="!isRetestType" style="font-size:0.8rem;"
-                :style="{ color: f.dueDate && new Date(f.dueDate) < new Date() ? 'var(--ares-error)' : 'var(--ares-text-muted)' }">
+                :style="{ color: isOverdue(f) ? 'var(--ares-error)' : 'var(--ares-text-muted)' }">
                 {{ f.dueDate ? fmtDate(f.dueDate) : '—' }}
+                <span v-if="isOverdue(f)" class="overdue-mark">Overdue</span>
               </td>
             </tr>
             <tr v-if="!findings.length">
@@ -435,6 +456,7 @@ onMounted(async () => {
           </tbody>
         </table>
       </div>
+        <FindingBulkBar :selected="selected" :statuses="statusChoices" @done="onBulkDone" @clear="selected = []" />
 
       <AppPagination
         v-if="!isRetestType"

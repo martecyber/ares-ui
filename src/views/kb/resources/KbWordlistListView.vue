@@ -733,7 +733,7 @@ onMounted(() => { reload(); });
 
     <!-- Upload dialog — file and ZIP share this one modal, switched via mode toggle -->
     <div v-if="showUploadDialog" class="wl-dialog-overlay" @click.self="showUploadDialog = false">
-      <div class="wl-dialog">
+      <div class="wl-dialog" v-modal="() => (showUploadDialog = false)">
         <div class="wl-dialog-header">
           <h3>Upload Wordlist</h3>
           <button class="wl-dialog-close" @click="showUploadDialog = false" aria-label="Close"><i class="pi pi-times" /></button>
@@ -820,7 +820,7 @@ onMounted(() => { reload(); });
 
     <!-- New folder dialog -->
     <div v-if="showNewFolderDlg" class="wl-dialog-overlay" @click.self="showNewFolderDlg = false">
-      <div class="wl-dialog">
+      <div class="wl-dialog" v-modal="() => (showNewFolderDlg = false)">
         <div class="wl-dialog-header">
           <h3>New Folder</h3>
           <button class="wl-dialog-close" @click="showNewFolderDlg = false" aria-label="Close"><i class="pi pi-times" /></button>
@@ -851,7 +851,7 @@ onMounted(() => { reload(); });
 
     <!-- Repositories management modal — the "table" the header button opens -->
     <div v-if="showReposModal" class="wl-dialog-overlay" @click.self="showReposModal = false">
-      <div class="wl-dialog" style="width:min(900px, 96vw);">
+      <div class="wl-dialog" style="width:min(900px, 96vw);" v-modal="() => (showReposModal = false)">
         <div class="wl-dialog-header">
           <h3>Repositories</h3>
           <button class="wl-dialog-close" @click="showReposModal = false" aria-label="Close"><i class="pi pi-times" /></button>
@@ -938,7 +938,7 @@ onMounted(() => { reload(); });
 
     <!-- Add / Edit repo dialog -->
     <div v-if="showAddRepo" class="wl-dialog-overlay" @click.self="showAddRepo = false">
-      <div class="wl-dialog" style="width:520px;">
+      <div class="wl-dialog" style="width:520px;" v-modal="() => (showAddRepo = false)">
         <div class="wl-dialog-header">
           <h3>{{ editingRepo ? 'Edit Repository' : 'Add Repository' }}</h3>
           <button class="wl-dialog-close" @click="showAddRepo = false" aria-label="Close"><i class="pi pi-times" /></button>
@@ -1021,7 +1021,7 @@ onMounted(() => { reload(); });
             · {{ previewFiltered.length.toLocaleString() }} matching
           </template>
         </span>
-        <InputText
+        <InputText aria-label="Filter lines"
           v-model="previewSearch"
           placeholder="Filter lines…"
           style="flex:1; max-width:280px;"

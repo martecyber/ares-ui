@@ -46,7 +46,10 @@ const mainEl = ref<HTMLElement | null>(null);
 watch(mobileNavOpen, async (open) => {
   await nextTick();
   const target = open ? '.ares-mobile-rail-btn' : '.ares-mobile-menu-btn';
-  document.querySelector<HTMLElement>(target)?.focus();
+  const el = document.querySelector<HTMLElement>(target);
+  el?.focus();
+  // the drawer is still hidden while it slides in
+  if (open && document.activeElement !== el) setTimeout(() => el?.focus(), 250);
 });
 watch(isMobile, (v) => { if (!v) closeMobileNav(); });
 const showCliInstall = ref(false);
@@ -429,10 +432,26 @@ const kbNavItems = computed(() => {
   return items.filter(Boolean) as { to: object; label: string }[];
 });
 
+const ADMIN_PARENT: Record<string, string> = {
+  'user-list': 'Access', 'role-list': 'Access', 'permission-list': 'Access', 'organization-list': 'Configuration',
+  'third-party-entry-list': 'Configuration', 'admin-plugin-list': 'Configuration', 'agent-list': 'Agents', 'agent-pool-list': 'Agents',
+  'tool-integration-list': 'Integrations', 'vdp-integration-list': 'Integrations', 'messaging-integration-list': 'Integrations',
+};
+const adminParent = computed(() => ADMIN_PARENT[String(route.name)]);
+
 const palettePages = computed(() => [
   ...(auth.isClient ? [] : [{ label: 'Dashboard', to: { name: 'dashboard' } }]),
   ...(auth.isAdmin ? [{ label: 'Organizations', to: { name: 'organization-list' } }] : []),
   ...kbNavItems.value,
+  ...adminNavItems.value,
+  ...(auth.isAdmin ? [
+    { label: 'Users', to: { name: 'user-list' } },
+    { label: 'Roles', to: { name: 'role-list' } },
+    { label: 'Third-party entries', to: { name: 'third-party-entry-list' } },
+    { label: 'Plugins', to: { name: 'admin-plugin-list' } },
+  ] : []),
+  ...orgNavItems.value.map((i) => ({ label: `Organization · ${i.label}`, to: { name: i.name, params: i.params } })),
+  ...engNavItems.value.map((i) => ({ label: `Project · ${i.label}`, to: { name: i.name, params: i.params } })),
   { label: 'Profile settings', to: { name: 'profile-settings' } },
 ]);
 
@@ -519,7 +538,7 @@ watch(mobileNavOpen, (open) => {
     <a class="skip-link" href="#main-content" @click.prevent="mainEl?.focus()">Skip to content</a>
 
     <!-- ── Topbar ───────────────────────────────────────────────── -->
-    <nav class="ares-navbar">
+    <nav class="ares-navbar" :inert="isMobile && mobileNavOpen">
 
       <!-- Brand + global nav (left) -->
       <div class="ares-navbar-left">
@@ -627,6 +646,7 @@ watch(mobileNavOpen, (open) => {
           class="ares-project-switcher-btn"
           :class="{ 'ares-project-switcher-btn--locked': !hasOrgContext }"
           :disabled="!hasOrgContext"
+          :title="hasOrgContext ? undefined : 'Choose an organization first'"
           @click="openEngPanel($event)"
         >
           <span class="ares-project-switcher-label">
@@ -806,7 +826,8 @@ watch(mobileNavOpen, (open) => {
         <template v-else-if="sidebarMode === 'admin'">
           <div class="ares-sidebar-section-label">Administration</div>
           <nav class="ares-nav">
-            <RouterLink v-for="item in adminNavItems" :key="item.label" :to="item.to" class="ares-nav-link">
+            <RouterLink v-for="item in adminNavItems" :key="item.label" :to="item.to" class="ares-nav-link"
+              :class="{ 'router-link-active': adminParent === item.label }">
               <span class="ares-nav-label">{{ item.label }}</span>
             </RouterLink>
           </nav>

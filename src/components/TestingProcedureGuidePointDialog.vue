@@ -107,7 +107,7 @@ function apply() {
     <div class="panel-body">
       <!-- Left: guides list -->
       <div class="panel-left">
-        <InputText v-model="guideSearch" placeholder="Filter guides…" class="w-full" style="font-size:0.82rem;" />
+        <InputText aria-label="Filter guides" v-model="guideSearch" placeholder="Filter guides…" class="w-full" style="font-size:0.82rem;" />
         <div v-if="loading" class="list-hint">Loading…</div>
         <div v-else-if="!filteredGuides.length" class="list-hint">No guides found.</div>
         <div v-else class="guide-list">
@@ -127,7 +127,7 @@ function apply() {
           <div class="list-hint" style="margin:auto;">← Select a guide</div>
         </template>
         <template v-else>
-          <InputText v-model="pointSearch" placeholder="Filter points…" class="w-full" style="font-size:0.82rem;" />
+          <InputText aria-label="Filter points" v-model="pointSearch" placeholder="Filter points…" class="w-full" style="font-size:0.82rem;" />
           <div v-if="!filteredPoints.length" class="list-hint">No points.</div>
           <div v-else class="points-list">
             <div v-press v-for="p in filteredPoints" :key="p.id"

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useNamedFlowControls } from '@/composables/useNamedFlowControls';
-import { computed } from 'vue';
+import { computed, nextTick, ref } from 'vue';
+import Button from 'primevue/button';
 import { VueFlow, type Connection, type Edge as VFEdge, type Node as VFNode } from '@vue-flow/core';
 import { Background } from '@vue-flow/background';
 import { Controls } from '@vue-flow/controls';
@@ -94,15 +95,38 @@ function onConnect(conn: Connection) {
   }];
 }
 
+// Phones: the palette is a sheet opened from the canvas, and a connection is removed with a button.
+const paletteOpen = ref(false);
+const selectedEdgeId = ref<string | null>(null);
+function removeSelectedEdge() {
+  edges.value = edges.value.filter((e) => e.id !== selectedEdgeId.value);
+  selectedEdgeId.value = null;
+}
+function onPaneClick() {
+  paletteOpen.value = false;
+  selectedEdgeId.value = null;
+  emit('pane-click');
+}
+
 let nextNodeSeq = 1;
+/** Below the lowest node, so a new one never lands on top of another. */
+function nextPosition() {
+  const lowest = nodes.value.reduce<{ x: number; y: number } | null>(
+    (low, n) => (!low || n.position.y > low.y ? n.position : low), null);
+  return lowest ? { x: lowest.x, y: lowest.y + 130 } : { x: 150, y: 120 };
+}
+
 function addNode(type: WorkflowNodeType) {
   const id = `${type.toLowerCase()}-${Date.now()}-${nextNodeSeq++}`;
   const label = NODE_LABELS[type];
   nodes.value = [...nodes.value, {
     id, type,
-    position: { x: 120 + Math.random() * 60, y: 120 + Math.random() * 200 },
+    position: nextPosition(),
     data: { label, config: {} },
   }];
+  paletteOpen.value = false;
+  // bring the new node into view once it has been measured
+  nextTick(() => setTimeout(fitOnPhone, 60));
 }
 
 const NODE_LABELS: Record<WorkflowNodeType, string> = {
@@ -135,7 +159,7 @@ useNamedFlowControls();
 
 <template>
   <div class="wf-canvas-wrap">
-    <div v-if="!readonly" class="wf-palette">
+    <div v-if="!readonly" class="wf-palette" :class="{ 'wf-palette--open': paletteOpen }" @keydown.esc="paletteOpen = false">
       <div class="wf-palette__label">Start</div>
       <button v-for="t in TRIGGER_TYPES" :key="t" type="button" class="wf-palette__btn" :style="{ borderLeftColor: NODE_TYPE_COLORS[t] }" @click="addNode(t)">
         <span>{{ NODE_LABELS[t] }}</span>
@@ -173,7 +197,8 @@ useNamedFlowControls();
       @edges-change="onEdgesChange"
       @connect="onConnect"
       @node-click="(e: any) => emit('node-select', e.node.id)"
-      @pane-click="emit('pane-click')"
+      @pane-click="onPaneClick"
+      @edge-click="(e: any) => (selectedEdgeId = e.edge.id)"
     >
       <Background pattern-color="var(--ares-border)" :gap="16" />
       <Controls />
@@ -183,6 +208,12 @@ useNamedFlowControls();
           :integration-action-catalog="integrationActionCatalog" />
       </template>
     </VueFlow>
+
+    <div v-if="!readonly" class="wf-canvas-actions">
+      <Button v-if="selectedEdgeId" label="Remove connection" icon="pi pi-trash" size="small" severity="danger" @click="removeSelectedEdge" />
+      <Button class="wf-add-node" :icon="paletteOpen ? 'pi pi-times' : 'pi pi-plus'" rounded
+        :aria-label="paletteOpen ? 'Close node list' : 'Add node'" :aria-expanded="paletteOpen" @click="paletteOpen = !paletteOpen" />
+    </div>
   </div>
 </template>
 
@@ -230,7 +261,40 @@ useNamedFlowControls();
 .wf-palette__btn:hover {
   background: color-mix(in srgb, var(--p-primary-color) 10%, var(--ares-surface-2));
 }
+.wf-canvas-actions {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.wf-add-node { display: none; }
 @media (max-width: 767px) {
-  .wf-palette { width: 110px; padding: 0.4rem; overflow-y: auto; }
+  .wf-add-node { display: inline-flex; min-width: 48px; min-height: 48px; }
+  .wf-palette { display: none; }
+  .wf-palette--open {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-height: 70%;
+    z-index: 3;
+    padding: 0.75rem 0.75rem 5rem;
+    border-right: none;
+    border-top: 1px solid var(--ares-border);
+  }
+  .wf-palette__label { grid-column: 1 / -1; margin-top: 0; }
+  .wf-palette__btn { min-height: 44px; font-size: 0.85rem; }
+}
+@media (pointer: coarse) {
+  .wf-canvas-wrap :deep(.vue-flow__handle) { width: 16px; height: 16px; }
+  /* a finger needs more than the dot */
+  .wf-canvas-wrap :deep(.vue-flow__handle)::after { content: ''; position: absolute; inset: -12px; }
 }
 </style>

@@ -204,7 +204,7 @@ onMounted(() => Promise.all([loadList(), loadTypeCounts()]));
       identifier-hint="Unique identifier for this asset within the organization."
     />
 
-    <Dialog v-model:visible="showDeleteDialog" header="Delete asset(s)" modal style="width:30rem;">
+    <Dialog v-model:visible="showDeleteDialog" header="Delete assets" modal style="width:30rem;">
       <div style="display:flex; flex-direction:column; gap:0.85rem; padding-top:0.25rem;">
         <p style="margin:0; color:var(--ares-text-2);">
           Delete

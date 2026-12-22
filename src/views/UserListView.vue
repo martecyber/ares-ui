@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ALL_ROWS, matchesSearch } from '@/utils/search';
+import ListSearch from '@/components/ListSearch.vue';
 import { fmtDate } from '@/utils/date';
 import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
 import { computed, onMounted, ref, watch } from 'vue';
@@ -58,8 +60,10 @@ const roleOptions = computed(() => {
   return opts.sort((a, b) => a.label.localeCompare(b.label));
 });
 
+const search = ref('');
 const processedItems = computed(() => {
   let data = [...items.value];
+  if (search.value) data = data.filter((x) => matchesSearch(search.value, x.email, x.displayName));
   if (filterStatus.value.length) data = data.filter((u) => filterStatus.value.includes(u.status));
   if (filterRole.value.length) data = data.filter((u) => u.roles.some((r) => filterRole.value.includes(r)));
   if (sortCol.value && sortDir.value) {
@@ -80,11 +84,14 @@ watch(filterStatus, () => { page.value = 0; });
 watch(filterRole, () => { page.value = 0; });
 watch(pageSize, () => { if (page.value === 0) load(); else page.value = 0; });
 
+const everything = computed(() => !!search.value || !!sortCol.value);
+watch(everything, () => { page.value = 0; load(); });
+
 async function load() {
   loading.value = true;
   err.value = null;
   try {
-    const res = await usersApi.list({ page: page.value, size: pageSize.value });
+    const res = await usersApi.list({ page: everything.value ? 0 : page.value, size: everything.value ? ALL_ROWS : pageSize.value });
     items.value = res.items;
     total.value = res.total;
     totalPages.value = res.totalPages;
@@ -223,6 +230,8 @@ async function doResetPassword() {
 
     <p v-if="err" style="color:var(--ares-error); margin-bottom:1rem;">{{ err }}</p>
 
+    <div style="margin-bottom:0.75rem;"><ListSearch v-model="search" label="Search" /></div>
+
     <div v-if="loading" class="ares-table-empty">Loading…</div>
     <template v-else>
       <div class="ares-table-wrap">
@@ -291,7 +300,7 @@ async function doResetPassword() {
           </tbody>
         </table>
       </div>
-      <AppPagination :page="page" :total-pages="totalPages" :total="total" @prev="page--" @next="page++" @go="page = $event" :page-size="pageSize" @update:page-size="pageSize = $event" />
+      <AppPagination v-if="!everything" :page="page" :total-pages="totalPages" :total="total" @prev="page--" @next="page++" @go="page = $event" :page-size="pageSize" @update:page-size="pageSize = $event" />
     </template>
 
     <UserDialog

@@ -411,7 +411,7 @@ onUnmounted(stopClassifyPoll);
           Manually set scope for <strong style="color:var(--ares-text-2); font-family:monospace;">{{ overrideAsset?.identifier }}</strong>.
           The automatic classifier will not overwrite this until you clear the override.
         </p>
-        <Select v-model="overrideStatus" :options="SCOPE_OVERRIDE_OPTIONS" option-label="label" option-value="value" class="w-full" />
+        <Select aria-label="Override status" v-model="overrideStatus" :options="SCOPE_OVERRIDE_OPTIONS" option-label="label" option-value="value" class="w-full" />
         <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
           <Button label="Cancel" severity="secondary" size="small" @click="overrideDialog = false" />
           <Button :label="overrideBulk ? 'Apply to selected' : 'Save override'" size="small"

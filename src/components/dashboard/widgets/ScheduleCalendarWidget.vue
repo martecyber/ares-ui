@@ -219,12 +219,10 @@ onMounted(loadSchedule);
                 <span class="cal-day-num" :class="{ 'cal-day-num--today': cell.today }">{{ cell.dayNum }}</span>
                 <i v-if="cell.holidayTitle" class="pi pi-circle-fill cal-holiday-dot" :title="cell.holidayTitle" />
               </div>
-              <div v-press
-                class="cal-line cal-line--project"
-                :class="{ 'cal-line--clickable': cell.project?.target }"
-                :title="cell.project?.title"
-                @click="cell.project?.target && goToProject(cell.project.target)"
-              >{{ cell.project?.text ?? '' }}</div>
+              <div v-if="cell.project?.target" v-press class="cal-line cal-line--project cal-line--clickable"
+                :title="cell.project.title" :aria-label="cell.project.title ?? cell.project.text"
+                @click="goToProject(cell.project.target)">{{ cell.project.text }}</div>
+              <div v-else class="cal-line cal-line--project" :title="cell.project?.title">{{ cell.project?.text ?? '' }}</div>
               <div class="cal-line cal-line--ooo" :title="cell.ooo?.title">{{ cell.ooo?.text ?? '' }}</div>
             </td>
           </tr>

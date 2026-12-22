@@ -213,7 +213,7 @@ onMounted(load);
 
       <!-- ── Selected presentation editor (right) ───────────────────── -->
       <section class="ares-card" style="padding:0;">
-        <div class="card-head"><h3>{{ selected ? selected.name : 'Select a presentation to edit it' }}</h3></div>
+        <div class="card-head"><h3>{{ selected ? selected.name : 'Presentation' }}</h3></div>
 
         <template v-if="detailLoading">
           <div style="padding:1rem; color:var(--ares-text-muted); font-size:0.85rem;">Loading…</div>
@@ -265,7 +265,7 @@ onMounted(load);
           </div>
         </template>
         <div v-else style="padding:1.5rem; color:var(--ares-text-muted); font-size:0.85rem;">
-          Pick a presentation from the left, or create a new one.
+          {{ presentations.length ? 'Pick a presentation from the left.' : 'Create a presentation to start.' }}
         </div>
       </section>
     </div>

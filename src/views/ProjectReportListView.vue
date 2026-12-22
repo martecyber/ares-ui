@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RowMenu from '@/components/RowMenu.vue';
 import { fmtDate } from '@/utils/date';
 import { confirmDialog } from '@/composables/useConfirmDialog';
 import AresEmptyState from '@/components/AresEmptyState.vue';
@@ -268,6 +269,16 @@ onMounted(async () => {
 
   await load();
 });
+
+function rowActions(r: Report) {
+  return [
+    { label: 'Generate document', icon: 'pi pi-file-word', command: () => openGenDoc(r) },
+    { label: 'Export data as JSON', icon: 'pi pi-code', disabled: exportingId.value === r.id, command: () => exportJson(r) },
+    { label: 'Upload document', icon: 'pi pi-upload', disabled: uploadingId.value === r.id, command: () => uploadDocument(r) },
+    { separator: true },
+    { label: 'Delete', icon: 'pi pi-trash', command: () => deleteReport(r) },
+  ];
+}
 </script>
 
 <template>
@@ -329,36 +340,17 @@ onMounted(async () => {
                 <Button icon="pi pi-eye" size="small" severity="secondary" text
                   title="Preview report" style="padding:0.25rem;"
                   @click="router.push({ name: 'organization-report-detail', params: { orgSlug: orgSlug(orgId), reportId: r.id } })" aria-label="Preview report" />
-                <!-- Generate document -->
-                <Button v-if="!auth.isClient" icon="pi pi-file-word" size="small" severity="secondary" text
-                  title="Generate document from template"
-                  style="padding:0.25rem;"
-                  @click="openGenDoc(r)" aria-label="Generate document from template" />
                 <!-- Download DOCX -->
                 <Button v-if="r.downloadable" icon="pi pi-download" size="small" severity="secondary" text
                   title="Download document" style="padding:0.25rem;"
                   :loading="downloadingId === r.id"
                   @click="downloadDocument(r)" aria-label="Download document" />
-                <!-- Export JSON -->
-                <Button v-if="!auth.isClient" icon="pi pi-code" size="small" severity="secondary" text
-                  title="Export data as JSON" style="padding:0.25rem;"
-                  :loading="exportingId === r.id"
-                  @click="exportJson(r)" aria-label="Export data as JSON" />
-                <!-- Upload document -->
-                <Button v-if="!auth.isClient" icon="pi pi-upload" size="small" severity="secondary" text
-                  title="Upload document (DOCX or PDF)"
-                  :loading="uploadingId === r.id"
-                  style="padding:0.25rem;"
-                  @click="uploadDocument(r)" aria-label="Upload document (DOCX or PDF)" />
                 <!-- Publish -->
                 <Button v-if="!auth.isClient && (r.status === 'draft' || r.status === 'completed')"
                   icon="pi pi-send" size="small" severity="success" text
                   title="Publish report" style="padding:0.25rem;"
                   @click="publish(r)" aria-label="Publish report" />
-                <!-- Delete -->
-                <Button v-if="!auth.isClient" icon="pi pi-trash" size="small" severity="danger" text
-                  title="Delete" style="padding:0.25rem;"
-                  @click="deleteReport(r)" aria-label="Delete" />
+                <RowMenu v-if="!auth.isClient" :items="rowActions(r)" :label="`More actions for ${r.title}`" />
               </div>
             </td>
           </tr>

@@ -5,6 +5,7 @@ import AqlCountWidget from './widgets/AqlCountWidget.vue';
 import AqlChartWidget from './widgets/AqlChartWidget.vue';
 import AqlListWidget from './widgets/AqlListWidget.vue';
 import OrgCarouselWidget from './widgets/OrgCarouselWidget.vue';
+import ClientAttentionWidget from './widgets/ClientAttentionWidget.vue';
 import ScheduleCalendarWidget from './widgets/ScheduleCalendarWidget.vue';
 import ContinuousProjectsWidget from './widgets/ContinuousProjectsWidget.vue';
 import ActiveProjectsListWidget from './widgets/ActiveProjectsListWidget.vue';
@@ -34,6 +35,7 @@ defineProps<{
   <AqlChartWidget v-else-if="widget.type === 'AQL_CHART'" :widget="widget" :data="(data as AqlChartData) ?? null" :loading="!!loading" :error="error ?? null" :level="level" :scope-id="scopeId" :org-id="orgId" />
   <AqlListWidget v-else-if="widget.type === 'AQL_LIST'" :widget="widget" :data="(data as AqlListData) ?? null" :loading="!!loading" :error="error ?? null" :level="level" :scope-id="scopeId" :org-id="orgId" />
 
+  <ClientAttentionWidget v-else-if="widget.type === 'CLIENT_ATTENTION'" />
   <OrgCarouselWidget v-else-if="widget.type === 'ORG_CAROUSEL'" />
   <ScheduleCalendarWidget v-else-if="widget.type === 'SCHEDULE_CALENDAR'" />
   <ContinuousProjectsWidget v-else-if="widget.type === 'CONTINUOUS_PROJECTS'" />

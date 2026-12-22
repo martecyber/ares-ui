@@ -88,7 +88,7 @@ function confirm() {
         Only "New"/"Reopened" detections not already on another active Research Board can be added.
       </p>
 
-      <InputText v-model="search" placeholder="Search title, description…" style="width:100%;" @keyup.enter="onSearch" @blur="onSearch" />
+      <InputText aria-label="Search title, description" v-model="search" placeholder="Search title, description…" style="width:100%;" @keyup.enter="onSearch" @blur="onSearch" />
 
       <div v-if="loading" style="display:flex; justify-content:center; padding:2rem;">
         <ProgressSpinner style="width:2.2rem; height:2.2rem;" />

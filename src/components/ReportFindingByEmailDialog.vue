@@ -127,7 +127,7 @@ async function submit() {
       <div>
         <label style="display:block; font-size:0.8rem; font-weight:600; color:var(--ares-text-muted); margin-bottom:0.35rem;">Email template</label>
         <div style="display:flex; gap:0.4rem;">
-          <Select v-model="templateId" :options="emailTemplates" option-label="name" option-value="id"
+          <Select aria-label="Select a template" v-model="templateId" :options="emailTemplates" option-label="name" option-value="id"
             placeholder="Select a template" style="flex:1;" />
           <Button label="Preview" icon="pi pi-eye" severity="secondary" outlined
             :disabled="!templateId" :loading="previewing" @click="openPreview" />

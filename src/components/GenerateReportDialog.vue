@@ -319,8 +319,8 @@ async function submit() {
         </span>
       </div>
       <div class="section-add">
-        <InputText v-model="newSectionLabel" size="small" placeholder="New section name (e.g. Previous findings)" style="flex:1;" />
-        <InputText v-model="newSectionVariable" size="small" placeholder="variable" style="width:180px;" :invalid="!!newSectionError" />
+        <InputText aria-label="New section name" v-model="newSectionLabel" size="small" placeholder="New section name (e.g. Previous findings)" style="flex:1;" />
+        <InputText aria-label="Variable name" v-model="newSectionVariable" size="small" placeholder="variable" style="width:180px;" :invalid="!!newSectionError" />
         <Button type="button" icon="pi pi-plus" label="Add section" size="small" severity="secondary"
           :disabled="!newSectionLabel.trim() || !newSectionVariable || !!newSectionError" @click="addSection" />
       </div>
@@ -377,7 +377,7 @@ async function submit() {
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.85rem;">
         <label class="dlg-label" style="margin:0;">Report fields</label>
         <div v-if="availableToAdd.length" style="display:flex; align-items:center; gap:0.4rem;">
-          <Select
+          <Select aria-label="Add field"
             v-model="fieldToAdd"
             :options="availableToAdd"
             option-label="label"

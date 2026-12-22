@@ -257,7 +257,7 @@ async function doMerge() {
                   <i class="pi pi-sitemap" /> Merge ∪
                 </button>
 
-                <InputText
+                <InputText aria-label="String"
                   v-if="row.editor === 'text'"
                   :model-value="String(row.value)"
                   size="small"
@@ -283,7 +283,7 @@ async function doMerge() {
                     <Button icon="pi pi-times" text rounded size="small" severity="danger" @click="removeListItem(row, idx)" aria-label="Remove" />
                   </div>
                   <div class="merge-list-add">
-                    <InputText v-model="row.newItem" placeholder="Add…" size="small" @keyup.enter="addListItem(row)" />
+                    <InputText aria-label="Add value" v-model="row.newItem" placeholder="Add…" size="small" @keyup.enter="addListItem(row)" />
                     <Button icon="pi pi-plus" text size="small" :disabled="!row.newItem.trim()" @click="addListItem(row)" aria-label="Add" />
                   </div>
                   <p v-if="row.error" class="merge-list-error">{{ row.error }}</p>

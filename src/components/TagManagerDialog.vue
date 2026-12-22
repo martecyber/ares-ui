@@ -122,7 +122,7 @@ async function deleteTag(tag: Tag) {
     <div style="display:flex; flex-direction:column; gap:1rem;">
       <div style="display:flex; align-items:center; gap:0.5rem;">
         <input type="color" v-model="newColor" style="width:2.2rem; height:2.2rem; padding:0; border:1px solid var(--ares-border); border-radius: var(--ares-radius); background:none; cursor:pointer;" />
-        <InputText v-model="newName" placeholder="New tag name…" style="flex:1;" @keyup.enter="createTag" />
+        <InputText aria-label="New tag name" v-model="newName" placeholder="New tag name…" style="flex:1;" @keyup.enter="createTag" />
         <Button label="Add" icon="pi pi-plus" size="small" :loading="creating" :disabled="!newName.trim()" @click="createTag" />
       </div>
 
@@ -134,7 +134,7 @@ async function deleteTag(tag: Tag) {
         <div v-for="tag in tags" :key="tag.id" style="display:flex; align-items:center; gap:0.5rem; padding:0.3rem 0.2rem; border-bottom:1px solid var(--ares-border);">
           <template v-if="editingId === tag.id">
             <input type="color" v-model="editColor" style="width:2.2rem; height:2.2rem; padding:0; border:1px solid var(--ares-border); border-radius: var(--ares-radius); background:none; cursor:pointer;" />
-            <InputText v-model="editName" style="flex:1;" @keyup.enter="saveEdit(tag.id)" @keyup.escape="cancelEdit" autofocus />
+            <InputText aria-label="Edit name" v-model="editName" style="flex:1;" @keyup.enter="saveEdit(tag.id)" @keyup.escape="cancelEdit" autofocus />
             <Button icon="pi pi-check" size="small" severity="success" text :loading="saving" @click="saveEdit(tag.id)" aria-label="Confirm" />
             <Button icon="pi pi-times" size="small" severity="secondary" text @click="cancelEdit" aria-label="Remove" />
           </template>

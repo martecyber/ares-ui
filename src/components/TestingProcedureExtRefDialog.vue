@@ -168,7 +168,7 @@ function apply() {
         <TabPanel value="cwe">
           <div class="tab-body">
             <div class="tab-left">
-              <InputText v-model="cweSearch" placeholder="Search by ID or name…" class="tab-search" />
+              <InputText aria-label="Search by ID or name" v-model="cweSearch" placeholder="Search by ID or name…" class="tab-search" />
               <div class="results-list">
                 <div v-if="cweLoading" class="list-hint">Searching…</div>
                 <div v-else-if="!cweResults.length" class="list-hint">No results</div>
@@ -204,7 +204,7 @@ function apply() {
         <TabPanel value="capec">
           <div class="tab-body">
             <div class="tab-left">
-              <InputText v-model="capecSearch" placeholder="Search by ID or name…" class="tab-search" />
+              <InputText aria-label="Search by ID or name" v-model="capecSearch" placeholder="Search by ID or name…" class="tab-search" />
               <div class="results-list">
                 <div v-if="capecLoading" class="list-hint">Searching…</div>
                 <div v-else-if="!capecResults.length" class="list-hint">No results</div>
@@ -240,7 +240,7 @@ function apply() {
         <TabPanel value="attack">
           <div class="tab-body">
             <div class="tab-left">
-              <InputText v-model="attackSearch" placeholder="Search by ID or name…" class="tab-search" />
+              <InputText aria-label="Search by ID or name" v-model="attackSearch" placeholder="Search by ID or name…" class="tab-search" />
               <div class="results-list">
                 <div v-if="attackLoading" class="list-hint">Searching…</div>
                 <div v-else-if="!attackResults.length" class="list-hint">No results</div>
@@ -276,7 +276,7 @@ function apply() {
         <TabPanel value="owasp">
           <div class="tab-body">
             <div class="tab-left">
-              <InputText v-model="owaspSearch" placeholder="Search by name…" class="tab-search" />
+              <InputText aria-label="Search by name" v-model="owaspSearch" placeholder="Search by name…" class="tab-search" />
               <div class="results-list">
                 <div v-if="owaspLoading" class="list-hint">Searching…</div>
                 <div v-else-if="!owaspResults.length" class="list-hint">No results</div>
@@ -312,7 +312,7 @@ function apply() {
         <TabPanel value="cve">
           <div class="tab-body">
             <div class="tab-left">
-              <InputText v-model="cveSearch" placeholder="Search CVE ID or keyword…" class="tab-search" />
+              <InputText aria-label="Search CVE ID or keyword" v-model="cveSearch" placeholder="Search CVE ID or keyword…" class="tab-search" />
               <div class="results-list">
                 <div v-if="cveLoading" class="list-hint">Searching…</div>
                 <div v-else-if="!cveSearch.trim()" class="list-hint">Type to search CVEs</div>

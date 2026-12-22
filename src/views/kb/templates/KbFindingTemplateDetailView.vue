@@ -434,7 +434,7 @@ onMounted(async () => {
         <div class="ares-card-section-header">
           <span class="section-header-label">
             Fields
-            <span v-if="sortedFields.length" class="section-badge">{{ sortedFields.length }}</span>
+            
           </span>
           <Button icon="pi pi-plus" size="small" severity="secondary" text v-tooltip.left="'Add field'" @click="openAddField" aria-label="Add field" />
         </div>

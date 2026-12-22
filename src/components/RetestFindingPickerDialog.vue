@@ -96,7 +96,7 @@ async function linkSelected() {
   >
     <div style="display:flex; flex-direction:column; gap:0.75rem;">
 
-      <Select
+      <Select aria-label="All severities"
         v-model="severityFilter"
         :options="severityOptions"
         option-label="label"

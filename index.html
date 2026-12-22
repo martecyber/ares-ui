@@ -16,7 +16,7 @@
       (function () {
         try {
           var t = localStorage.getItem('ares-theme');
-          document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+          document.documentElement.setAttribute('data-theme', t || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
         } catch (e) { /* localStorage blocked — keep the hardcoded dark default. */ }
       })();
     </script>

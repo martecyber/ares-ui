@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import FindingBulkBar from '@/components/FindingBulkBar.vue';
+import { isOverdue } from '@/utils/findingDue';
 import { fmtDate } from '@/utils/date';
 import { useUrlState, useScrollMemory, usePageSize } from '@/composables/useUrlState';
 import { useRowLink } from '@/composables/useRowLink';
@@ -44,6 +46,11 @@ const severityFilter = ref<string[]>([]);
 const statusFilter   = ref<string[]>([]);
 const sortCol = ref<string | null>(null);
 const sortDir = ref<'asc' | 'desc' | null>(null);
+const selected = ref<number[]>([]);
+const statusChoices = ref<{ label: string; value: number }[]>([]);
+const allSelected = computed(() => !!items.value.length && items.value.every((f) => selected.value.includes(f.id)));
+function toggleAll() { selected.value = allSelected.value ? [] : items.value.map((f) => f.id); }
+function onBulkDone() { selected.value = []; load(); }
 const searchState = ref<{ mode: 'basic' | 'aql'; value: string }>({ mode: 'basic', value: '' });
 
 function onSearch(payload: { mode: 'basic' | 'aql'; value: string }) {
@@ -52,37 +59,8 @@ function onSearch(payload: { mode: 'basic' | 'aql'; value: string }) {
   load();
 }
 
-// Mirrors Ares's canonical P0-P4 priority scale (PriorityThresholds on the backend) — 0=critical
-// (P0, most urgent) .. 4=info (P4, least urgent). Ascending sort on this value therefore shows
-// the most urgent items first, same convention as every other sortable numeric-ish column.
-const priorityWeight: Record<string, number> = {
-  critical: 0,
-  high: 1,
-  medium: 2,
-  low: 3,
-  info: 4,
-};
-
-const sortedItems = computed(() => {
-  if (!sortCol.value || !sortDir.value) return items.value;
-  const dir = sortDir.value === 'asc' ? 1 : -1;
-  return [...items.value].sort((a, b) => {
-    if (sortCol.value === 'severity') {
-      return dir * ((priorityWeight[a.severity ?? ''] ?? 5) - (priorityWeight[b.severity ?? ''] ?? 5));
-    }
-    if (sortCol.value === 'title') {
-      return dir * a.title.localeCompare(b.title);
-    }
-    if (sortCol.value === 'dueDate') {
-      const ta = a.dueDate ? new Date(a.dueDate).getTime() : 0;
-      const tb = b.dueDate ? new Date(b.dueDate).getTime() : 0;
-      return dir * (ta - tb);
-    }
-    return 0;
-  });
-});
-
 async function load() {
+  selected.value = [];
   loading.value = true;
   loadError.value = null;
   try {
@@ -96,6 +74,8 @@ async function load() {
       aql: searchState.value.mode === 'aql' && searchState.value.value ? searchState.value.value : undefined,
       page: page.value,
       size: pageSize.value,
+      sortBy: sortCol.value === 'severity' ? 'priority' : sortCol.value ?? undefined,
+      sortDir: sortDir.value ?? undefined,
     });
     items.value = res.items;
     total.value = res.total;
@@ -128,6 +108,7 @@ function onFilter() { page.value = 0; load(); }
 function onSort(col: string, dir: 'asc' | 'desc' | null) {
   sortDir.value = dir;
   sortCol.value = dir === null ? null : col;
+  onFilter();
 }
 
 watch(page, load);
@@ -138,6 +119,7 @@ onMounted(async () => {
     projectsApi.list({ organizationId: orgId.value, size: 200 }).catch(() => ({ items: [] as Project[] })),
   ]);
   statusOptions.value = statuses.map((s) => ({ label: s.name.replace(/_/g, ' '), value: String(s.id) }));
+  statusChoices.value = statuses.map((s) => ({ label: s.name.replace(/_/g, ' '), value: s.id }));
   projectOptions.value = engs.items.map((e) => ({ label: e.name, value: String(e.id) }));
   projectNameById.value = Object.fromEntries(engs.items.map((e) => [e.id, e.name]));
   await load();
@@ -168,8 +150,9 @@ onMounted(async () => {
         <table class="ares-table ares-table--clickable ares-table--rows">
           <thead>
             <tr>
+              <th v-if="!auth.isClient" style="width:44px;"><input type="checkbox" :checked="allSelected" aria-label="Select all on this page" @change="toggleAll" /></th>
               <th style="width:120px;">Code</th>
-              <th style="width:160px; position:relative;">
+              <th class="col-project" style="width:160px; position:relative;">
                 <ColumnHeader
                   label="Project"
                   :filter-options="projectOptions"
@@ -227,31 +210,34 @@ onMounted(async () => {
           </thead>
           <tbody>
             <tr
-              v-for="f in sortedItems"
+              v-for="f in items"
               :key="f.id"
               @click="rowClick($event, findingRoute(f.id))"
             >
+              <td v-if="!auth.isClient" data-cell="select" @click.stop><input v-model="selected" type="checkbox" :value="f.id" :aria-label="`Select ${f.title}`" /></td>
               <td data-cell="meta">
                 <code v-if="f.code" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-accent);">{{ f.code }}</code>
                 <span v-else style="color:var(--ares-text-muted);">—</span>
               </td>
-              <td data-cell="meta" style="font-size:0.8rem; color:var(--ares-text-muted);">{{ projectNameById[f.projectId] ?? '—' }}</td>
+              <td data-cell="meta" class="col-project" style="font-size:0.8rem; color:var(--ares-text-muted);">{{ projectNameById[f.projectId] ?? '—' }}</td>
               <td data-cell="title"><RouterLink class="row-link" :to="findingRoute(f.id)">{{ f.title }}</RouterLink></td>
               <td data-cell="priority" style="text-align:center;"><SeverityTag :level="f.severity" scale="priority" /></td>
               <td data-cell="status" style="text-align:center;">
                 <FindingStatusBadges :finding="f" />
               </td>
               <td data-cell="meta" data-label="Due" style="font-size:0.8rem;"
-                :style="{ color: f.dueDate && new Date(f.dueDate) < new Date() ? 'var(--ares-error)' : 'var(--ares-text-muted)' }">
+                :style="{ color: isOverdue(f) ? 'var(--ares-error)' : 'var(--ares-text-muted)' }">
                 {{ f.dueDate ? fmtDate(f.dueDate) : '—' }}
+                <span v-if="isOverdue(f)" class="overdue-mark">Overdue</span>
               </td>
             </tr>
             <tr v-if="!items.length">
-              <td colspan="6" class="ares-table-empty">No findings match the selected filters.</td>
+              <td colspan="7" class="ares-table-empty">No findings match the selected filters.</td>
             </tr>
           </tbody>
         </table>
       </div>
+        <FindingBulkBar :selected="selected" :statuses="statusChoices" @done="onBulkDone" @clear="selected = []" />
       <AppPagination :page="page" :total-pages="totalPages" :total="total" @prev="page--" @next="page++" @go="page = $event" :page-size="pageSize" @update:page-size="pageSize = $event" />
     </template>
   </div>

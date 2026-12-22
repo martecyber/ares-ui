@@ -291,7 +291,7 @@ onMounted(load);
         </small>
 
         <div style="display:flex;align-items:center;gap:0.75rem;margin-top:0.25rem;">
-          <ToggleSwitch v-model="form.syncEnabled" />
+          <ToggleSwitch v-model="form.syncEnabled" aria-label="Auto-sync enabled" />
           <span style="font-size:0.83rem;">Auto-sync enabled</span>
         </div>
 

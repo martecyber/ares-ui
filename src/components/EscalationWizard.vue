@@ -144,6 +144,7 @@ async function onSaved(finding: Finding) {
   />
 
   <NewFindingStepDialog
+    :first-step="standaloneNewFinding"
     :visible="visible && step === 'new-finding'"
     :project-id="projectId"
     :context-detections="detections"

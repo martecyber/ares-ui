@@ -533,7 +533,7 @@ defineExpose({
 
     <Dialog :visible="showNameDialog" @update:visible="(v) => showNameDialog = v" modal header="New dashboard" style="width: 380px;">
       <div style="display:flex; flex-direction:column; gap:0.75rem;">
-        <InputText v-model="nameDraft" style="width:100%;" placeholder="Dashboard name" @keyup.enter="confirmCreate" />
+        <InputText aria-label="Dashboard name" v-model="nameDraft" style="width:100%;" placeholder="Dashboard name" @keyup.enter="confirmCreate" />
         <div v-if="templateOptions.length">
           <label style="display:block; font-size:0.78rem; color:var(--ares-text-muted); margin-bottom:0.3rem;">
             Start from template (optional)

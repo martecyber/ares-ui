@@ -401,7 +401,7 @@ onMounted(async () => {
   font-size: max(var(--ares-min-text), 0.68rem); font-weight: 600; color: var(--ares-text-muted); line-height: 1;
 }
 .entry-code { font-family:monospace; font-size:0.78rem; font-weight:700; background:var(--ares-surface-raised); border:1px solid var(--ares-border); border-radius: var(--ares-radius); padding:0.1em 0.55em; color:var(--ares-text-2); }
-.body-text { font-size:0.88rem; line-height:1.75; color:var(--ares-text-2); }
+.body-text { max-width:75ch; font-size:0.88rem; line-height:1.75; color:var(--ares-text-2); }
 .badge-row { display:flex; flex-wrap:wrap; gap:0.4rem; }
 
 .ares-dl { display: grid; grid-template-columns: 110px 1fr; gap: 0.4rem 1rem; font-size: 0.85rem; }

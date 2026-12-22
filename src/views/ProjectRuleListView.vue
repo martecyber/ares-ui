@@ -544,8 +544,8 @@ function toggleDow(v: number) {
           <div class="ares-form-field">
             <label class="ares-form-label">Recipients</label>
             <div v-for="(row, idx) in erRows" :key="idx" style="display:flex; gap:0.5rem; align-items:center; margin-bottom:0.5rem;">
-              <Select v-model="row.placement" :options="PLACEMENT_OPTIONS" option-label="label" option-value="value" style="width:100px; flex-shrink:0;" />
-              <Select
+              <Select aria-label="Placement" v-model="row.placement" :options="PLACEMENT_OPTIONS" option-label="label" option-value="value" style="width:100px; flex-shrink:0;" />
+              <Select aria-label="Select a contact or member"
                 v-model="row.key" :options="contactOptions" option-label="label" option-value="key"
                 filter placeholder="Select a contact or member…" style="flex:1; min-width:0;"
               />

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { severityToPriorityLabel } from '@/utils/cvss';
 import { fmtDate } from '@/utils/date';
 import { useRowLink } from '@/composables/useRowLink';
 import { byId } from '@/api/entity-refs';
@@ -395,13 +396,13 @@ onMounted(load);
           <div style="display:flex; align-items:center; gap:0.55rem;">
             <SourceBadge v-if="detection.sourceType" :source="detection.sourceType" />
             <h1 class="ares-page-title" style="margin:0;">{{ detection.title }}</h1>
+              <span class="phone-summary">{{ severityToPriorityLabel(detection.severity) }} · {{ String(detection.status ?? '').replace(/_/g, ' ') }}</span>
           </div>
         </div>
         <div style="display:flex; align-items:center; gap:0.5rem;">
           <Button
             v-if="canEscalate"
             icon="pi pi-search"
-            severity="secondary"
             @click="showInvestigate = true" text size="small" v-tooltip.top="'Investigate'" aria-label="Investigate" />
           <Button
             v-if="canEscalate"
@@ -411,7 +412,7 @@ onMounted(load);
       </div>
 
       <!-- References + Assets (2/3, left) | Metadata (1/3, right) -->
-      <div :class="['detail-grid', { 'detail-grid--stacked': isMobile }]" style="margin-bottom:1.25rem;">
+      <div :class="['detail-grid detail-grid--findinglike', { 'detail-grid--stacked': isMobile }]" style="margin-bottom:1.25rem;">
         <div class="detail-grid__data" style="display:flex; flex-direction:column; gap:1.25rem;">
 
           <!-- References: auto-extracted CVE/CWE/CAPEC/ATT&CK ids — grouped by catalog -->
@@ -480,6 +481,7 @@ onMounted(load);
                   </td>
                   <td v-if="canEditAffected" style="text-align:center;">
                     <button type="button" class="aff-remove-btn" v-tooltip.top="'Remove'"
+                      :aria-label="`Remove ${a.identifier ?? 'asset'}`"
                       @click="removeAffected(a.id)">×</button>
                   </td>
                 </tr>
@@ -505,7 +507,7 @@ onMounted(load);
           <div class="detail-grid__body">
             <dl class="ares-dl">
               <dt>Code</dt>
-              <dd style="font-family:monospace;">#{{ detection.id }}</dd>
+              <dd style="font-family:monospace;">{{ detection.id }}</dd>
 
               <dt>Priority</dt>
               <dd><SeverityTag :level="detection.severity" scale="priority" /></dd>
@@ -971,4 +973,5 @@ span.plugin-badge { cursor: default; }
 }
 .history-actor { font-size: 0.75rem; color: var(--ares-text-2); }
 .history-date { font-size: max(var(--ares-min-text), 0.7rem); color: var(--ares-text-muted); font-family: monospace; }
+.aff-remove-btn { min-width: 24px; min-height: 24px; }
 </style>

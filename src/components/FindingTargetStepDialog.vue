@@ -77,7 +77,7 @@ function next() {
       </div>
 
       <template v-if="mode === 'existing_finding'">
-        <InputText v-model="findingSearch" placeholder="Search by code or title…" style="width:100%;" />
+        <InputText aria-label="Search by code or title" v-model="findingSearch" placeholder="Search by code or title…" style="width:100%;" />
         <div class="stp-list">
           <div v-if="loadingFindings" class="stp-empty">Loading findings…</div>
           <div v-else-if="!filteredFindings.length" class="stp-empty">No findings found.</div>
