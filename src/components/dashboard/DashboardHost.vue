@@ -559,9 +559,6 @@ defineExpose({
 
     <Dialog :visible="showSaveTemplateDialog" @update:visible="(v) => showSaveTemplateDialog = v" modal header="Save as template" style="width: 420px;">
       <div style="display:flex; flex-direction:column; gap:0.75rem;">
-        <p style="margin:0; font-size:0.82rem; color:var(--ares-text-muted);">
-          Saves this dashboard's current widget layout as a new, reusable template. The dashboard itself is left unchanged.
-        </p>
         <div>
           <label style="display:block; font-size:0.78rem; color:var(--ares-text-muted); margin-bottom:0.3rem;">Name</label>
           <InputText aria-label="Name" v-model="templateNameDraft" style="width:100%;" placeholder="Template name" @keyup.enter="confirmSaveAsTemplate" />

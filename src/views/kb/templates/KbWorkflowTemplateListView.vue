@@ -322,9 +322,6 @@ onMounted(load);
             editor's palette offers (e.g. agent-task/sync nodes only make sense at project scope).
           </p>
         </div>
-        <p style="font-size:0.78rem; color:var(--ares-text-muted); margin:0;">
-          Starts with a single manual-trigger node — build the rest of the graph in the editor.
-        </p>
         <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
           <Button label="Cancel" severity="secondary" size="small" @click="showCreate = false" />
           <Button label="Create" size="small" :loading="creating" :disabled="!createForm.name.trim()" @click="createTemplate" />

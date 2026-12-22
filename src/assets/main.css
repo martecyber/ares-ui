@@ -796,9 +796,9 @@ body {
   justify-content: space-between;
   padding: 0.65rem 1rem;
   border-bottom: 1px solid var(--ares-border);
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--ares-text-2);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ares-text-1);
 }
 
 .ares-card-section-header i {

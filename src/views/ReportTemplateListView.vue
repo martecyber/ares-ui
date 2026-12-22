@@ -283,9 +283,6 @@ onMounted(async () => {
       :header="'Variables — ' + (analyzeTarget?.name ?? '')" modal style="width:min(560px,96vw)">
       <div v-if="analyzing" style="text-align:center; padding:1rem; color:var(--ares-text-muted);">Analyzing…</div>
       <div v-else>
-        <p style="font-size:0.8rem; color:var(--ares-text-muted); margin:0 0 0.75rem;">
-          Variables found in the template with their resolution status.
-        </p>
         <div style="display:flex; flex-direction:column; gap:0.4rem;">
           <div v-for="v in analyzeVars" :key="v.variable"
             style="display:flex; align-items:center; gap:0.65rem; padding:0.4rem 0.75rem; border:1px solid var(--ares-border); border-radius: var(--ares-radius); background:var(--ares-surface-raised);">

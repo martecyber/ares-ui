@@ -57,10 +57,6 @@ async function confirm() {
 <template>
   <Dialog :visible="visible" @update:visible="emit('update:visible', $event)" header="Investigate" modal style="width:26rem;">
     <div style="display:flex; flex-direction:column; gap:0.85rem;">
-      <p style="margin:0; font-size:0.82rem; color:var(--ares-text-muted);">
-        Move {{ detectionIds.length }} detection{{ detectionIds.length !== 1 ? 's' : '' }} to a Research Board to investigate
-        before deciding whether assets are affected.
-      </p>
 
       <div>
         <label style="font-size:max(var(--ares-min-text), 0.72rem); font-weight:600; color:var(--ares-text-muted); text-transform:uppercase; letter-spacing:0.05em;">Existing board</label>

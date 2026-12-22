@@ -283,9 +283,7 @@ onMounted(load);
             <Textarea aria-label="Description (optional)" v-model="templateForm.description" rows="2" class="w-full" auto-resize />
           </div>
           <p style="font-size:0.78rem; color:var(--ares-text-muted); margin:0;">
-            Saves the workflow first, then snapshots its graph into a reusable KB template. Pool/
-            integration selections are stripped out — the workflow built from this template starts
-            in draft status with those nodes unconfigured.
+            Pool and integration selections are not copied into the template.
           </p>
           <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
             <Button label="Cancel" severity="secondary" size="small" @click="showSaveAsTemplate = false" />

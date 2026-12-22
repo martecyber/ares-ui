@@ -301,7 +301,6 @@ onMounted(() => { loadTokens(); });
       <section v-if="!auth.isClient" class="ares-card">
         <div class="ares-card-section-header"><span class="section-header-label">Out of Office</span></div>
         <div class="profile-card-body">
-          <p class="profile-hint">Periods when you're unavailable — shown in team calendars when assigning roles.</p>
 
           <div class="ooo-form-fields">
             <div>
@@ -380,7 +379,6 @@ onMounted(() => { loadTokens(); });
         </div>
       </div>
       <div class="profile-card-body">
-        <p class="profile-hint">Use API keys to authenticate the Ares CLI and other integrations.</p>
 
         <div v-if="tokens.length" class="ares-table-wrap">
           <div
@@ -535,6 +533,9 @@ onMounted(() => { loadTokens(); });
   gap: 1.25rem;
   align-items: start;
 }
+/* these cards are padded, so the title bar is pulled out to their edges like everywhere else */
+.profile-grid > .ares-card > .ares-card-section-header,
+.profile-grid + .ares-card > .ares-card-section-header { margin: -1.25rem -1.25rem 0; padding: 0.8rem 1.25rem; }
 .profile-card-body { padding-top: 1rem; }
 .profile-hint {
   font-size: 0.78rem;

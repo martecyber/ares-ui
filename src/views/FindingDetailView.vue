@@ -1071,10 +1071,6 @@ onMounted(async () => {
     <Dialog v-model:visible="showSaveTemplate" modal header="Save as finding template"
       :style="{ width: 'min(28rem, 95vw)' }">
       <div style="display:flex; flex-direction:column; gap:0.75rem; padding-top:0.25rem;">
-        <div style="font-size:0.8rem; color:var(--ares-text-muted);">
-          Snapshots the title, severity, fields, default scores and references into a new
-          KB template. The finding itself isn't changed.
-        </div>
         <div>
           <label class="occ-dlg-label">Title</label>
           <InputText aria-label="Title" v-model="templateTitleOverride" class="ares-input" style="width:100%;" />

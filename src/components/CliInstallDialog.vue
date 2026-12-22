@@ -126,9 +126,6 @@ function close() {
     :pt="{ content: { style: 'padding: 1.25rem' } }"
     @update:visible="close"
   >
-    <p style="font-size:0.82rem; color:var(--ares-text-muted); margin:0 0 1rem;">
-      Select your installation method to download the CLI and see install instructions.
-    </p>
 
     <div class="picker-grid">
       <button

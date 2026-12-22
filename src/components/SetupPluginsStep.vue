@@ -44,10 +44,6 @@ async function install() {
 
 <template>
   <div class="plugins-step">
-    <p class="hint">
-      Plugins add integrations and scanners (import formats, enrichment, tool dispatch). Pick the ones you
-      want now; you can add or remove more later in Administration → Plugins. Optional.
-    </p>
 
     <div v-if="loading" class="note">Loading the plugin catalog…</div>
     <Message v-else-if="loadError" severity="warn" :closable="false">

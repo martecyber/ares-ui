@@ -83,9 +83,6 @@ async function save() {
           only makes sense at project scope) — fix those in the graph editor if saving here fails.
         </p>
       </div>
-      <p style="font-size:0.78rem; color:var(--ares-text-muted); margin:0;">
-        Open the template (click its row) to edit the graph itself in the workflow editor.
-      </p>
       <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
         <Button label="Cancel" severity="secondary" size="small" @click="close" />
         <Button label="Save" size="small" :loading="saving" :disabled="!name.trim()" @click="save" />

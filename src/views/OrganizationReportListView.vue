@@ -384,9 +384,7 @@ onMounted(async () => {
 
         <template v-if="genDocMode === 'document'">
           <p style="margin:0; font-size:0.85rem; color:var(--ares-text-2);">
-            Select a template to generate a DOCX from the saved report data.
-            Leave empty to auto-select the best available template.
-          </p>
+            Leave empty to auto-select the best available template.</p>
           <div>
             <label style="display:block; font-size:0.8rem; font-weight:600; color:var(--ares-text-muted); margin-bottom:0.35rem;">Template</label>
             <Select aria-label="Template"

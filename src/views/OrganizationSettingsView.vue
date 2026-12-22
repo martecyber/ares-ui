@@ -384,9 +384,6 @@ onMounted(() => {
         </TabPanel>
 
         <TabPanel v-if="auth.isAdmin" value="operators">
-          <p style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin:0 0 0.75rem;">
-            Operators assigned here can access Findings and Assets for this organization.
-          </p>
           <div v-if="operatorsLoading" style="font-size:0.8rem; color:var(--ares-text-muted); margin-bottom:0.5rem;">Loading…</div>
           <div v-else-if="operatorRows.length" style="border:1px solid var(--ares-border); border-radius: var(--ares-radius); margin-bottom:0.75rem; overflow:hidden; max-width:520px;">
             <div v-for="op in operatorRows" :key="op.userId" style="display:flex; align-items:center; gap:0.6rem; padding:0.5rem 0.75rem; border-bottom:1px solid var(--ares-border);">
@@ -413,9 +410,6 @@ onMounted(() => {
         </TabPanel>
 
         <TabPanel v-if="auth.isAdmin" value="clients">
-          <p style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin:0 0 0.75rem;">
-            Read-only portal accounts for this organization's own users — projects, published findings and reports only.
-          </p>
           <div v-if="operatorsLoading" style="font-size:0.8rem; color:var(--ares-text-muted); margin-bottom:0.5rem;">Loading…</div>
           <div v-else-if="clientUserRows.length" style="border:1px solid var(--ares-border); border-radius: var(--ares-radius); margin-bottom:0.75rem; overflow:hidden; max-width:520px;">
             <div v-for="op in clientUserRows" :key="op.userId" style="display:flex; align-items:center; gap:0.6rem; padding:0.5rem 0.75rem; border-bottom:1px solid var(--ares-border);">
@@ -442,11 +436,6 @@ onMounted(() => {
         </TabPanel>
 
         <TabPanel v-if="auth.isAdmin" value="contacts">
-          <p style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted); margin:0 0 0.75rem;">
-            Named email contacts (e.g. a ticketing tool, a client CISO) that any project of this
-            organization's "email_recipients" Rules of Engagement can reference to auto-fill To/CC/BCC
-            when reporting a finding.
-          </p>
           <div v-if="contactsLoading" style="font-size:0.8rem; color:var(--ares-text-muted); margin-bottom:0.5rem;">Loading…</div>
           <div v-else-if="contacts.length" style="border:1px solid var(--ares-border); border-radius: var(--ares-radius); margin-bottom:0.75rem; overflow:hidden; max-width:520px;">
             <div v-for="c in contacts" :key="c.id" style="display:flex; align-items:center; gap:0.6rem; padding:0.5rem 0.75rem; border-bottom:1px solid var(--ares-border);">

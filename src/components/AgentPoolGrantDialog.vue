@@ -115,10 +115,6 @@ watch(grants, async (gs) => {
   <Dialog :visible="visible" @update:visible="emit('update:visible', $event)"
     modal :header="`Grants for ${pool?.name ?? ''}`" :style="{ width: 'min(620px, 95vw)' }">
     <div style="display:flex; flex-direction:column; gap:1rem;">
-      <p style="margin:0; font-size:0.83rem; color:var(--ares-text-muted);">
-        Grant access to this pool. Pools are platform-level — you can grant the same pool
-        to projects in any organization.
-      </p>
 
       <div style="display:flex; gap:0.5rem; align-items:flex-end; flex-wrap:wrap;">
         <div style="flex:1; min-width:180px;">

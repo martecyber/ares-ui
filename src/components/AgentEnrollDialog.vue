@@ -85,10 +85,6 @@ function close() {
   >
     <!-- ── Step 1: form ────────────────────────────────────────────────── -->
     <div v-if="!enrollmentCode" style="display:flex; flex-direction:column; gap:1rem;">
-      <p style="margin:0; font-size:0.85rem; color:var(--ares-text-muted);">
-        Creates an agent record and a one-time enrollment code. The agent is platform-level
-        inventory — grant pools containing this agent to specific projects/orgs afterwards.
-      </p>
 
       <div>
         <label class="ares-field-label">Agent name</label>

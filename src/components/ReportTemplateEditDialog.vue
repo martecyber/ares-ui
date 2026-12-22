@@ -187,9 +187,6 @@ onMounted(async () => {
           <label style="font-size:0.85rem; font-weight:600; color:var(--ares-text-muted);">Template variables</label>
           <Button icon="pi pi-plus" label="Add variable" size="small" severity="secondary" @click="addVariable" />
         </div>
-        <p style="font-size:0.78rem; color:var(--ares-text-muted); margin:0 0 0.5rem;">
-          Map template placeholders like <code>&#123;&#123;variable_name&#125;&#125;</code> to system fields or custom finding fields.
-        </p>
 
         <div
           v-for="(v, idx) in form.variables"

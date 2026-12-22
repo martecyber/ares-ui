@@ -95,10 +95,6 @@ async function linkSelected() {
     style="width:42rem;"
   >
     <div style="display:flex; flex-direction:column; gap:0.75rem;">
-      <p style="margin:0; font-size:0.82rem; color:var(--ares-text-muted);">
-        Pick published findings from other projects in this organization to verify in this retest.
-        The finding stays owned by its original project — only a link is created here.
-      </p>
 
       <Select
         v-model="severityFilter"

@@ -305,9 +305,6 @@ defineExpose({ reload: load });
           <label class="ares-field-label">Description (optional)</label>
           <Textarea aria-label="Description (optional)" v-model="form.description" rows="2" class="w-full" auto-resize />
         </div>
-        <p style="font-size:0.78rem; color:var(--ares-text-muted); margin:0;">
-          Starts with a single manual-trigger node — build the rest of the graph in the editor.
-        </p>
         <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
           <Button label="Cancel" severity="secondary" size="small" @click="showCreate = false" />
           <Button label="Create" size="small" :loading="saving" @click="createWorkflow" />

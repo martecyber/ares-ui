@@ -231,7 +231,6 @@ onMounted(async () => {
             <button type="button" class="ref-chip-x" @click="removeRef(ref.id)">×</button>
           </div>
         </div>
-        <p v-else class="hint">Link CWEs, CAPEC patterns, ATT&amp;CK techniques or OWASP entries.</p>
       </section>
 
       <!-- ── 4. Fields ─────────────────────────────────────────────────── -->
