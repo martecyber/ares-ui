@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import Dialog from 'primevue/dialog';
 import Button from 'primevue/button';
 import InputText from 'primevue/inputtext';
+import ProgressBar from 'primevue/progressbar';
 import KbScheduleDialog from '@/components/KbScheduleDialog.vue';
-import { cveApi, cisaKevApi, vulncheckKevApi, type CveSyncStats, type CisaKevSyncStats, type VulnCheckKevSyncStats } from '@/api/kb';
+import { cveApi, cisaKevApi, vulncheckKevApi, kbSyncJobsApi, type KbSyncJob, type CveSyncStats, type CisaKevSyncStats, type VulnCheckKevSyncStats } from '@/api/kb';
 
 const props = defineProps<{ visible: boolean }>();
 defineEmits<{ 'update:visible': [boolean] }>();
@@ -46,8 +47,65 @@ async function loadStats() {
   vcStats.value  = await vulncheckKevApi.stats().catch(() => null);
 }
 
+// ── Sync progress ───────────────────────────────────────────────────────────
+// The latest job of each source, polled while the dialog is open. A sync keeps running on the
+// server when the dialog is closed, so what is shown is read from the server, not remembered here.
+
+const jobs = ref<Record<string, KbSyncJob>>({});
+let pollTimer: ReturnType<typeof setInterval> | null = null;
+
+function isActive(job: KbSyncJob | undefined): boolean {
+  return job?.status === 'pending' || job?.status === 'running';
+}
+
+const cveActive = computed(() => isActive(jobs.value.cve));
+const kevActive = computed(() => isActive(jobs.value.cisa_kev));
+const vcActive  = computed(() => isActive(jobs.value.vulncheck_kev));
+
+async function loadJobs() {
+  const wasActive = [cveActive.value, kevActive.value, vcActive.value];
+  try {
+    const list = await kbSyncJobsApi.latest();
+    jobs.value = Object.fromEntries(list.map((j) => [j.group, j]));
+  } catch {
+    return; // keep showing the last known state; the next poll tries again
+  }
+  const nowActive = [cveActive.value, kevActive.value, vcActive.value];
+  // Something just finished: refresh the entry counts and last-sync dates.
+  if (wasActive.some((a, i) => a && !nowActive[i])) loadStats();
+}
+
+function startPolling() {
+  stopPolling();
+  loadJobs();
+  pollTimer = setInterval(loadJobs, 3000);
+}
+
+function stopPolling() {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+}
+
+onBeforeUnmount(stopPolling);
+
+/** Short description of what a running sync is doing. */
+function jobLabel(group: string, job: KbSyncJob): string {
+  if (job.status === 'pending') return 'Waiting to start…';
+  if (group === 'cve') {
+    if (job.progress <= 0) return 'Starting…';
+    if (job.progress <= 2) return 'Downloading the CVE repository (several minutes the first time)…';
+    return `Processing CVEs · ${job.progress}%`;
+  }
+  return job.progress > 5 ? `Running · ${job.progress}%` : 'Running…';
+}
+
+/** Only a failure of the last run is worth showing; a success already shows in the entry count. */
+function failedMessage(job: KbSyncJob | undefined): string | null {
+  return job?.status === 'failed' ? (job.error || 'The last run failed.') : null;
+}
+
 watch(() => props.visible, (open) => {
-  if (!open) return;
+  if (!open) { stopPolling(); return; }
+  startPolling();
   cveMsg.value = null;
   kevMsg.value = null;
   vcMsg.value = null;
@@ -66,7 +124,7 @@ async function cveUpdate() {
     const r = await cveApi.sync();
     cveMsgError.value = false;
     cveMsg.value = `Update queued (job #${r.jobId}). Only changed CVEs will be processed.`;
-    setTimeout(loadStats, 8000);
+    loadJobs();
   } catch (e: any) {
     cveMsgError.value = true;
     cveMsg.value = errorDetail(e, 'Failed to trigger update.');
@@ -82,7 +140,7 @@ async function cveFull() {
     const r = await cveApi.syncFull();
     cveMsgError.value = false;
     cveMsg.value = `Full download queued (job #${r.jobId}). Processing all ~250k CVEs — this may take several minutes.`;
-    setTimeout(loadStats, 15000);
+    loadJobs();
   } catch (e: any) {
     cveMsgError.value = true;
     cveMsg.value = errorDetail(e, 'Failed to trigger full download.');
@@ -98,7 +156,7 @@ async function kevUpdate() {
     const r = await cisaKevApi.sync();
     kevMsgError.value = false;
     kevMsg.value = `Update queued (job #${r.jobId}).`;
-    setTimeout(loadStats, 8000);
+    loadJobs();
   } catch (e: any) {
     kevMsgError.value = true;
     kevMsg.value = errorDetail(e, 'Failed to trigger update.');
@@ -114,7 +172,7 @@ async function kevFull() {
     const r = await cisaKevApi.syncFull();
     kevMsgError.value = false;
     kevMsg.value = `Full download queued (job #${r.jobId}). Existing KEV data will be cleared and re-fetched from scratch.`;
-    setTimeout(loadStats, 8000);
+    loadJobs();
   } catch (e: any) {
     kevMsgError.value = true;
     kevMsg.value = errorDetail(e, 'Failed to trigger full download.');
@@ -149,7 +207,7 @@ async function vcUpdate() {
     const r = await vulncheckKevApi.sync();
     vcMsgError.value = false;
     vcMsg.value = `Update queued (job #${r.jobId}).`;
-    setTimeout(loadStats, 8000);
+    loadJobs();
   } catch (e: any) {
     vcMsgError.value = true;
     vcMsg.value = errorDetail(e, 'Failed to trigger update.');
@@ -165,7 +223,7 @@ async function vcFull() {
     const r = await vulncheckKevApi.syncFull();
     vcMsgError.value = false;
     vcMsg.value = `Full download queued (job #${r.jobId}). Existing VulnCheck KEV data will be cleared and re-fetched from scratch.`;
-    setTimeout(loadStats, 8000);
+    loadJobs();
   } catch (e: any) {
     vcMsgError.value = true;
     vcMsg.value = errorDetail(e, 'Failed to trigger full download.');
@@ -199,14 +257,14 @@ async function vcFull() {
           <Button
             size="small" severity="secondary" icon="pi pi-download"
             :label="syncingCveFull ? 'Queuing...' : 'Full Download'"
-            :disabled="syncingCveFull || syncingCveUpdate"
+            :disabled="syncingCveFull || syncingCveUpdate || cveActive"
             title="Re-process all CVEs from scratch (~250k files, takes several minutes)"
             @click="cveFull"
           />
           <Button
             size="small" severity="secondary" icon="pi pi-refresh"
             :label="syncingCveUpdate ? 'Queuing...' : 'Update'"
-            :disabled="!cveStats?.synced || syncingCveFull || syncingCveUpdate"
+            :disabled="!cveStats?.synced || syncingCveFull || syncingCveUpdate || cveActive"
             :title="cveStats?.synced ? 'Fetch latest commits and process only changed CVEs' : 'Run a Full Download first'"
             @click="cveUpdate"
           />
@@ -217,6 +275,18 @@ async function vcFull() {
             @click="showCveSchedule = true"
           />
         </div>
+        <div v-if="jobs.cve && cveActive" class="sync-progress">
+          <ProgressBar
+            :value="jobs.cve.progress > 5 ? jobs.cve.progress : undefined"
+            :mode="jobs.cve.progress > 5 ? 'determinate' : 'indeterminate'"
+            :show-value="false"
+            style="height:0.5rem;"
+          />
+          <div class="sync-progress-label">{{ jobLabel('cve', jobs.cve) }} <span class="sync-progress-job">job #{{ jobs.cve.jobId }}</span></div>
+        </div>
+        <p v-else-if="failedMessage(jobs.cve)" class="sync-row-msg sync-row-msg--error">
+          Last run failed (job #{{ jobs.cve?.jobId }}): {{ failedMessage(jobs.cve) }}
+        </p>
         <p v-if="cveMsg" class="sync-row-msg" :class="{ 'sync-row-msg--error': cveMsgError }">{{ cveMsg }}</p>
       </div>
 
@@ -234,14 +304,14 @@ async function vcFull() {
           <Button
             size="small" severity="secondary" icon="pi pi-download"
             :label="syncingKevFull ? 'Queuing...' : 'Full Download'"
-            :disabled="syncingKevFull || syncingKevUpdate"
+            :disabled="syncingKevFull || syncingKevUpdate || kevActive"
             title="Clear the existing KEV catalog and re-fetch it from scratch"
             @click="kevFull"
           />
           <Button
             size="small" severity="secondary" icon="pi pi-refresh"
             :label="syncingKevUpdate ? 'Queuing...' : 'Update'"
-            :disabled="!kevStats?.synced || syncingKevFull || syncingKevUpdate"
+            :disabled="!kevStats?.synced || syncingKevFull || syncingKevUpdate || kevActive"
             :title="kevStats?.synced ? 'Re-fetch the KEV catalog and update existing entries' : 'Run a Full Download first'"
             @click="kevUpdate"
           />
@@ -252,6 +322,18 @@ async function vcFull() {
             @click="showKevSchedule = true"
           />
         </div>
+        <div v-if="jobs.cisa_kev && kevActive" class="sync-progress">
+          <ProgressBar
+            :value="jobs.cisa_kev.progress > 5 ? jobs.cisa_kev.progress : undefined"
+            :mode="jobs.cisa_kev.progress > 5 ? 'determinate' : 'indeterminate'"
+            :show-value="false"
+            style="height:0.5rem;"
+          />
+          <div class="sync-progress-label">{{ jobLabel('cisa_kev', jobs.cisa_kev) }} <span class="sync-progress-job">job #{{ jobs.cisa_kev.jobId }}</span></div>
+        </div>
+        <p v-else-if="failedMessage(jobs.cisa_kev)" class="sync-row-msg sync-row-msg--error">
+          Last run failed (job #{{ jobs.cisa_kev?.jobId }}): {{ failedMessage(jobs.cisa_kev) }}
+        </p>
         <p v-if="kevMsg" class="sync-row-msg" :class="{ 'sync-row-msg--error': kevMsgError }">{{ kevMsg }}</p>
       </div>
 
@@ -290,14 +372,14 @@ async function vcFull() {
           <Button
             size="small" severity="secondary" icon="pi pi-download"
             :label="syncingVcFull ? 'Queuing...' : 'Full Download'"
-            :disabled="!vcStats?.apiKeyConfigured || syncingVcFull || syncingVcUpdate"
+            :disabled="!vcStats?.apiKeyConfigured || syncingVcFull || syncingVcUpdate || vcActive"
             :title="vcStats?.apiKeyConfigured ? 'Clear the existing VulnCheck KEV catalog and re-fetch it from scratch' : 'Set an API key first'"
             @click="vcFull"
           />
           <Button
             size="small" severity="secondary" icon="pi pi-refresh"
             :label="syncingVcUpdate ? 'Queuing...' : 'Update'"
-            :disabled="!vcStats?.synced || !vcStats?.apiKeyConfigured || syncingVcFull || syncingVcUpdate"
+            :disabled="!vcStats?.synced || !vcStats?.apiKeyConfigured || syncingVcFull || syncingVcUpdate || vcActive"
             :title="vcStats?.synced ? 'Re-fetch the VulnCheck KEV catalog and update existing entries' : 'Run a Full Download first'"
             @click="vcUpdate"
           />
@@ -313,6 +395,18 @@ async function vcFull() {
             @click="editingVcKey = true"
           />
         </div>
+        <div v-if="jobs.vulncheck_kev && vcActive" class="sync-progress">
+          <ProgressBar
+            :value="jobs.vulncheck_kev.progress > 5 ? jobs.vulncheck_kev.progress : undefined"
+            :mode="jobs.vulncheck_kev.progress > 5 ? 'determinate' : 'indeterminate'"
+            :show-value="false"
+            style="height:0.5rem;"
+          />
+          <div class="sync-progress-label">{{ jobLabel('vulncheck_kev', jobs.vulncheck_kev) }} <span class="sync-progress-job">job #{{ jobs.vulncheck_kev.jobId }}</span></div>
+        </div>
+        <p v-else-if="failedMessage(jobs.vulncheck_kev)" class="sync-row-msg sync-row-msg--error">
+          Last run failed (job #{{ jobs.vulncheck_kev?.jobId }}): {{ failedMessage(jobs.vulncheck_kev) }}
+        </p>
         <p v-if="vcMsg" class="sync-row-msg" :class="{ 'sync-row-msg--error': vcMsgError }">{{ vcMsg }}</p>
       </div>
 
@@ -355,4 +449,7 @@ async function vcFull() {
 .sync-row-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .sync-row-msg { font-size: 0.78rem; color: var(--ares-success); margin: 0.5rem 0 0; }
 .sync-row-msg--error { color: var(--ares-error); }
+.sync-progress { margin-top: 0.75rem; }
+.sync-progress-label { font-size: 0.78rem; color: var(--ares-text-2); margin-top: 0.35rem; }
+.sync-progress-job { color: var(--ares-text-muted); margin-left: 0.35rem; }
 </style>

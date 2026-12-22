@@ -13,6 +13,28 @@ export interface Page<T> {
 
 export type AresPage<T> = Page<T>;
 
+/** Latest sync job of one knowledge-base source (`group`: cve, cisa_kev, vulncheck_kev, ...). */
+export interface KbSyncJob {
+  group: string;
+  jobId: number;
+  type: string;
+  status: 'pending' | 'running' | 'completed' | 'failed' | 'cancelled';
+  /** 0-100. For the CVE sync, 2 means downloading the repository and 5+ means processing it. */
+  progress: number;
+  error: string | null;
+  result: string | null;
+  startedAt: string | null;
+  completedAt: string | null;
+  updatedAt: string;
+}
+
+export const kbSyncJobsApi = {
+  /** The newest job of every source that has ever synced. */
+  latest(): Promise<KbSyncJob[]> {
+    return api.get('/kb/sync-jobs').then(r => r.data);
+  },
+};
+
 
 export interface SyncStats {
   total: number;
