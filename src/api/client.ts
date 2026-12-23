@@ -3,6 +3,7 @@ import axios, { AxiosError, type AxiosInstance, type InternalAxiosRequestConfig 
 // works from here precisely because it ISN'T a composable: no Vue component/app context needed,
 // so a module like this one (loaded before any component exists) can still surface a toast.
 import ToastEventBus from 'primevue/toasteventbus';
+import { uiVersion } from './version';
 
 const apiHost = import.meta.env.VITE_API_BASE ?? '';
 const baseURL = apiHost + '/api/v1';
@@ -202,6 +203,8 @@ function waitForExternalRefresh(staleToken: string, timeoutMs = 2000): Promise<{
 // ── request interceptor ───────────────────────────────────────────────────────
 
 apiClient.interceptors.request.use((config) => {
+  // Plugins declare which UI versions they work with; only the UI knows its own.
+  config.headers['X-Ares-UI-Version'] = uiVersion;
   const { accessToken } = getStored();
   if (accessToken) {
     config.headers.Authorization = `Bearer ${accessToken}`;

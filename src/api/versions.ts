@@ -1,5 +1,6 @@
 import { ref } from 'vue';
 import { apiClient } from './client';
+import { uiVersion } from './version';
 
 export interface Versions {
   api:      string;
@@ -8,8 +9,7 @@ export interface Versions {
   timezone: string;
 }
 
-/** This UI build's own version (package.json, baked in at build time). */
-export const uiVersion: string = typeof __ARES_UI_VERSION__ !== 'undefined' ? __ARES_UI_VERSION__ : 'dev';
+export { uiVersion };
 
 /** Module-level singleton — populated on first successful fetch. */
 export const platformTimezone = ref<string>('UTC');
