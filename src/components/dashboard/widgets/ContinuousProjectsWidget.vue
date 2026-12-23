@@ -47,9 +47,11 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="cp-widget">
+  <div class="ares-card ares-widget">
+    <div class="ares-card-section-header"><span>Continuous projects</span></div>
+    <div class="cp-widget">
     <WidgetLoading v-if="loading" />
-    <div v-else-if="!continuousProjects.length" style="color:var(--ares-text-muted); font-size:0.82rem;">No active continuous projects.</div>
+    <div v-else-if="!continuousProjects.length" style="color:var(--ares-text-muted); font-size:0.82rem; padding:0.75rem 1rem;">No active continuous projects.</div>
     <div v-else class="cp-list">
       <div v-press v-for="eng in continuousProjects" :key="eng.id" class="cp-card" @click="goToProject(eng)">
         <div class="cp-card__logo" :title="eng.organizationName">
@@ -67,17 +69,18 @@ onMounted(async () => {
         </div>
       </div>
     </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.cp-widget { height: 100%; overflow: auto; }
-.cp-list { display: flex; flex-direction: column; gap: 0.5rem; }
+.cp-widget { flex: 1; min-height: 0; overflow: auto; }
+.cp-list { display: flex; flex-direction: column; }
 .cp-card {
   display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.75rem;
-  border: 1px solid var(--ares-border); border-radius: var(--ares-radius); background: var(--ares-surface); cursor: pointer;
+  border-bottom: 1px solid var(--ares-border); cursor: pointer;
 }
-.cp-card:hover { border-color: var(--p-primary-400); background: var(--ares-surface-raised); }
+.cp-card:hover { background: var(--ares-surface-raised); }
 .cp-card__logo {
   flex-shrink: 0; width: 32px; height: 32px; border-radius: var(--ares-radius);
   background: var(--ares-surface-2); display: flex; align-items: center; justify-content: center; overflow: hidden;

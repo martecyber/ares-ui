@@ -8,6 +8,7 @@ import OrgCarouselWidget from './widgets/OrgCarouselWidget.vue';
 import ClientAttentionWidget from './widgets/ClientAttentionWidget.vue';
 import ScheduleCalendarWidget from './widgets/ScheduleCalendarWidget.vue';
 import ContinuousProjectsWidget from './widgets/ContinuousProjectsWidget.vue';
+import ProjectDeadlinesWidget from './widgets/ProjectDeadlinesWidget.vue';
 import ActiveProjectsListWidget from './widgets/ActiveProjectsListWidget.vue';
 import OrgInfoStripWidget from './widgets/OrgInfoStripWidget.vue';
 import ProjectIdentityStripWidget from './widgets/ProjectIdentityStripWidget.vue';
@@ -39,6 +40,7 @@ defineProps<{
   <OrgCarouselWidget v-else-if="widget.type === 'ORG_CAROUSEL'" />
   <ScheduleCalendarWidget v-else-if="widget.type === 'SCHEDULE_CALENDAR'" />
   <ContinuousProjectsWidget v-else-if="widget.type === 'CONTINUOUS_PROJECTS'" />
+  <ProjectDeadlinesWidget v-else-if="widget.type === 'PROJECT_DEADLINES'" />
 
   <ActiveProjectsListWidget v-else-if="widget.type === 'ACTIVE_PROJECTS_LIST'" :scope-id="scopeId" />
   <OrgInfoStripWidget v-else-if="widget.type === 'ORG_INFO_STRIP'" :scope-id="scopeId" />

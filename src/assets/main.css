@@ -2155,6 +2155,11 @@ input[type="checkbox"] { min-width: 16px; min-height: 16px; }
 /* overdue says so in words as well as in red */
 .overdue-mark { display: inline-block; margin-left: 0.35rem; font-weight: 600; color: var(--ares-error); }
 
+/* the frame every dashboard widget sits in: fills its grid cell, header on top, body scrolls */
+.ares-widget { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; padding: 0; }
+.ares-widget > .ares-card-section-header { flex-shrink: 0; gap: 0.6rem; }
+.ares-widget-body { flex: 1; min-height: 0; overflow: auto; padding: 0.75rem 1rem; }
+
 /* a card clipping its corners must not also clip the table inside it */
 .ares-card:has(> .ares-table) { overflow-x: auto !important; }
 

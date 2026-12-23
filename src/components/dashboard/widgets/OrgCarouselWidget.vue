@@ -51,14 +51,16 @@ onUnmounted(() => observer?.disconnect());
 </script>
 
 <template>
-  <div class="org-carousel-widget">
-    <div class="org-carousel-header">
+  <div class="ares-card ares-widget">
+    <div class="ares-card-section-header">
+      <span>Organizations</span>
       <div class="org-search-wrap">
         <i class="pi pi-search org-search-icon" />
         <input v-model="orgSearch" class="org-search-input" placeholder="Search organizations…" />
       </div>
     </div>
 
+    <div class="ares-widget-body org-carousel-widget">
     <WidgetLoading v-if="loading" />
     <div v-else-if="!orgs.length" style="color:var(--ares-text-muted); font-size:0.82rem;">No organizations yet.</div>
     <div v-else class="dash-carousel-wrap">
@@ -78,14 +80,14 @@ onUnmounted(() => observer?.disconnect());
       </div>
       <button v-show="overflows" class="dash-carousel-arrow" @click="scrollCarousel('next')" aria-label="Next"><i class="pi pi-chevron-right" /></button>
     </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
 /* overflow:hidden here is the real safety net — a too-short allocation clips the card row
    instead of it escaping into neighboring widgets (see .dash-carousel-wrap's align-items). */
-.org-carousel-widget { height: 100%; display: flex; flex-direction: column; gap: 0.6rem; overflow: hidden; }
-.org-carousel-header { flex-shrink: 0; }
+.org-carousel-widget { display: flex; flex-direction: column; overflow: hidden; }
 .org-search-wrap {
   display: flex; align-items: center; gap: 0.4rem; background: var(--ares-surface); border: 1px solid var(--ares-border);
   border-radius: var(--ares-radius); padding: 0.35rem 0.7rem; max-width: 260px;

@@ -105,12 +105,14 @@ const CATALOG: WidgetCatalogEntry[] = [
   // both axes, the cards just get narrower/taller without breaking.
   { type: 'CONTINUOUS_PROJECTS', label: 'Continuous projects', defaultW: 4, defaultH: 12, minW: 3, maxW: 8, minH: 4, maxH: 24, configurable: false },
 
+  { type: 'PROJECT_DEADLINES', label: 'Project deadlines', defaultW: 5, defaultH: 7, minW: 4, maxW: 12, minH: 4, maxH: 16, configurable: false },
+
   // Table body scrolls internally (overflow:auto), so height can shrink well past the default;
   // width has room to grow for the Name column, or shrink some before Status/Start crowd it.
   { type: 'ACTIVE_PROJECTS_LIST', label: 'Active projects', defaultW: 6, defaultH: 5, minW: 4, maxW: 12, minH: 3, maxH: 10, configurable: false },
   // Logo + name + code identity card — a single flex row, wraps cleanly, legible down to a fairly
   // narrow width since the logo box has a fixed size and the text just reflows under it.
-  { type: 'ORG_INFO_STRIP', label: 'Organization info', defaultW: 4, defaultH: 2, minW: 3, maxW: 8, minH: 2, maxH: 3, configurable: false },
+  { type: 'ORG_INFO_STRIP', label: 'Organization info', defaultW: 4, defaultH: 2, minW: 3, maxW: 12, minH: 2, maxH: 3, configurable: false },
 
   // Same identity-card shape as ORG_INFO_STRIP, plus type/start/end as a few extra fields.
   { type: 'PROJECT_IDENTITY_STRIP', label: 'Project identity', defaultW: 6, defaultH: 2, minW: 4, maxW: 12, minH: 2, maxH: 3, configurable: false },
@@ -120,7 +122,7 @@ const CATALOG: WidgetCatalogEntry[] = [
   // A single progress bar + label row — narrows/grows cleanly, nothing to break.
   { type: 'PROJECT_DATE_PROGRESS', label: 'Date progress', defaultW: 12, defaultH: 2, minW: 6, maxW: 12, minH: 2, maxH: 3, configurable: false },
   // Same stat-card shape as AQL_COUNT, same bounds reasoning.
-  { type: 'MONITOR_STATS', label: 'Out of SLA (monitor)', defaultW: 2, defaultH: 2, minW: 2, maxW: 4, minH: 2, maxH: 4, configurable: false },
+  { type: 'MONITOR_STATS', label: 'Iteration (monitor)', defaultW: 3, defaultH: 2, minW: 2, maxW: 4, minH: 2, maxH: 4, configurable: false },
   // Table body scrolls internally — same reasoning as ACTIVE_PROJECTS_LIST, slightly narrower cap
   // since its 3 columns (Type/Summary/Active) are already compact at the default width.
   { type: 'PROJECT_RULES_LIST', label: 'Project rules', defaultW: 4, defaultH: 4, minW: 3, maxW: 8, minH: 3, maxH: 10, configurable: false },
@@ -136,7 +138,7 @@ const CATALOG_BY_TYPE = new Map(CATALOG.map((e) => [e.type, e]));
 // there's no entity that's both queryable and has somewhere to click through to at that level
 // (see DASHBOARD_AQL_ENTITIES_BY_LEVEL above).
 const LEVEL_TYPES: Record<DashboardLevel, DashboardWidgetType[]> = {
-  PLATFORM: ['CLIENT_ATTENTION', 'ORG_CAROUSEL', 'SCHEDULE_CALENDAR', 'CONTINUOUS_PROJECTS'],
+  PLATFORM: ['CLIENT_ATTENTION', 'PROJECT_DEADLINES', 'ORG_CAROUSEL', 'SCHEDULE_CALENDAR', 'CONTINUOUS_PROJECTS'],
   ORGANIZATION: ['AQL_COUNT', 'AQL_CHART', 'AQL_LIST', 'ACTIVE_PROJECTS_LIST', 'ORG_INFO_STRIP'],
   PROJECT: ['AQL_COUNT', 'AQL_CHART', 'AQL_LIST', 'PROJECT_IDENTITY_STRIP', 'PROJECT_INFO_STRIP', 'PROJECT_DATE_PROGRESS', 'MONITOR_STATS', 'PROJECT_RULES_LIST', 'PROJECT_SCOPE_SUMMARY', 'PROJECT_TEAM_LIST'],
 };

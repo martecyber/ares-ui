@@ -204,18 +204,19 @@ async function loadDashboard() {
 /** Fires one data request per server-backed widget, in parallel — a timeout or error on one
  *  widget only sets that widget's own error state (rendered inline by AqlCountWidget/
  *  AqlChartWidget/AqlListWidget), it never affects the others or the rest of the dashboard. */
-async function loadWidgetsData() {
+async function loadWidgetsData(quiet = false) {
   const dashboardId = activeDashboardId.value;
   if (!dashboardId) return;
   const controller = new AbortController();
   widgetAbortController = controller;
   const targets = widgets.value.filter(
     (w): w is EditableWidget & { id: number } => w.id != null && w.type !== null && SERVER_DATA_WIDGET_TYPES.has(w.type));
-  for (const w of targets) widgetLoading.value[w.id] = true;
+  if (!quiet) for (const w of targets) widgetLoading.value[w.id] = true;
   await Promise.allSettled(targets.map(async (w) => {
     try {
       const data = await dashboardsApi.widgetData(dashboardId, w.id, controller.signal);
       if (data != null) widgetData.value[w.id] = data;
+      delete widgetErrors.value[w.id];
     } catch (e: any) {
       if (controller.signal.aborted) return; // superseded by a newer load — not this widget's error to show
       widgetErrors.value[w.id] = e?.response?.data?.detail ?? e?.message ?? 'Failed to load';
@@ -443,6 +444,22 @@ function onFullscreenChange() { isFullscreen.value = document.fullscreenElement 
 onMounted(() => document.addEventListener('fullscreenchange', onFullscreenChange));
 onUnmounted(() => document.removeEventListener('fullscreenchange', onFullscreenChange));
 
+// A wall screen stays on one dashboard for hours: reload it there. Widgets that fetch their own data are
+// remounted through refreshTick, since only the server-computed ones can be reloaded from here.
+const WALL_REFRESH_MS = 5 * 60_000;
+const refreshTick = ref(0);
+const wallTimer = window.setInterval(() => {
+  // shown full screen, on its own or inside a presentation
+  if (editMode.value || document.hidden || !document.fullscreenElement) return;
+  refreshTick.value++;
+  loadWidgetsData(true);
+}, WALL_REFRESH_MS);
+onUnmounted(() => window.clearInterval(wallTimer));
+const selfRefreshKey = (key: string) => {
+  const type = widgetByKey(key)?.type;
+  return type && !SERVER_DATA_WIDGET_TYPES.has(type) ? refreshTick.value : 0;
+};
+
 // The dashboard/edit-mode picker + action buttons render inline in the host page's own header
 // (next to whatever other action buttons it already has — Complete/Reopen, etc.) instead of a
 // toolbar row inside this component, so everything a page's header needs is exposed here rather
@@ -468,7 +485,8 @@ defineExpose({
       <div v-for="item in stackItems" :key="item.i" class="dashboard-stack__item" :class="stackClass(item.i)">
         <DashboardWidgetRenderer
           v-if="widgetByKey(item.i)"
-          :widget="toDto(widgetByKey(item.i)!)"
+          :key="selfRefreshKey(String(item.i))"
+              :widget="toDto(widgetByKey(item.i)!)"
           :data="widgetByKey(item.i)!.id != null ? (widgetData[widgetByKey(item.i)!.id!] ?? null) : null"
           :loading="widgetByKey(item.i)!.id != null ? !!widgetLoading[widgetByKey(item.i)!.id!] : false"
           :error="widgetByKey(item.i)!.id != null ? (widgetErrors[widgetByKey(item.i)!.id!] ?? null) : null"
@@ -508,6 +526,7 @@ defineExpose({
           <div class="widget-content">
             <DashboardWidgetRenderer
               v-if="widgetByKey(item.i)"
+              :key="selfRefreshKey(String(item.i))"
               :widget="toDto(widgetByKey(item.i)!)"
               :data="widgetByKey(item.i)!.id != null ? (widgetData[widgetByKey(item.i)!.id!] ?? null) : null"
               :loading="widgetByKey(item.i)!.id != null ? !!widgetLoading[widgetByKey(item.i)!.id!] : false"

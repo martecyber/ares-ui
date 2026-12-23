@@ -58,6 +58,7 @@ const topN = ref<number | null>(null);
 const sortField = ref('');
 const sortDir = ref<'asc' | 'desc'>('desc');
 const limit = ref(8);
+const tone = ref<'red' | 'orange' | null>(null);
 const groupableFields = ref<AqlFieldInfo[]>([]);
 const validationError = ref<string | null>(null);
 const validating = ref(false);
@@ -82,6 +83,7 @@ watch(() => props.visible, (open) => {
     sortField.value = props.editingWidget.config?.sortField ?? '';
     sortDir.value = props.editingWidget.config?.sortDir ?? 'desc';
     limit.value = props.editingWidget.config?.limit ?? 8;
+    tone.value = props.editingWidget.config?.tone ?? null;
   } else {
     selectedType.value = catalog.value[0]?.type ?? null;
     title.value = '';
@@ -96,6 +98,7 @@ watch(() => props.visible, (open) => {
     sortField.value = '';
     sortDir.value = 'desc';
     limit.value = 8;
+    tone.value = null;
   }
 });
 
@@ -186,7 +189,7 @@ async function confirm() {
           topN: topN.value || null }
       : selectedType.value === 'AQL_LIST'
         ? { entity: entity.value, aql: aql.value.trim(), sortField: sortField.value, sortDir: sortDir.value, limit: limit.value }
-        : { entity: entity.value, aql: aql.value.trim() };
+        : { entity: entity.value, aql: aql.value.trim(), ...(tone.value ? { tone: tone.value } : {}) };
   if (isEditing.value) {
     emit('update', { title: title.value.trim() || null, config });
   } else {
@@ -224,6 +227,11 @@ async function confirm() {
           <label class="field-label">AQL filter (optional — blank counts everything in scope)</label>
           <AqlFilterInput v-model="aql" :entity="entity" :project-id="variableProjectId" :organization-id="variableOrgId" @blur="validate" />
           <p v-if="validationError" style="margin:0.3rem 0 0; font-size:0.75rem; color:var(--ares-error);">{{ validationError }}</p>
+        </div>
+        <div v-if="selectedType === 'AQL_COUNT'">
+          <label class="field-label">Highlight above zero (optional)</label>
+          <Select aria-label="Highlight above zero (optional)" v-model="tone" :options="[{label:'Red',value:'red'},{label:'Orange',value:'orange'}]"
+            option-label="label" option-value="value" placeholder="None" show-clear style="width:100%;" />
         </div>
         <template v-if="selectedType === 'AQL_CHART'">
           <div>

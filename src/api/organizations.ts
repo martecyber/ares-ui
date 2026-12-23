@@ -37,6 +37,7 @@ export interface OrgDashboard {
     code: string | null;
     status: string;
     startDate: string | null;
+    endDate: string | null;
   }>;
   urgentFindings: Array<{
     id: number;

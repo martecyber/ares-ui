@@ -7,7 +7,7 @@
  * no switcher/new-dashboard/set-default — none of those make sense for a single fixed template)
  * is specific to this page.
  */
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import Button from 'primevue/button';
 import InputText from 'primevue/inputtext';
@@ -15,6 +15,9 @@ import Textarea from 'primevue/textarea';
 import ProgressSpinner from 'primevue/progressspinner';
 import AresBadge from '@/components/AresBadge.vue';
 import { dashboardsApi, type DashboardDto } from '@/api/dashboards';
+import MultiSelect from 'primevue/multiselect';
+import ToggleSwitch from 'primevue/toggleswitch';
+import { projectTypesApi } from '@/api/project-types';
 import DashboardHost from '@/components/dashboard/DashboardHost.vue';
 
 const route = useRoute();
@@ -40,6 +43,41 @@ async function load() {
   }
 }
 onMounted(load);
+
+// ── Default for — which new scopes start with a copy of this template ────────
+// '' stands for "project types with no default of their own", which the API writes as null.
+const typeOptions = ref<{ label: string; value: string }[]>([]);
+const types = ref<string[]>([]);
+const isDefault = ref(false);
+const primary = ref(false);
+
+async function loadDefaults() {
+  const t = template.value;
+  if (!t) return;
+  const [all, projectTypes] = await Promise.all([
+    dashboardsApi.templateDefaults(t.level),
+    t.level === 'PROJECT' ? projectTypesApi.list() : Promise.resolve([]),
+  ]);
+  const mine = all.filter((d) => d.templateId === t.id);
+  typeOptions.value = [{ label: 'Any other type', value: '' },
+    ...projectTypes.filter((p) => !p.disabled).map((p) => ({ label: p.name, value: p.code }))];
+  types.value = mine.map((d) => d.projectType ?? '');
+  isDefault.value = mine.length > 0;
+  primary.value = mine.some((d) => d.primary);
+}
+watch(() => template.value?.id, () => { loadDefaults().catch(() => { err.value = 'Failed to load what this template is a default for.'; }); });
+
+async function saveDefaults() {
+  const t = template.value;
+  if (!t) return;
+  const chosen = t.level === 'PROJECT' ? types.value : isDefault.value ? [''] : [];
+  try {
+    await dashboardsApi.setTemplateDefaults(t.id, chosen.map((v) => ({ projectType: v || null, primary: primary.value })));
+  } catch {
+    err.value = 'Failed to save the defaults.';
+    await loadDefaults();
+  }
+}
 
 // ── Description — edited inline here, independently of DashboardHost's own name/widget save ──
 const editingDescription = ref(false);
@@ -115,7 +153,30 @@ async function onSaved() {
         </div>
       </div>
 
+      <div class="template-defaults">
+        <template v-if="template.level === 'PROJECT'">
+          <label for="default-types">Default for new projects of type</label>
+          <MultiSelect input-id="default-types" v-model="types" :options="typeOptions" option-label="label" option-value="value"
+            placeholder="None" display="chip" style="min-width:280px;" @change="saveDefaults" />
+        </template>
+        <template v-else>
+          <label for="default-scope">Default for new {{ template.level === 'PLATFORM' ? 'platform dashboards' : 'organizations' }}</label>
+          <ToggleSwitch input-id="default-scope" v-model="isDefault" @change="saveDefaults" />
+        </template>
+        <template v-if="template.level === 'PROJECT' ? types.length : isDefault">
+          <span class="template-defaults__pair">
+            <label for="default-primary">Opens first</label>
+            <ToggleSwitch input-id="default-primary" v-model="primary" @change="saveDefaults" />
+          </span>
+        </template>
+      </div>
+
       <DashboardHost ref="hostRef" :level="template.level" :scope-id="null" :dashboard-id="template.id" />
     </template>
   </div>
 </template>
+
+<style scoped>
+.template-defaults { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; margin-bottom: 1rem; font-size: 0.85rem; }
+.template-defaults__pair { display: inline-flex; align-items: center; gap: 0.6rem; }
+</style>

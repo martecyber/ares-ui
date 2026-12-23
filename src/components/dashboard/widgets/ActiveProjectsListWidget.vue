@@ -26,6 +26,8 @@ onMounted(async () => {
 });
 
 const rowClick = useRowLink();
+// ISO dates compare as strings; en-CA is the local day in that form
+const overdue = (end: string | null | undefined) => !!end && end < new Date().toLocaleDateString('en-CA');
 function projectRoute(projectId: number) {
   return { name: 'organization-project-dashboard-detail', params: { orgSlug: orgSlug(props.scopeId!), projectRef: projectRef(projectId) } };
 }
@@ -41,13 +43,15 @@ function projectRoute(projectId: number) {
       <WidgetLoading v-if="loading" />
       <table v-else class="ares-table ares-table--clickable ares-table--rows">
         <thead>
-          <tr><th>Name</th><th style="width:100px;">Status</th><th style="width:90px;">Start</th></tr>
+          <tr><th>Name</th><th style="width:100px;">Status</th><th style="width:110px;">End</th></tr>
         </thead>
         <tbody>
           <tr v-for="eng in activeProjects" :key="eng.id" @click="rowClick($event, projectRoute(eng.id))">
             <td data-cell="title"><RouterLink class="row-link" :to="projectRoute(eng.id)">{{ eng.name }}</RouterLink></td>
             <td data-cell="status"><AresBadge :value="statusLabel(eng.status)" :severity="statusSeverity(eng.status)" /></td>
-            <td data-cell="meta" data-label="Start" style="font-size:0.78rem; color:var(--ares-text-muted);">{{ eng.startDate ? fmtDate(eng.startDate) : '—' }}</td>
+            <td data-cell="meta" data-label="End" class="end-cell" :class="{ 'end-cell--late': overdue(eng.endDate) }">
+              {{ eng.endDate ? fmtDate(eng.endDate) : '—' }}<span v-if="overdue(eng.endDate)"> · overdue</span>
+            </td>
           </tr>
           <tr v-if="!activeProjects.length"><td colspan="3" class="ares-table-empty">No active projects.</td></tr>
         </tbody>
@@ -60,5 +64,7 @@ function projectRoute(projectId: number) {
 .widget-card { height: 100%; padding: 0; display: flex; flex-direction: column; }
 .widget-body { flex: 1; min-height: 0; overflow: auto; }
 .widget-link { font-size: 0.78rem; color: var(--ares-accent-muted); cursor: pointer; }
+.end-cell { font-size: 0.78rem; color: var(--ares-text-muted); }
+.end-cell--late { color: var(--ares-tone-red); font-weight: 700; }
 .widget-link:hover { text-decoration: underline; }
 </style>

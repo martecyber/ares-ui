@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { useRowLink } from '@/composables/useRowLink';
+import { fmtDate } from '@/utils/date';
+import { isOverdue } from '@/utils/findingDue';
 import FindingStatusBadges from '@/components/FindingStatusBadges.vue';
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
@@ -26,6 +28,12 @@ const router = useRouter();
 const entity = computed<string>(() => props.widget.config?.entity ?? '');
 const aql = computed<string>(() => props.widget.config?.aql ?? '');
 const items = computed(() => props.data?.items ?? []);
+
+/** A findings list ordered by deadline has to show the deadline it is ordered by. */
+const showDue = computed(() => entity.value === 'finding'
+  && ['slaDeadline', 'dueDate'].includes(props.widget.config?.sortField ?? ''));
+
+const overdue = (row: Record<string, any>) => isOverdue(row as Finding);
 
 const listTarget = computed(() =>
   dashboardEntityListRoute(entity.value, props.level, props.scopeId, props.orgId, aql.value));
@@ -55,10 +63,10 @@ function goToList() {
     <div v-else-if="error" class="widget-status widget-error" v-tooltip.top="error">
       <i class="pi pi-exclamation-triangle" /><span>Failed to load</span>
     </div>
-    <div v-else class="widget-body">
+    <div v-else class="widget-body" :class="{ 'widget-body--due': showDue }">
       <table class="ares-table ares-table--clickable ares-table--rows">
         <thead v-if="entity === 'finding'">
-          <tr><th style="width:80px;">Code</th><th style="width:70px;">Priority</th><th>Title</th><th style="width:100px;">Status</th></tr>
+          <tr><th class="col-code" style="width:80px;">Code</th><th style="width:70px;">Priority</th><th>Title</th><th style="width:100px;">Status</th><th v-if="showDue" style="width:110px;">Due</th></tr>
         </thead>
         <thead v-else-if="entity === 'asset'">
           <tr><th style="width:90px;">Type</th><th>Identifier</th><th style="width:90px;">Code</th></tr>
@@ -69,11 +77,15 @@ function goToList() {
         <tbody>
           <template v-if="entity === 'finding'">
             <tr v-for="row in items" :key="row.id" @click="goToRow($event, row)">
-              <td data-cell="meta"><code style="font-size:max(var(--ares-min-text), 0.7rem); color:var(--ares-accent-muted);">{{ row.code ?? '—' }}</code></td>
+              <td data-cell="meta" class="col-code"><code style="font-size:max(var(--ares-min-text), 0.7rem); color:var(--ares-accent-muted);">{{ row.code ?? '—' }}</code></td>
               <td data-cell="priority" style="text-align:center;"><SeverityTag :level="row.severity" scale="priority" /></td>
               <td data-cell="title" style="font-size:0.82rem;"><RouterLink class="row-link" :to="rowTarget(row) ?? ''">{{ row.title }}</RouterLink></td>
               <td data-cell="status">
                 <FindingStatusBadges :finding="row as Finding" />
+              </td>
+              <td v-if="showDue" data-cell="meta" data-label="Due" class="due" :class="{ 'due--late': overdue(row) }">
+                {{ row.dueDate ? fmtDate(row.dueDate) : '—' }}
+                <span v-if="overdue(row)" class="overdue-mark">Overdue</span>
               </td>
             </tr>
           </template>
@@ -92,7 +104,7 @@ function goToList() {
               <td data-cell="meta" style="font-size:0.76rem; color:var(--ares-text-muted);">{{ row.assetIdentifier ?? '—' }}</td>
             </tr>
           </template>
-          <tr v-if="!items.length"><td :colspan="entity === 'finding' ? 4 : entity === 'detection' ? 4 : 3" class="ares-table-empty">Nothing to show.</td></tr>
+          <tr v-if="!items.length"><td :colspan="entity === 'finding' ? (showDue ? 5 : 4) : entity === 'detection' ? 4 : 3" class="ares-table-empty">Nothing to show.</td></tr>
         </tbody>
       </table>
     </div>
@@ -101,7 +113,11 @@ function goToList() {
 
 <style scoped>
 .widget-card { height: 100%; padding: 0; display: flex; flex-direction: column; }
-.widget-body { flex: 1; min-height: 0; overflow: auto; }
+.widget-body { flex: 1; min-height: 0; overflow: auto; container-type: inline-size; }
+/* In a half-width list the deadline matters more than the code, which the finding's page still shows. */
+@media (min-width: 768px) {
+  @container (max-width: 760px) { .widget-body--due .col-code { display: none; } }
+}
 .widget-link { font-size: 0.78rem; color: var(--ares-accent-muted); cursor: pointer; }
 .widget-link:hover { text-decoration: underline; }
 .widget-status {
@@ -109,4 +125,7 @@ function goToList() {
   padding: 1rem; font-size: 0.8rem; color: var(--ares-text-muted);
 }
 .widget-status.widget-error { color: var(--ares-error); }
+.due { font-size: 0.8rem; color: var(--ares-text-muted); white-space: nowrap; }
+.due .overdue-mark { display: block; margin-left: 0; }
+.due--late { color: var(--ares-tone-red); }
 </style>

@@ -45,7 +45,7 @@ onMounted(async () => {
 
 <template>
   <WidgetLoading v-if="loading" />
-  <div v-else-if="dateProgress && project && project.status !== 'completed'" class="date-progress-widget">
+  <div v-else-if="dateProgress && project && project.status !== 'completed'" class="ares-card date-progress-widget">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
       <span style="font-size:0.75rem; font-weight:600; color:var(--ares-text-muted); text-transform:uppercase; letter-spacing:0.06em;">Timeline</span>
       <span style="font-size:0.75rem; color:var(--ares-text-muted);">
@@ -61,9 +61,10 @@ onMounted(async () => {
       }" />
     </div>
   </div>
-  <div v-else style="color:var(--ares-text-muted); font-size:0.8rem;">{{ emptyText }}</div>
+  <div v-else class="ares-card date-progress-widget date-progress-widget--empty">{{ emptyText }}</div>
 </template>
 
 <style scoped>
-.date-progress-widget { height: 100%; display: flex; flex-direction: column; justify-content: center; }
+.date-progress-widget { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding: 0 1rem; }
+.date-progress-widget--empty { color: var(--ares-text-muted); font-size: 0.8rem; }
 </style>

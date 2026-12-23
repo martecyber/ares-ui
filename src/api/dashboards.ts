@@ -6,7 +6,7 @@ export type DashboardLevel = 'PLATFORM' | 'ORGANIZATION' | 'PROJECT';
 // Mirrors com.martecyber.ares.dashboards.DashboardWidgetType.
 export type DashboardWidgetType =
   | 'AQL_COUNT' | 'AQL_CHART' | 'AQL_LIST'
-  | 'ORG_CAROUSEL' | 'CLIENT_ATTENTION' | 'SCHEDULE_CALENDAR' | 'CONTINUOUS_PROJECTS'
+  | 'ORG_CAROUSEL' | 'CLIENT_ATTENTION' | 'SCHEDULE_CALENDAR' | 'CONTINUOUS_PROJECTS' | 'PROJECT_DEADLINES'
   | 'ACTIVE_PROJECTS_LIST' | 'ORG_INFO_STRIP'
   | 'PROJECT_IDENTITY_STRIP' | 'PROJECT_INFO_STRIP' | 'PROJECT_DATE_PROGRESS' | 'MONITOR_STATS'
   | 'PROJECT_RULES_LIST' | 'PROJECT_SCOPE_SUMMARY' | 'PROJECT_TEAM_LIST';
@@ -87,7 +87,34 @@ export interface DashboardBrowseEntry {
   isDefault: boolean;
 }
 
+export interface UntriagedRow { organizationId: number; projectId: number; projectName: string; p0: number; p1: number }
+export interface ProjectDeadline {
+  organizationId: number;
+  projectId: number;
+  organizationName: string;
+  projectName: string;
+  kind: 'OVERDUE' | 'APPROVAL' | 'ENDING';
+  date: string | null;
+  iteration: string | null;
+}
+/** What a template is a default for; `projectType` is a type code (PROJECT templates only) or null. */
+export interface TemplateAssignment { projectType: string | null; primary: boolean }
+export interface TemplateDefault extends TemplateAssignment { templateId: number }
+
 export const dashboardsApi = {
+  untriaged(): Promise<UntriagedRow[]> {
+    return api.get('/dashboards/attention/detections').then((r) => r.data);
+  },
+  deadlines(): Promise<ProjectDeadline[]> {
+    return api.get('/dashboards/attention/deadlines').then((r) => r.data);
+  },
+  templateDefaults(level: DashboardLevel): Promise<TemplateDefault[]> {
+    return api.get('/dashboards/template-defaults', { params: { level } }).then((r) => r.data);
+  },
+  setTemplateDefaults(templateId: number, defaults: TemplateAssignment[]): Promise<void> {
+    return api.put(`/dashboards/templates/${templateId}/defaults`, { defaults }).then(() => {});
+  },
+
   list(level: DashboardLevel, scopeId?: number | null): Promise<DashboardSummary[]> {
     return api.get('/dashboards', { params: { level, scopeId: scopeId ?? undefined } }).then((r) => r.data);
   },

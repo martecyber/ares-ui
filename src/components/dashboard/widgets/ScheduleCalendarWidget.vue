@@ -179,9 +179,9 @@ onMounted(loadSchedule);
 </script>
 
 <template>
-  <div class="schedule-widget">
-    <div class="schedule-header">
-      <span class="schedule-title">{{ auth.user?.displayName ?? '' }}</span>
+  <div class="ares-card ares-widget">
+    <div class="ares-card-section-header">
+      <span>Schedule</span>
       <div style="display:flex; align-items:center; gap:0.5rem;">
         <button class="dash-nav-btn" @click="monthOffset--">‹</button>
         <span style="font-size:0.82rem; font-weight:600; color:var(--ares-text); min-width:120px; text-align:center;">{{ monthLabel }}</span>
@@ -190,7 +190,7 @@ onMounted(loadSchedule);
       </div>
     </div>
 
-    <div class="schedule-body">
+    <div class="ares-widget-body">
     <WidgetLoading v-if="scheduleLoading" />
 
     <DashboardAgenda
@@ -234,10 +234,6 @@ onMounted(loadSchedule);
 </template>
 
 <style scoped>
-.schedule-widget { display: flex; flex-direction: column; gap: 0.5rem; height: 100%; overflow: hidden; }
-.schedule-header { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
-.schedule-body { flex: 1; min-height: 0; overflow: auto; }
-.schedule-title { font-size: 0.85rem; font-weight: 600; color: var(--ares-text-2); }
 .dash-nav-btn {
   background: var(--ares-surface); border: 1px solid var(--ares-border); border-radius: var(--ares-radius);
   color: var(--ares-text-muted); padding: 0.15rem 0.5rem; cursor: pointer; font-family: inherit; font-size: 0.8rem;

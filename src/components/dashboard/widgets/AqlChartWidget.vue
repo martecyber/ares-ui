@@ -7,6 +7,7 @@ import type { DashboardLevel, DashboardWidgetDto, AqlChartData, AqlChartBucket }
 import { dashboardEntityListRoute } from '@/utils/dashboardNavigation';
 import { statusLabel, statusSeverity } from '@/api/findings';
 import { detectionStatusLabel, detectionStatusSeverity } from '@/api/detections';
+import { ASSET_TYPE_LABELS } from '@/api/assets';
 import { useThemeStore } from '@/stores/theme';
 import WidgetLoading from './WidgetLoading.vue';
 
@@ -53,8 +54,12 @@ const seriesField = computed<string>(() => props.widget.config?.seriesField ?? '
 // categories" (topN) folds every category beyond the top N into.
 const OTHER_LABEL = '(Other)';
 
-// Fallback palette for any groupByField/seriesField without a semantic color scheme below.
-const PALETTE = ['#60a5fa', '#f87171', '#fbbf24', '#4ade80', '#a78bfa', '#f472b6', '#2dd4bf', '#fb923c', '#94a3b8'];
+// Red, orange, amber and green mean something about the data, so plain categories never use them.
+// One series of categories is one colour: the axis already names each bar.
+const SINGLE_COLOR = '#7a68d6';
+// For slices and series that must be told apart: a fixed order that stays distinct with colour blindness on
+// both themes. Past the last one everything is neutral rather than repeating a colour.
+const PALETTE = ['#3d87d6', '#c9548f', '#7a68d6', '#0f9d8a', '#a8862e'];
 // Neutral color for the synthetic "(Other)" bucket — deliberately outside the categorical
 // palette so it always reads as "everything else", not as just another category.
 const OTHER_COLOR = '#64748b';
@@ -116,6 +121,7 @@ function friendlyValue(raw: string, field: string): string {
     if (entity.value === 'finding') return statusLabel(raw);
     if (entity.value === 'detection') return detectionStatusLabel(raw);
   }
+  if (field === 'type' && entity.value === 'asset') return ASSET_TYPE_LABELS[raw] ?? raw;
   return raw;
 }
 
@@ -125,13 +131,13 @@ function friendlyValue(raw: string, field: string): string {
 function semanticColor(raw: string, field: string, fallbackIndex: number): string {
   if (field === 'priority') {
     const code = PRIORITY_RAW_TO_CODE[raw];
-    return (code && PRIORITY_HEX[code]) || PALETTE[fallbackIndex % PALETTE.length];
+    return (code && PRIORITY_HEX[code]) || (PALETTE[fallbackIndex] ?? OTHER_COLOR);
   }
   if (field === 'status') {
-    if (entity.value === 'finding') return SEVERITY_HEX[statusSeverity(raw)] ?? PALETTE[fallbackIndex % PALETTE.length];
-    if (entity.value === 'detection') return SEVERITY_HEX[detectionStatusSeverity(raw)] ?? PALETTE[fallbackIndex % PALETTE.length];
+    if (entity.value === 'finding') return SEVERITY_HEX[statusSeverity(raw)] ?? (PALETTE[fallbackIndex] ?? OTHER_COLOR);
+    if (entity.value === 'detection') return SEVERITY_HEX[detectionStatusSeverity(raw)] ?? (PALETTE[fallbackIndex] ?? OTHER_COLOR);
   }
-  return PALETTE[fallbackIndex % PALETTE.length];
+  return (PALETTE[fallbackIndex] ?? OTHER_COLOR);
 }
 
 function displayLabel(rawLabel: string): string {
@@ -145,8 +151,10 @@ function bucketColor(rawLabel: string, index: number): string {
   if (rawLabel === OTHER_LABEL) return OTHER_COLOR;
   // A time/iteration series is one continuous trend, not distinct categories — every bar shares
   // one accent color instead of cycling the categorical palette per bar.
-  if (dateBucket.value) return PALETTE[0];
-  return semanticColor(rawLabel, groupByField.value, index);
+  if (dateBucket.value) return SINGLE_COLOR;
+  const semantic = groupByField.value === 'priority' || groupByField.value === 'status';
+  const slices = chartType.value === 'pie' || chartType.value === 'donut';
+  return (semantic || slices) ? semanticColor(rawLabel, groupByField.value, index) : SINGLE_COLOR;
 }
 
 function seriesLabel(raw: string | null): string {
@@ -155,7 +163,7 @@ function seriesLabel(raw: string | null): string {
 }
 
 function seriesColor(raw: string | null, index: number): string {
-  if (raw === null) return PALETTE[0];
+  if (raw === null) return SINGLE_COLOR;
   return semanticColor(raw, seriesField.value, index);
 }
 
@@ -288,7 +296,7 @@ function buildChart() {
           ? { label: seriesLabel(s), data: rawDatasets[si], borderColor: color, backgroundColor: color + '33',
               borderWidth: 2, tension: 0.25, pointRadius: 3, pointBackgroundColor: color, fill: false }
           : { label: seriesLabel(s), data: rawDatasets[si], backgroundColor: color + 'cc', borderColor: color,
-              borderWidth: 1.5, borderRadius: 4 };
+              borderWidth: 1.5, borderRadius: 4, maxBarThickness: 48 };
       })
     : (() => {
         const colors = rawLabels.map((l, i) => bucketColor(l, i));
@@ -296,7 +304,7 @@ function buildChart() {
           ? { label: seriesLabel(null), data: rawDatasets[0] ?? [], borderColor: colors[0], backgroundColor: colors[0] + '33',
               borderWidth: 2, tension: 0.25, pointRadius: 3, pointBackgroundColor: colors[0], fill: false }
           : { label: seriesLabel(null), data: rawDatasets[0] ?? [], backgroundColor: colors.map((c) => c + 'cc'), borderColor: colors,
-              borderWidth: 1.5, borderRadius: 4 }];
+              borderWidth: 1.5, borderRadius: 4, maxBarThickness: 48 }];
       })();
 
   const stacked = chartType.value === 'bar_stacked';
@@ -312,7 +320,10 @@ function buildChart() {
   });
 }
 
-watch(() => props.data, buildChart, { deep: true });
+// The canvas only exists once loading has finished, so draw after the DOM has caught up: with the default
+// timing a chart whose data arrives after mount (switching dashboards) found no canvas and stayed blank.
+watch(canvas, buildChart, { flush: 'post' });
+watch(() => props.data, buildChart, { deep: true, flush: 'post' });
 watch(chartType, buildChart);
 watch(() => themeStore.theme, buildChart);
 onMounted(buildChart);
@@ -320,8 +331,11 @@ onUnmounted(() => { chart?.destroy(); });
 </script>
 
 <template>
-  <div class="aql-chart-widget">
-    <div class="aql-chart-title">{{ widget.title || `${entity} by ${groupByField || 'iteration'}` }}</div>
+  <div class="ares-card ares-widget">
+    <div class="ares-card-section-header">
+      <span>{{ widget.title || `${entity} by ${groupByField || 'iteration'}` }}</span>
+    </div>
+    <div class="ares-widget-body aql-chart-widget">
     <WidgetLoading v-if="loading" />
     <div v-else-if="error" class="aql-chart-message widget-error" v-tooltip.top="error">
       <i class="pi pi-exclamation-triangle" /><span>Failed to load</span>
@@ -331,12 +345,12 @@ onUnmounted(() => { chart?.destroy(); });
     <div v-else class="aql-chart-canvas-wrap">
       <canvas ref="canvas" />
     </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.aql-chart-widget { height: 100%; display: flex; flex-direction: column; gap: 0.4rem; }
-.aql-chart-title { font-size: 0.78rem; font-weight: 600; color: var(--ares-text-2); flex-shrink: 0; }
+.aql-chart-widget { display: flex; flex-direction: column; overflow: hidden; }
 .aql-chart-canvas-wrap { position: relative; flex: 1; min-height: 0; }
 .aql-chart-message {
   flex: 1; display: flex; align-items: center; justify-content: center; text-align: center;

@@ -20,7 +20,7 @@ onMounted(async () => {
 
 <template>
   <WidgetLoading v-if="loading" />
-  <div v-else class="project-identity-strip">
+  <div v-else class="ares-card project-identity-strip">
     <div class="project-identity-strip__logo">
       <img v-if="orgId && orgLogoSrc(orgId) && !logoFailed" :src="orgLogoSrc(orgId)" alt="" @error="logoFailed = true" />
       <i v-else class="pi pi-building" />
@@ -39,7 +39,7 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.project-identity-strip { height: 100%; display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.project-identity-strip { height: 100%; box-sizing: border-box; padding: 0 1rem; display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
 .project-identity-strip__logo {
   flex-shrink: 0; width: 48px; height: 48px; border-radius: var(--ares-radius);
   background: var(--ares-surface-2); display: flex; align-items: center; justify-content: center; overflow: hidden;

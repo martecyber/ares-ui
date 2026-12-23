@@ -8,7 +8,7 @@ import Select from 'primevue/select';
 import Dialog from 'primevue/dialog';
 import Textarea from 'primevue/textarea';
 import AresLoadingState from '@/components/AresLoadingState.vue';
-import { dashboardsApi, type DashboardSummary, type DashboardLevel } from '@/api/dashboards';
+import { dashboardsApi, type DashboardSummary, type DashboardLevel, type TemplateDefault } from '@/api/dashboards';
 import { confirmDialog } from '@/composables/useConfirmDialog';
 
 const router = useRouter();
@@ -21,6 +21,13 @@ const LEVEL_OPTIONS: { label: string; value: DashboardLevel }[] = [
 
 const level = ref<DashboardLevel>('PROJECT');
 const templates = ref<DashboardSummary[]>([]);
+const defaults = ref<TemplateDefault[]>([]);
+const defaultFor = (id: number) => {
+  const mine = defaults.value.filter((d) => d.templateId === id);
+  if (!mine.length) return '—';
+  if (level.value !== 'PROJECT') return level.value === 'PLATFORM' ? 'Platform' : 'Organizations';
+  return mine.map((d) => d.projectType ?? 'Any other type').join(', ');
+};
 const loading = ref(true);
 const err = ref<string | null>(null);
 const q = ref('');
@@ -37,7 +44,9 @@ async function load() {
   loading.value = true;
   err.value = null;
   try {
-    templates.value = await dashboardsApi.listTemplates(level.value);
+    [templates.value, defaults.value] = await Promise.all([
+      dashboardsApi.listTemplates(level.value), dashboardsApi.templateDefaults(level.value),
+    ]);
   } catch {
     err.value = 'Failed to load dashboard templates.';
   } finally {
@@ -117,6 +126,7 @@ async function remove(e: Event, id: number) {
             <tr>
               <th>Name</th>
               <th>Description</th>
+              <th style="width:220px;">Default for</th>
               <th style="width:60px;"></th>
             </tr>
           </thead>
@@ -125,6 +135,7 @@ async function remove(e: Event, id: number) {
               @click="router.push({ name: 'kb-dashboard-template-detail', params: { templateId: t.id } })">
               <td data-cell="title" style="font-weight:500;">{{ t.name }}</td>
               <td data-cell="meta" data-label="Description" style="color:var(--ares-text-muted); font-size:0.85rem;">{{ t.description || '—' }}</td>
+              <td data-cell="meta" data-label="Default for" style="font-size:0.85rem;">{{ defaultFor(t.id) }}</td>
               <td data-cell="actions" @click.stop style="text-align:right; padding-right:0.5rem;">
                 <Button icon="pi pi-trash" text severity="danger" size="small"
                   :loading="deleting === t.id" @click="remove($event, t.id)" aria-label="Delete" />

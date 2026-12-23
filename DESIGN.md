@@ -210,6 +210,11 @@ Sidebar links are 0.875rem secondary text; the current one is a solid purple blo
 ### Tables
 The signature surface. Muted bold headers that sort and filter in place, 0.55rem by 0.85rem cells, half-strength row dividers, faint zebra, whole-row hover. Selection opens a bulk action bar.
 
+### Dashboard widgets
+- **Frame:** every widget is an `.ares-card.ares-widget` with a section header naming it and a scrolling `.ares-widget-body`. Count tiles are the exception: the tile is the whole widget.
+- **Count tiles:** a tile may take a red or orange tone while its count is above zero. Zero is muted.
+- **Charts:** one series of categories or dates uses a single violet (`#7a68d6`). Slices and series that must be told apart use, in this order, `#3d87d6 #c9548f #7a68d6 #0f9d8a #a8862e`, then neutral. Red, orange, amber and green are kept for priority and status.
+
 ### Dialogs
 Surface panel with a raised header. Creation forms warn before discarding what was typed (`useDiscardGuard`).
 
