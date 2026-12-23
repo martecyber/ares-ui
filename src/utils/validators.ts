@@ -1,3 +1,4 @@
+import { pluginAssetType } from '@/api/asset-types';
 /**
  * Pure validators for inline-edited asset data fields. Each returns an error
  * message string when invalid, or null when valid, matching the `validate`
@@ -112,8 +113,11 @@ export function validateSafeTextRequired(s: string, maxLen = 200): string | null
 /** Manual-entry limits, mirroring backend AssetIdentifierRules.maxLength (the column is TEXT). */
 export const ASSET_IDENTIFIER_MAX = 255;
 export const TEXT_DATA_IDENTIFIER_MAX = 4096;
+export const PLUGIN_IDENTIFIER_MAX = 2048;
 
 export function assetIdentifierMaxLength(type: string): number {
+  // Plugin types (cloud resource paths…) allow long identifiers, as the backend does.
+  if (pluginAssetType(type)) return PLUGIN_IDENTIFIER_MAX;
   return type === 'text_data' ? TEXT_DATA_IDENTIFIER_MAX : ASSET_IDENTIFIER_MAX;
 }
 

@@ -41,6 +41,8 @@ export async function installPlugins(
         } else if (outcome.kind === 'missingDependency') {
           blocked.push({ plugin, message: outcome.conflict.detail });
           onState(plugin.pluginId, { status: 'pending' });
+        } else if (outcome.kind === 'dependencyUpdates') {
+          onState(plugin.pluginId, { status: 'failed', message: 'Needs a dependency update: install it from Plugins.' });
         } else {
           // Already installed at some version: nothing to do on a fresh instance, not an error.
           progressed = true;

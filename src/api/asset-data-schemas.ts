@@ -6,6 +6,7 @@ import {
   validateSafeText, validateNonNegativeInt, validateIp, validateUrl,
   validateAssetIdentifier,
 } from '@/utils/validators';
+import { pluginAssetType } from '@/api/asset-types';
 import { httpStatusSeverity } from '@/utils/http-status';
 
 type Severity = 'success' | 'info' | 'warn' | 'danger' | 'secondary' | 'contrast';
@@ -261,7 +262,13 @@ function typeFields(type: string, meta: Record<string, unknown>): DataFieldDef[]
         { key: 'txtKind', label: 'Kind', editor: 'readonly' },
       ];
     default:
-      return [];
+      return (pluginAssetType(type)?.fields ?? []).map((f) => (
+        // Multi-line values (a policy, an operation list) would lose their lines in the editor.
+        String(meta[f.key] ?? '').includes('\n') ? { key: f.key, label: f.label, editor: 'readonly' }
+        : f.dataType === 'enum'
+          ? { key: f.key, label: f.label, editor: 'select', options: f.options.map((o) => ({ label: o, value: o })) }
+          : { key: f.key, label: f.label, editor: 'text', validate: safeText(500) }
+      ));
   }
 }
 

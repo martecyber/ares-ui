@@ -2,7 +2,11 @@ import { assetsApi, ASSET_LINK_LABELS, ASSET_TYPE_LABELS, type AssetLinkTypeDef 
 
 let cache: Promise<AssetLinkTypeDef[]> | null = null;
 
-/** The link matrix is static per deployment — fetched once and shared. */
+export function resetLinkTypes(): void {
+  cache = null;
+}
+
+/** The link matrix only changes when a plugin does — fetched once and shared. */
 export function loadLinkTypes(): Promise<AssetLinkTypeDef[]> {
   cache ??= assetsApi.linkTypes().catch((e) => { cache = null; throw e; });
   return cache;

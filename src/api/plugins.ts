@@ -1,4 +1,13 @@
 import { apiClient } from './client';
+import { loadAssetTypes } from './asset-types';
+import { resetLinkTypes } from '@/composables/useAssetLinkTypes';
+
+/** A plugin may bring asset types and relationships: fetch them again after any change. */
+async function refreshAssetCatalog<T>(result: T): Promise<T> {
+  resetLinkTypes();
+  await loadAssetTypes(true);
+  return result;
+}
 
 export interface InstalledPlugin {
   id: number;
@@ -14,6 +23,8 @@ export interface InstalledPlugin {
   source: 'marketplace' | 'upload';
   enabled: boolean;
   installedAt: string;
+  /** Only in the answer to an install: what else was installed, enabled or updated. */
+  dependencies?: { pluginId: string; displayName: string; version: string; action: 'installed' | 'enabled' | 'updated' }[];
 }
 
 /** One row of `GET /plugins/browse` — a plugin known to at least one enabled repository, merged
@@ -56,8 +67,17 @@ export interface PluginVersionConflict {
   newVersion: string;
 }
 
-/** A plugin the install depends on (its manifest's `dependsOn`) isn't installed at all, or is
- *  installed but disabled — see backend PluginDependencyException. Nothing was touched. */
+/** Installing would also update already installed plugins. Nothing was touched; re-submit with
+ *  `updateDependencies: true` once confirmed. */
+export interface PluginDependencyUpdate {
+  pluginId: string;
+  displayName: string;
+  installedVersion: string;
+  newVersion: string;
+}
+
+/** A plugin the install depends on (its manifest's `dependsOn`) can't be obtained — see backend
+ *  PluginDependencyException. Nothing was touched. */
 export interface PluginDependencyConflict {
   pluginId: string;
   dependencyId: string;
@@ -68,6 +88,7 @@ export interface PluginDependencyConflict {
 export type InstallOutcome =
   | { kind: 'installed'; plugin: InstalledPlugin }
   | { kind: 'conflict'; conflict: PluginVersionConflict }
+  | { kind: 'dependencyUpdates'; updates: PluginDependencyUpdate[] }
   | { kind: 'missingDependency'; conflict: PluginDependencyConflict };
 
 function isVersionConflict(data: unknown): data is PluginVersionConflict {
@@ -78,37 +99,43 @@ function isDependencyConflict(data: unknown): data is PluginDependencyConflict {
   return !!data && typeof data === 'object' && 'dependencyId' in data;
 }
 
+/** The expected "nothing was installed" answers; anything else is a real error. */
+function refusalOf(e: any): InstallOutcome {
+  const status = e?.response?.status;
+  const data = e?.response?.data;
+  if (status === 409 && isVersionConflict(data)) return { kind: 'conflict', conflict: data };
+  if (status === 409 && Array.isArray(data?.dependencyUpdates)) {
+    return { kind: 'dependencyUpdates', updates: data.dependencyUpdates };
+  }
+  if (status === 422 && isDependencyConflict(data)) return { kind: 'missingDependency', conflict: data };
+  throw e;
+}
+
 export const pluginsApi = {
   list() {
     return apiClient.get<InstalledPlugin[]>('/plugins').then((r) => r.data);
   },
 
-  async upload(file: File, replace = false): Promise<InstallOutcome> {
+  async upload(file: File, replace = false, updateDependencies = false): Promise<InstallOutcome> {
     const fd = new FormData();
     fd.append('file', file);
     try {
       const { data } = await apiClient.post<InstalledPlugin>('/plugins', fd, {
         headers: { 'Content-Type': 'multipart/form-data' },
-        params: { replace },
+        params: { replace, updateDependencies },
       });
-      return { kind: 'installed', plugin: data };
-    } catch (e: any) {
-      if (e?.response?.status === 409 && isVersionConflict(e.response.data)) {
-        return { kind: 'conflict', conflict: e.response.data };
-      }
-      if (e?.response?.status === 422 && isDependencyConflict(e.response.data)) {
-        return { kind: 'missingDependency', conflict: e.response.data };
-      }
-      throw e;
+      return await refreshAssetCatalog({ kind: 'installed' as const, plugin: data });
+    } catch (e) {
+      return refusalOf(e);
     }
   },
 
   setEnabled(id: number, enabled: boolean) {
-    return apiClient.patch<InstalledPlugin>(`/plugins/${id}`, { enabled }).then((r) => r.data);
+    return apiClient.patch<InstalledPlugin>(`/plugins/${id}`, { enabled }).then((r) => refreshAssetCatalog(r.data));
   },
 
   uninstall(id: number) {
-    return apiClient.delete<void>(`/plugins/${id}`);
+    return apiClient.delete<void>(`/plugins/${id}`).then(refreshAssetCatalog);
   },
 
   browse() {
@@ -121,18 +148,14 @@ export const pluginsApi = {
       .then((r) => r.data);
   },
 
-  async installFromRepository(repositoryId: number, pluginId: string, version: string, replace = false): Promise<InstallOutcome> {
+  async installFromRepository(
+    repositoryId: number, pluginId: string, version: string, replace = false, updateDependencies = false,
+  ): Promise<InstallOutcome> {
     try {
-      const { data } = await apiClient.post<InstalledPlugin>('/plugins/install', { repositoryId, pluginId, version, replace });
-      return { kind: 'installed', plugin: data };
-    } catch (e: any) {
-      if (e?.response?.status === 409 && isVersionConflict(e.response.data)) {
-        return { kind: 'conflict', conflict: e.response.data };
-      }
-      if (e?.response?.status === 422 && isDependencyConflict(e.response.data)) {
-        return { kind: 'missingDependency', conflict: e.response.data };
-      }
-      throw e;
+      const { data } = await apiClient.post<InstalledPlugin>('/plugins/install', { repositoryId, pluginId, version, replace, updateDependencies });
+      return await refreshAssetCatalog({ kind: 'installed' as const, plugin: data });
+    } catch (e) {
+      return refusalOf(e);
     }
   },
 };

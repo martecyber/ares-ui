@@ -20,6 +20,7 @@ import {
 import { pluginRepositoriesApi, type PluginRepositorySourceRow } from '@/api/plugin-repositories';
 import { loadDynamicIcons } from '@/utils/tool-icons';
 import { compareVersions } from '@/utils/pluginVersions';
+import { confirmDependencyUpdates, installedSummary } from '@/utils/pluginDependencies';
 
 const visible = defineModel<boolean>('visible', { required: true });
 const emit = defineEmits<{ installed: [plugin: InstalledPlugin] }>();
@@ -118,11 +119,11 @@ async function confirmVersionChange(name: string, c: PluginVersionConflict): Pro
   });
 }
 
-async function install(p: BrowsePlugin, version: string, displayName: string, replace = false) {
+async function install(p: BrowsePlugin, version: string, displayName: string, replace = false, updateDependencies = false) {
   installing.value = p.pluginId;
   let outcome: InstallOutcome;
   try {
-    outcome = await pluginsApi.installFromRepository(p.repositorySourceId, p.pluginId, version, replace);
+    outcome = await pluginsApi.installFromRepository(p.repositorySourceId, p.pluginId, version, replace, updateDependencies);
   } catch (e: any) {
     toast.add({ severity: 'error', summary: 'Install failed', detail: e?.response?.data?.detail ?? e.message, life: 6000 });
     installing.value = null;
@@ -133,7 +134,7 @@ async function install(p: BrowsePlugin, version: string, displayName: string, re
   if (outcome.kind === 'installed') {
     emit('installed', outcome.plugin);
     loadDynamicIcons();
-    toast.add({ severity: 'success', summary: 'Plugin installed', detail: outcome.plugin.displayName, life: 4000 });
+    toast.add({ severity: 'success', summary: 'Plugin installed', detail: installedSummary(outcome.plugin), life: 6000 });
     await loadBrowse();
     // The reload above replaces browseList with fresh objects — repoint the selection (if this
     // plugin is the one currently shown in the preview panel) so its installedVersion/
@@ -146,6 +147,12 @@ async function install(p: BrowsePlugin, version: string, displayName: string, re
   if (outcome.kind === 'missingDependency') {
     dependencyConflict.value = outcome.conflict;
     showDependencyMissing.value = true;
+    return;
+  }
+  if (outcome.kind === 'dependencyUpdates') {
+    if (await confirmDependencyUpdates(displayName, outcome.updates)) {
+      await install(p, version, displayName, replace, true);
+    }
     return;
   }
   const c = outcome.conflict;
@@ -368,7 +375,7 @@ watch(visible, (v) => {
     </Dialog>
 
     <!-- ── "Missing dependency" info modal ──────────────────────────────── -->
-    <Dialog v-model:visible="showDependencyMissing" header="Can't install — missing dependency" modal style="width:28rem;">
+    <Dialog v-model:visible="showDependencyMissing" header="Can't install — unavailable dependency" modal style="width:28rem;">
       <div v-if="dependencyConflict" style="display:flex; flex-direction:column; gap:1rem;">
         <p style="margin:0;">{{ dependencyConflict.detail }}</p>
         <div style="display:flex; justify-content:flex-end;">

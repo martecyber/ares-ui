@@ -140,7 +140,8 @@ export interface AssetToolSightingProject {
   lastSeenAt: string;
 }
 
-export const ASSET_TYPES = [
+/** Built-in types; plugin ones are appended by loadAssetTypes (api/asset-types.ts). */
+export const ASSET_TYPES: string[] = [
   'host', 'ip', 'service', 'interface',
   'domain', 'web_application', 'web_endpoint',
   'technology',
@@ -148,9 +149,9 @@ export const ASSET_TYPES = [
   'android_app', 'ios_app', 'windows_app',
   'hardware', 'software',
   'text_data', 'email', 'credential', 'person',
-] as const;
+];
 
-export type AssetTypeKey = typeof ASSET_TYPES[number];
+export type AssetTypeKey = string;
 
 export const ASSET_TYPE_LABELS: Record<string, string> = {
   host:            'Host',

@@ -7,8 +7,8 @@
  *  Splits on the first "-" to separate the numeric core from a prerelease/build suffix (this
  *  repo's own MAJOR.MINOR.PATCH-betaN convention among others), compares the numeric core
  *  dot-segment by dot-segment (a missing/non-numeric segment counts as 0), and — only when the
- *  numeric cores are equal — falls back to "no suffix beats any suffix", then plain lexicographic
- *  suffix comparison. */
+ *  numeric cores are equal — falls back to "no suffix beats any suffix", then suffix
+ *  comparison with digit runs read as numbers. */
 export function compareVersions(a: string, b: string): number {
   const [coreA, ...restA] = a.split('-');
   const [coreB, ...restB] = b.split('-');
@@ -21,7 +21,23 @@ export function compareVersions(a: string, b: string): number {
   if (suffixA === null && suffixB === null) return 0;
   if (suffixA === null) return 1;
   if (suffixB === null) return -1;
-  return suffixA < suffixB ? -1 : suffixA > suffixB ? 1 : 0;
+  return compareSuffix(suffixA, suffixB);
+}
+
+/** Like a plain string comparison, except digit runs compare as numbers (beta9 < beta10). */
+function compareSuffix(a: string, b: string): number {
+  const chunksA = a.match(/\d+|\D+/g) ?? [];
+  const chunksB = b.match(/\d+|\D+/g) ?? [];
+  for (let i = 0; i < Math.min(chunksA.length, chunksB.length); i++) {
+    const x = chunksA[i];
+    const y = chunksB[i];
+    if (/^\d/.test(x) && /^\d/.test(y)) {
+      if (Number(x) !== Number(y)) return Number(x) - Number(y);
+    } else if (x !== y) {
+      return x < y ? -1 : 1;
+    }
+  }
+  return chunksA.length - chunksB.length;
 }
 
 function compareCore(a: string, b: string): number {

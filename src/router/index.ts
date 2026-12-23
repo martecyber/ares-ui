@@ -1,3 +1,4 @@
+import { loadAssetTypes } from '@/api/asset-types';
 import { byId, resolveRouteRef } from '@/api/entity-refs';
 import { loadProjectRefs, projectIdFromRef, projectRef } from '@/api/project-refs';
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
@@ -362,6 +363,11 @@ router.beforeEach(async (to) => {
       }
     }
   }
+});
+
+router.beforeResolve(async (to) => {
+  // Ready before any view mounts, so plugin asset types show like built-in ones.
+  if (!to.meta.public && useAuthStore().isAuthenticated) await loadAssetTypes();
 });
 
 // A deploy replaces every hashed asset filename and removes the old ones. A tab left open

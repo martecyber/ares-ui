@@ -7,6 +7,7 @@ import { useToast } from 'primevue/usetoast';
 import { confirmDialog } from '@/composables/useConfirmDialog';
 import { pluginsApi, type InstalledPlugin, type PluginVersionConflict, type PluginDependencyConflict, type BrowsePlugin } from '@/api/plugins';
 import { loadDynamicIcons } from '@/utils/tool-icons';
+import { confirmDependencyUpdates, installedSummary } from '@/utils/pluginDependencies';
 import { useThemeStore } from '@/stores/theme';
 import PluginMarketplaceModal from '@/components/PluginMarketplaceModal.vue';
 
@@ -89,8 +90,9 @@ async function applyUpdate(p: InstalledPlugin, entry: BrowsePlugin) {
   });
 }
 
-function onInstalledFromMarketplace(plugin: InstalledPlugin) {
-  installed.value = [...installed.value.filter((x) => x.pluginId !== plugin.pluginId), plugin];
+function onInstalledFromMarketplace() {
+  // Reloaded whole: dependencies may have been installed or enabled along the way.
+  loadInstalled();
   loadUpdateInfo();
 }
 
@@ -126,11 +128,11 @@ async function onFileChosen(e: Event) {
   if (fileInputRef.value) fileInputRef.value.value = '';
 }
 
-async function attemptUpload(file: File, replace: boolean) {
+async function attemptUpload(file: File, replace: boolean, updateDependencies = false) {
   uploading.value = true;
   let outcome;
   try {
-    outcome = await pluginsApi.upload(file, replace);
+    outcome = await pluginsApi.upload(file, replace, updateDependencies);
   } catch (e: any) {
     toast.add({ severity: 'error', summary: 'Install failed', detail: e?.response?.data?.detail ?? e.message, life: 6000 });
     return;
@@ -141,13 +143,19 @@ async function attemptUpload(file: File, replace: boolean) {
   if (outcome.kind === 'installed') {
     installed.value = [...installed.value.filter((p) => p.pluginId !== outcome.plugin.pluginId), outcome.plugin];
     loadDynamicIcons();
-    toast.add({ severity: 'success', summary: 'Plugin installed', detail: outcome.plugin.displayName, life: 4000 });
+    toast.add({ severity: 'success', summary: 'Plugin installed', detail: installedSummary(outcome.plugin), life: 6000 });
+    if (outcome.plugin.dependencies?.length) await loadInstalled();
     return;
   }
 
   if (outcome.kind === 'missingDependency') {
     dependencyConflict.value = outcome.conflict;
     showDependencyMissing.value = true;
+    return;
+  }
+
+  if (outcome.kind === 'dependencyUpdates') {
+    if (await confirmDependencyUpdates(file.name, outcome.updates)) await attemptUpload(file, replace, true);
     return;
   }
 
@@ -263,17 +271,9 @@ onMounted(() => { loadInstalled(); loadUpdateInfo(); });
     </Dialog>
 
     <!-- ── "Missing dependency" info modal ──────────────────────────────── -->
-    <Dialog v-model:visible="showDependencyMissing" header="Can't install — missing dependency" modal style="width:28rem;">
+    <Dialog v-model:visible="showDependencyMissing" header="Can't install — unavailable dependency" modal style="width:28rem;">
       <div v-if="dependencyConflict" style="display:flex; flex-direction:column; gap:1rem;">
         <p style="margin:0;">{{ dependencyConflict.detail }}</p>
-        <p style="margin:0; font-size:0.85rem; color:var(--ares-text-muted);">
-          <template v-if="dependencyConflict.dependencyDisabled">
-            Enable "{{ dependencyConflict.dependencyId }}" below, then try installing "{{ dependencyConflict.pluginId }}" again.
-          </template>
-          <template v-else>
-            Install "{{ dependencyConflict.dependencyId }}" first, then try installing "{{ dependencyConflict.pluginId }}" again.
-          </template>
-        </p>
         <div style="display:flex; justify-content:flex-end;">
           <Button label="OK" size="small" @click="showDependencyMissing = false" />
         </div>

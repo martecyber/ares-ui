@@ -689,7 +689,7 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
                     <span v-if="f.editor === 'chip-list' || f.editor === 'hostname-list' || f.editor === 'url-list'" style="font-size:0.85rem;">
                       {{ (f.editor === 'url-list' ? webAppBaseUrls : f.editor === 'hostname-list' ? (asset.hostnames ?? []) : fieldListValue(f.key)).join(', ') || '—' }}
                     </span>
-                    <span v-else style="font-size:0.85rem;">{{ fieldDisplayValue(f.key) || '—' }}</span>
+                    <span v-else style="font-size:0.85rem;" :class="{ 'multiline-value': fieldDisplayValue(f.key).includes('\n') }">{{ fieldDisplayValue(f.key) || '—' }}</span>
                     <span v-if="f.key === 'identifier' && asset.type === 'host'"
                       :class="['name-mode', asset.nameOverride ? 'name-mode--pinned' : 'name-mode--auto']"
                       v-tooltip.top="hostNameModeTooltip">
@@ -742,6 +742,7 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
                     :saving="savingFieldKey === f.key"
                     @save="(v) => saveListField(f.key, v)"
                   />
+                  <span v-else-if="fieldDisplayValue(f.key).includes('\n')" class="multiline-value">{{ fieldDisplayValue(f.key) }}</span>
                   <EditableField
                     v-else
                     :model-value="fieldDisplayValue(f.key)"
@@ -1534,5 +1535,15 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
   gap: 0.3rem;
   font-size: 0.75rem;
   color: var(--ares-text-muted);
+}
+
+.multiline-value {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 24rem;
+  overflow: auto;
+  font-family: var(--ares-font-mono, monospace);
+  font-size: 0.78rem !important;
 }
 </style>

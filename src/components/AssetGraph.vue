@@ -4,6 +4,7 @@ import cytoscape from 'cytoscape';
 import fcose from 'cytoscape-fcose';
 import type { Core, NodeSingular } from 'cytoscape';
 import type { Asset, AssetRelationship } from '@/api/assets';
+import { pluginTypeColors } from '@/api/asset-types';
 import { ASSET_TYPE_LABELS, ASSET_LINK_LABELS, HOST_SUBTYPE_LABELS } from '@/api/assets';
 import { loadLinkTypes, linkableTypes } from '@/composables/useAssetLinkTypes';
 
@@ -149,6 +150,10 @@ const TYPE_BORDER: Record<string, string> = {
   person:          '#40c080',
   location:        '#80c040',
 };
+for (const c of pluginTypeColors()) {
+  TYPE_COLOR[c.type] = c.fill;
+  TYPE_BORDER[c.type] = c.border;
+}
 
 // ── Host subtype distinction ───────────────────────────────────────────────
 // 'unknown' deliberately has no entry — unclassified hosts get no badge/border override.

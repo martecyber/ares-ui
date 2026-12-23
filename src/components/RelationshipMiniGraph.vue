@@ -4,6 +4,7 @@ import cytoscape from 'cytoscape';
 import fcose from 'cytoscape-fcose';
 import type { Core } from 'cytoscape';
 import type { Asset, AssetRelationshipDetail } from '@/api/assets';
+import { pluginTypeColors } from '@/api/asset-types';
 import { ASSET_TYPE_LABELS, ASSET_LINK_LABELS } from '@/api/assets';
 
 // Guard registration — AssetGraph may have already called cytoscape.use(fcose)
@@ -58,6 +59,10 @@ const TYPE_BORDER: Record<string, string> = {
   person:          '#40c080',
   location:        '#80c040',
 };
+for (const c of pluginTypeColors()) {
+  TYPE_COLOR[c.type] = c.fill;
+  TYPE_BORDER[c.type] = c.border;
+}
 
 const props = defineProps<{
   asset: Asset;

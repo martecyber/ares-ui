@@ -6,6 +6,7 @@ import InputText from 'primevue/inputtext';
 import Textarea from 'primevue/textarea';
 import Message from 'primevue/message';
 import Select from 'primevue/select';
+import { isCreatableAssetType } from '@/api/asset-types';
 import { ASSET_TYPES, ASSET_TYPE_LABELS, HOST_SUBTYPES, HOST_SUBTYPE_LABELS } from '@/api/assets';
 import { validateAssetIdentifier } from '@/utils/validators';
 
@@ -25,7 +26,7 @@ const props = defineProps<{
 }>();
 const visible = defineModel<boolean>('visible', { required: true });
 
-const TYPE_OPTIONS     = ASSET_TYPES.map((t) => ({ label: ASSET_TYPE_LABELS[t] ?? t, value: t }));
+const TYPE_OPTIONS     = ASSET_TYPES.filter(isCreatableAssetType).map((t) => ({ label: ASSET_TYPE_LABELS[t] ?? t, value: t }));
 const SUBTYPE_OPTIONS  = HOST_SUBTYPES.map((s) => ({ label: HOST_SUBTYPE_LABELS[s], value: s }));
 const PROTOCOL_OPTIONS = ['tcp', 'udp'];
 
