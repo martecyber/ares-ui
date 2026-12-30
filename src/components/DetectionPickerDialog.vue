@@ -102,7 +102,7 @@ function confirm() {
                 <td style="width:2.2rem;" @click.stop="toggle(d.id)">
                   <Checkbox :model-value="selected.has(d.id)" binary @update:model-value="toggle(d.id)" />
                 </td>
-                <td style="font-weight:500;">{{ d.title }}</td>
+                <td style="font-weight:500;"><div v-truncate class="ares-clamp">{{ d.title }}</div></td>
                 <td style="width:90px; text-align:center;"><SeverityTag :level="d.severity" scale="priority" /></td>
               </tr>
               <tr v-if="!candidates.length">

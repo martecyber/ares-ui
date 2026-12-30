@@ -959,8 +959,8 @@ watch(() => route.params.assetRef, (next, previous) => { if (next && next !== pr
                 >
                   <td data-cell="priority"><SeverityTag :level="d.severity" short scale="priority" /></td>
                   <td data-cell="title">
-                    <div><RouterLink class="row-link" :to="detectionRoute(d.id)">{{ d.title }}</RouterLink></div>
-                    <div v-if="d.sourceTemplateId" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">{{ d.sourceTemplateId }}</div>
+                    <div v-truncate class="ares-clamp"><RouterLink class="row-link" :to="detectionRoute(d.id)">{{ d.title }}</RouterLink></div>
+                    <div v-if="d.sourceTemplateId" v-truncate class="ares-truncate" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">{{ d.sourceTemplateId }}</div>
                   </td>
                   <td data-cell="status"><AresBadge :value="detectionStatusLabel(d.status)" :severity="detectionStatusSeverity(d.status)" /></td>
                   <td data-cell="meta" data-label="Seen" style="font-size:0.8rem; color:var(--ares-text-muted);">{{ d.lastSeen ? d.lastSeen.slice(0, 10) : '—' }}</td>

@@ -350,8 +350,8 @@ onMounted(async () => {
               </td>
               <td data-cell="priority"><SeverityTag :level="d.severity" short scale="priority" /></td>
               <td data-cell="title">
-                <div><RouterLink class="row-link" :to="detectionRoute(d.id)">{{ d.title }}</RouterLink></div>
-                <div v-if="d.sourceTemplateId" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">{{ d.sourceTemplateId }}</div>
+                <div v-truncate class="ares-clamp"><RouterLink class="row-link" :to="detectionRoute(d.id)">{{ d.title }}</RouterLink></div>
+                <div v-if="d.sourceTemplateId" v-truncate class="ares-truncate" style="font-size:max(var(--ares-min-text), 0.72rem); color:var(--ares-text-muted);">{{ d.sourceTemplateId }}</div>
                 <div
                   v-if="kevCves(d).length || pocSummary(d).count"
                   style="display:flex; flex-wrap:wrap; gap:0.3rem; margin-top:0.25rem;"
@@ -362,7 +362,7 @@ onMounted(async () => {
                 </div>
               </td>
               <td data-cell="meta" style="font-size:0.8rem; color:var(--ares-text-2);">
-                {{ d.assetIdentifier || d.assetCode || '—' }}
+                <div v-truncate class="ares-truncate">{{ d.assetIdentifier || d.assetCode || '—' }}</div>
               </td>
               <td data-cell="meta"><SourceBadge :source="d.sourceType" /></td>
               <td data-cell="status"><AresBadge :value="detectionStatusLabel(d.status)" :severity="detectionStatusSeverity(d.status)" /></td>

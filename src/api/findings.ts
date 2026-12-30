@@ -192,6 +192,12 @@ export function severitySeverity(s: string | null): string {
   }
 }
 
+/** For calls that give findings and their affections new codes: the cached ones are stale. */
+function renamed<T>(response: { data: T }): T {
+  forgetEntityPaths();
+  return response.data;
+}
+
 export const findingsApi = {
   async list(params: { projectId?: number; projectIds?: number[]; organizationId?: number; includeDrafts?: boolean; severity?: string | string[]; statusId?: number | number[]; iterationLabel?: string; q?: string; aql?: string; sortBy?: string; sortDir?: string; page?: number; size?: number } = {}) {
     return apiClient.get<PagedResponse<Finding>>('/findings', { params: await scoped(params) }).then((r) => r.data);
@@ -261,21 +267,18 @@ export const findingsApi = {
     return apiClient.post<Finding>(`${await entityPath('findings', id)}/affections`, await scopedBody(body)).then((r) => r.data);
   },
   async publish(id: number) {
-    return apiClient.post<Finding>(`${await entityPath('findings', id)}/publish`).then((r) => r.data);
+    return apiClient.post<Finding>(`${await entityPath('findings', id)}/publish`).then(renamed);
   },
   async publishBatch(projectId: number, ids: number[]) {
-    return apiClient.post<Finding[]>('/findings/publish-batch', { ids }, { params: await scoped({ projectId }) }).then((r) => r.data);
+    return apiClient.post<Finding[]>('/findings/publish-batch', { ids }, { params: await scoped({ projectId }) }).then(renamed);
   },
   async publishAllReady(projectId: number) {
-    return apiClient.post<Finding[]>('/findings/publish-all-ready', null, { params: await scoped({ projectId }) }).then((r) => r.data);
+    return apiClient.post<Finding[]>('/findings/publish-all-ready', null, { params: await scoped({ projectId }) }).then(renamed);
   },
   /** MONITOR-project findings only — moves an already-published finding to a different
    *  iteration, re-deriving its code (and its affections' codes) under the new one. */
   async moveIteration(id: number, iterationLabel: string) {
-    return apiClient.post<Finding>(`${await entityPath('findings', id)}/move-iteration`, { iterationLabel }).then((r) => {
-      forgetEntityPaths(); // the finding and its affections have new codes
-      return r.data;
-    });
+    return apiClient.post<Finding>(`${await entityPath('findings', id)}/move-iteration`, { iterationLabel }).then(renamed);
   },
   async saveAsTemplate(id: number) {
     return apiClient.post(`${await entityPath('findings', id)}/save-as-template`).then((r) => r.data);

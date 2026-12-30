@@ -14,6 +14,7 @@ import App from './App.vue';
 import { router } from './router';
 import './assets/main.css';
 import { press } from './directives/press';
+import { truncate } from './directives/truncate';
 
 // Ares purple/blue preset based on the original platform palette
 const AresPreset = definePreset(Aura, {
@@ -145,6 +146,7 @@ app.use(ToastService);
 app.use(ConfirmationService);
 app.directive('tooltip', Tooltip);
 app.directive('press', press);
+app.directive('truncate', truncate);
 app.directive('modal', modal);
 
 app.mount('#app');

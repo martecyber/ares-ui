@@ -382,8 +382,8 @@ function initials(displayName: string | null, email: string | null): string {
             >
               <SeverityTag :level="d.severity" short scale="priority" style="flex-shrink:0;" />
               <div class="rbp-det-row-main">
-                <span class="rbp-det-row-title">{{ d.title }}</span>
-                <span class="rbp-det-row-sub">{{ d.assetIdentifier ?? 'No asset' }} · #{{ d.id }}</span>
+                <span v-truncate class="rbp-det-row-title">{{ d.title }}</span>
+                <span v-truncate class="rbp-det-row-sub">{{ d.assetIdentifier ?? 'No asset' }} · #{{ d.id }}</span>
               </div>
               <span v-if="!isArchived" class="rbp-det-row-actions">
                 <i v-press class="pi pi-arrow-right-arrow-left" v-tooltip.top="'Move to another board'" @click.stop="openMovePopover($event, d.id)" />

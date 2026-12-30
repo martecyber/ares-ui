@@ -99,9 +99,9 @@ function goToList() {
           <template v-else-if="entity === 'detection'">
             <tr v-for="row in items" :key="row.id" @click="goToRow($event, row)">
               <td data-cell="priority" style="text-align:center;"><SeverityTag :level="row.severity" short scale="priority" /></td>
-              <td data-cell="title" style="font-size:0.82rem;"><RouterLink class="row-link" :to="rowTarget(row) ?? ''">{{ row.title }}</RouterLink></td>
+              <td data-cell="title" style="font-size:0.82rem;"><div v-truncate class="ares-clamp"><RouterLink class="row-link" :to="rowTarget(row) ?? ''">{{ row.title }}</RouterLink></div></td>
               <td data-cell="status"><AresBadge :value="detectionStatusLabel(row.status)" :severity="detectionStatusSeverity(row.status)" style="font-size:max(var(--ares-min-text), 0.68rem);" /></td>
-              <td data-cell="meta" style="font-size:0.76rem; color:var(--ares-text-muted);">{{ row.assetIdentifier ?? '—' }}</td>
+              <td data-cell="meta" style="font-size:0.76rem; color:var(--ares-text-muted);"><div v-truncate class="ares-truncate">{{ row.assetIdentifier ?? '—' }}</div></td>
             </tr>
           </template>
           <tr v-if="!items.length"><td :colspan="entity === 'finding' ? (showDue ? 5 : 4) : entity === 'detection' ? 4 : 3" class="ares-table-empty">Nothing to show.</td></tr>
